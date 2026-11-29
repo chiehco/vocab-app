@@ -41,3 +41,57 @@ describe('reviewed word bank admission', () => {
     expect(await resolve([entry], selection)).toBeNull();
   });
 });
+
+// Shape-only synthetic records: the exact hash and requested stage are valid
+// even for negative cases, so they reach the stage-specific shape guard.
+async function shapeRecord(
+  stage: 'guided' | 'semi_guided', optionIds: string[],
+  overrides: Record<string, unknown> = {}, blankCount = 5,
+) {
+  const fixtureId = 'synthetic-shape-' + stage;
+  const reviewedJson = JSON.stringify({ fixtureId, status: 'approved',
+    blanks: Array.from({ length: blankCount }, (_, index) => ({ index: index + 1 })),
+    stages: [{ id: stage, optionIds, showPos: stage === 'guided',
+      showBlankHints: stage === 'guided', feedback: 'after_blank', ...overrides }] });
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(reviewedJson));
+  const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  const selection: WordBankSelection = { fixtureId, sha256, stage };
+  const entry: WordBankReviewEntry = { fixtureId, sha256, reviewRef: 'synthetic review only',
+    stages: [stage], reviewedJson };
+  return { selection, entry };
+}
+
+describe('guided and semi-guided admission shape guards', () => {
+  const ids = (count: number) => Array.from({ length: count }, (_, i) => `w${i}`);
+  const guidedOptions = [ids(5), ids(5).reverse(), ['a', 'b', 'c', 'd', 'e']];
+  for (const stage of ['guided', 'semi_guided'] as const) {
+    const guided = stage === 'guided';
+    const positive = guided ? guidedOptions : [5, 6, 7, 8].map(ids);
+    for (const [index, options] of positive.entries()) {
+      it(`admits exact synthetic ${stage} shape ${index + 1} only in test registry`, async () => {
+        const { selection, entry } = await shapeRecord(stage, options);
+        expect(await resolve([entry], selection)).toEqual({
+          content: JSON.parse(entry.reviewedJson), reviewRef: entry.reviewRef,
+        });
+        expect(await selectReviewedWordBank(selection)).toBeNull();
+      });
+    }
+
+    const negative: Array<[string, string[], Record<string, unknown>, number]> = [
+      ['too few options', ids(4), {}, 5],
+      ['too many options', ids(guided ? 6 : 9), {}, 5],
+      ['duplicate option', ['w0', 'w1', 'w2', 'w3', 'w3'], {}, 5],
+      ['wrong POS hint flag', ids(5), { showPos: !guided }, 5],
+      ['wrong blank hint flag', ids(5), { showBlankHints: !guided }, 5],
+      ['wrong feedback timing', ids(5), { feedback: 'after_passage_submit' }, 5],
+      ['too few blanks', ids(5), {}, 4],
+      ['too many blanks', ids(5), {}, 6],
+    ];
+    for (const [label, options, overrides, blankCount] of negative) {
+      it(`rejects ${stage}: ${label} despite matching digest and review stage`, async () => {
+        const { selection, entry } = await shapeRecord(stage, options, overrides, blankCount);
+        expect(await resolve([entry], selection)).toBeNull();
+      });
+    }
+  }
+});
