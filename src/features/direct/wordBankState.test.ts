@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { availableWordBankOptions, canRevealWordBankFeedback, chooseWordBankOption,
-  createWordBankState, submitWordBank, type WordBankFeedback } from './wordBankState';
+  createWordBankState, submitWordBank, wordBankScoringOption, type WordBankFeedback } from './wordBankState';
 
 const options = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 const indices = [1, 2, 3, 4, 5];
@@ -64,4 +64,36 @@ describe('word bank attempt state', () => {
     ids.reverse();
     expect(availableWordBankOptions(state)).toEqual(['a', 'b']);
   });
+});
+
+describe('first-choice scoring boundary', () => {
+  for (const { count, feedback } of stages) {
+    it(`${count}: correcting after feedback does not erase the first choice`, () => {
+      const blankIndices = count === 10 ? options.map((_, i) => i + 1) : indices;
+      const start = () => createWordBankState({ optionIds: options.slice(0, count), feedback }, blankIndices);
+      const initial = start();
+      expect(initial.slots.every(slot => slot.firstOptionId === null)).toBe(true);
+      expect(chooseWordBankOption(initial, 1, 'unknown')).toBe(initial);
+      const wrong = options[count - 1];
+      let state = chooseWordBankOption(initial, 1, wrong);
+      expect(chooseWordBankOption(state, 2, wrong)).toBe(state);
+      expect(wordBankScoringOption(state, 1)).toBe(null);
+      expect(canRevealWordBankFeedback(state, 1)).toBe(feedback === 'after_blank');
+      state = chooseWordBankOption(state, 1, null);
+      expect(state.slots[0].firstOptionId).toBe(wrong);
+      state = chooseWordBankOption(state, 1, 'a');
+      expect(state.slots[0].firstOptionId).toBe(wrong);
+      for (const index of blankIndices.slice(1)) {
+        state = chooseWordBankOption(state, index, options[index - 1]);
+      }
+      state = submitWordBank(state);
+      expect(state.submitted).toBe(true);
+      expect(wordBankScoringOption(state, 1)).toBe(feedback === 'after_blank' ? wrong : 'a');
+      expect(blankIndices.filter(index => wordBankScoringOption(state, index) === options[index - 1]).length)
+        .toBe(blankIndices.length - (feedback === 'after_blank' ? 1 : 0));
+      expect(wordBankScoringOption(state, 99)).toBe(null);
+      expect(chooseWordBankOption(state, 1, null)).toBe(state);
+      expect(start()).toEqual(initial);
+    });
+  }
 });

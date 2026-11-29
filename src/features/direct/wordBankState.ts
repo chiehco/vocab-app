@@ -5,7 +5,7 @@ export type WordBankStage = Readonly<{
 }>;
 export type WordBankState = Readonly<{
   stage: WordBankStage;
-  slots: readonly Readonly<{ index: number; optionId: string | null }>[];
+  slots: readonly Readonly<{ index: number; optionId: string | null; firstOptionId: string | null }>[];
   submitted: boolean;
 }>;
 
@@ -20,7 +20,7 @@ export function createWordBankState(stage: WordBankStage, blankIndices: readonly
     throw new Error('Invalid word bank options');
   }
   return { stage: { ...stage, optionIds: [...stage.optionIds] },
-    slots: blankIndices.map(index => ({ index, optionId: null })), submitted: false };
+    slots: blankIndices.map(index => ({ index, optionId: null, firstOptionId: null })), submitted: false };
 }
 
 export function chooseWordBankOption(state: WordBankState, index: number, optionId: string | null): WordBankState {
@@ -29,7 +29,18 @@ export function chooseWordBankOption(state: WordBankState, index: number, option
   if (!slot || slot.optionId === optionId) return state;
   if (optionId !== null && (!state.stage.optionIds.includes(optionId) ||
       state.slots.some(item => item.index !== index && item.optionId === optionId))) return state;
-  return { ...state, slots: state.slots.map(item => item.index === index ? { ...item, optionId } : item) };
+  return { ...state, slots: state.slots.map(item => item.index === index ? {
+    ...item, optionId,
+    // The first valid non-empty choice reveals feedback in practice modes.
+    firstOptionId: item.firstOptionId ?? optionId,
+  } : item) };
+}
+
+// Practice scores use the first choice (before this blank's feedback); exam scores use the final choice.
+export function wordBankScoringOption(state: WordBankState, index: number): string | null {
+  const slot = state.slots.find(item => item.index === index);
+  if (!state.submitted || !slot) return null;
+  return state.stage.feedback === 'after_blank' ? slot.firstOptionId : slot.optionId;
 }
 
 export function availableWordBankOptions(state: WordBankState): string[] {
