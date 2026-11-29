@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type WordBankContent } from './wordBankView';
+import { parseWordBankPos } from './wordBankPos';
 import { startSemiGuidedWordBank, classifySemiGuidedWord, beginSemiGuidedPassage,
   chooseSemiGuidedWord, submitSemiGuidedWordBank, semiGuidedWordBankView, type WordBankPos } from './wordBankClassification';
 
@@ -69,5 +70,44 @@ describe('semi-guided word bank classification', () => {
     expect(() => startSemiGuidedWordBank({ ...content, stages: [{ ...content.stages[0], showPos: true }] })).toThrow();
     expect(() => startSemiGuidedWordBank({ ...content, stages: [{ ...content.stages[0], feedback: 'after_passage_submit' }] })).toThrow();
     expect(() => startSemiGuidedWordBank({ ...content, stages: [{ ...content.stages[0], optionIds: ['plan', 'carefully'] }] })).toThrow();
+  });
+});
+
+describe('shared word bank POS normalization', () => {
+  const supported: [string, WordBankPos[]][] = [
+    ['vt.', ['v.']], ['vi.', ['v.']], ['vt./vi.', ['v.']],
+    ['n./v.', ['n.', 'v.']], ['n./vt./vi.', ['n.', 'v.']],
+    [' v. / vi. ', ['v.']],
+  ];
+  it.each(supported)('accepts %s without changing authored labels', (label, accepted) => {
+    expect(parseWordBankPos(label)).toEqual(accepted);
+    const authored = { ...content, options: [{ ...options[0], pos: label }, ...options.slice(1)] };
+    let a = startSemiGuidedWordBank(authored);
+    for (const o of options) a = classifySemiGuidedWord(a, o.id, 'v.');
+    a = beginSemiGuidedPassage(a);
+    expect(a.classificationLocked).toBe(true);
+    expect(semiGuidedWordBankView(a).classifications[0]).not.toHaveProperty('accepted');
+    for (let i = 0; i < answers.length; i++) a = chooseSemiGuidedWord(a, i + 1, answers[i]);
+    a = submitSemiGuidedWordBank(a);
+    const view = semiGuidedWordBankView(a);
+    expect(view.classifications[0]).toEqual({ id: 'plan', chosen: 'v.', accepted, correct: true });
+    expect(view.passage.score).toEqual({ correct: 5, total: 5 });
+    expect(authored.options[0].pos).toBe(label);
+    expect(a.attempt.content.options[0].pos).toBe(label);
+  });
+
+  it.each(['prep.', 'conj.', 'phr.', 'vt./prep.', 'v./', '/v.', 'v.//vi.', '', ' ', 'verb', 'VT.'])(
+    'rejects unsupported or malformed label %s in both parser and classification', label => {
+      expect(() => parseWordBankPos(label)).toThrow();
+      expect(() => startSemiGuidedWordBank({
+        ...content, options: [{ ...options[0], pos: label }, ...options.slice(1)],
+      })).toThrow();
+    },
+  );
+
+  it('rejects non-string values and preserves other supported categories', () => {
+    for (const label of [null, undefined, 12, {}]) expect(() => parseWordBankPos(label)).toThrow();
+    expect(parseWordBankPos('adj./adv.')).toEqual(['adj.', 'adv.']);
+    expect(parseWordBankPos('n.')).toEqual(['n.']);
   });
 });

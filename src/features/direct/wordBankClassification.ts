@@ -1,23 +1,14 @@
 import { startWordBankAttempt, setWordBankChoice, finishWordBankAttempt, wordBankView,
   type WordBankAttempt, type WordBankContent } from './wordBankView';
 
-export const wordBankPosChoices = ['n.', 'v.', 'adj.', 'adv.'] as const;
-export type WordBankPos = typeof wordBankPosChoices[number];
+import { parseWordBankPos, wordBankPosChoices, type WordBankPos } from './wordBankPos';
+export { wordBankPosChoices, type WordBankPos } from './wordBankPos';
 type Classification = Readonly<{ id: string; accepted: readonly WordBankPos[]; chosen: WordBankPos | null }>;
 export type SemiGuidedWordBank = Readonly<{
   attempt: WordBankAttempt;
   classifications: readonly Classification[];
   classificationLocked: boolean;
 }>;
-
-// Candidate supports the four basic classes; unfamiliar source labels must be reviewed, not guessed.
-function parsePos(label: string): WordBankPos[] {
-  const parts = label.split('/').map(part => part.trim());
-  if (parts.some(part => !wordBankPosChoices.includes(part as WordBankPos))) {
-    throw new Error('Unsupported semi-guided POS label');
-  }
-  return [...new Set(parts)] as WordBankPos[];
-}
 
 export function startSemiGuidedWordBank(content: WordBankContent): SemiGuidedWordBank {
   const attempt = startWordBankAttempt(content, 'semi_guided');
@@ -29,7 +20,7 @@ export function startSemiGuidedWordBank(content: WordBankContent): SemiGuidedWor
   const classifications = stage.optionIds.map(id => {
     const option = content.options.find(o => o.id === id);
     if (!option || typeof option.pos !== 'string') throw new Error('Missing POS label');
-    return { id, accepted: parsePos(option.pos), chosen: null };
+    return { id, accepted: parseWordBankPos(option.pos), chosen: null };
   });
   return { attempt, classifications, classificationLocked: false };
 }
