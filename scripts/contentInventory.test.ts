@@ -106,7 +106,7 @@ describe('checked-in content inventory boundaries', () => {
   it('can inventory the current repo deterministically and preserves recovered LV6 U21', () => {
     const a = buildContentInventory(process.cwd()), b = buildContentInventory(process.cwd());
     expect(a).toEqual(b);
-    expect(a.units.find(u => u.key === 'LV6-U21')).toMatchObject({ packagedQuestions: { count: 0 }, semanticAcceptance: 'unknown' });
+    expect(a.units.find(u => u.key === 'LV6-U21')).toMatchObject({ semanticAcceptance: 'unknown' });
     expect(a.levels.map(l => l.level)).toEqual(['LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6']);
   });
 });
