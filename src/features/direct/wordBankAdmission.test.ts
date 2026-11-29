@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { resolveFromTrustedWordBankRegistry as resolve, selectReviewedWordBank,
   type WordBankReviewEntry, type WordBankSelection } from './wordBankAdmission';
 
+// Synthetic format-only reference: no actual review or production approval.
+const syntheticReviewRef = 'https://github.com/chiehco/vocab-app/pull/999999';
+function syntheticReview(sha256: string): WordBankReviewEntry['review'] {
+  return { reviewedSha256: sha256, date: '2026-11-29', uniqueAnswers: true,
+    naturalPassage: true, targetMapping: true, optionExplanations: true, appropriateLevel: true };
+}
+
 async function record(status = 'approved', blankCount = 10) {
   const fixtureId = 'synthetic-test-only';
   const reviewedJson = JSON.stringify({ fixtureId, status,
@@ -11,7 +18,7 @@ async function record(status = 'approved', blankCount = 10) {
   const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(reviewedJson));
   const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
   const selection: WordBankSelection = { fixtureId, sha256, stage: 'exam' };
-  const entry: WordBankReviewEntry = { fixtureId, sha256, reviewRef: 'synthetic review only',
+  const entry: WordBankReviewEntry = { fixtureId, sha256, reviewRef: syntheticReviewRef, review: syntheticReview(sha256),
     stages: ['exam'], reviewedJson };
   return { selection, entry };
 }
@@ -56,7 +63,7 @@ async function shapeRecord(
   const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(reviewedJson));
   const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
   const selection: WordBankSelection = { fixtureId, sha256, stage };
-  const entry: WordBankReviewEntry = { fixtureId, sha256, reviewRef: 'synthetic review only',
+  const entry: WordBankReviewEntry = { fixtureId, sha256, reviewRef: syntheticReviewRef, review: syntheticReview(sha256),
     stages: [stage], reviewedJson };
   return { selection, entry };
 }
@@ -94,4 +101,47 @@ describe('guided and semi-guided admission shape guards', () => {
       });
     }
   }
+});
+
+describe('review evidence format and version binding', () => {
+  it('accepts only supported reference shapes in the synthetic registry', async () => {
+    const { entry, selection } = await record();
+    for (const reviewRef of [syntheticReviewRef,
+      syntheticReviewRef + '#issuecomment-999999',
+      'https://github.com/chiehco/vocab-app/issues/999999#issuecomment-999999']) {
+      expect(await resolve([{ ...entry, reviewRef }], selection)).not.toBeNull();
+    }
+    for (const reviewRef of ['', 'synthetic review only',
+      'https://github.com/other/vocab-app/pull/1',
+      'https://github.com/chiehco/vocab-app/issues/1',
+      'https://github.com/chiehco/vocab-app/pull/0',
+      syntheticReviewRef + '?x=1', syntheticReviewRef + '\n',
+      'https://github.com.evil.example/chiehco/vocab-app/pull/1']) {
+      expect(await resolve([{ ...entry, reviewRef }], selection)).toBeNull();
+    }
+  });
+
+  it('rejects missing or invalid review records and every incomplete check', async () => {
+    const { entry, selection } = await record();
+    const keys = ['uniqueAnswers', 'naturalPassage', 'targetMapping',
+      'optionExplanations', 'appropriateLevel'] as const;
+    const invalid = [undefined, null,
+      { ...entry.review, reviewedSha256: '0'.repeat(64) },
+      { ...entry.review, date: '2026-02-30' },
+      { ...entry.review, date: '2026-2-3' },
+      ...keys.flatMap(key => [undefined, false, 'true'].map(value => ({ ...entry.review, [key]: value })))];
+    for (const review of invalid) {
+      expect(await resolve([{ ...entry, review } as unknown as WordBankReviewEntry], selection)).toBeNull();
+    }
+  });
+
+  it('rejects changed content even after its digest is recomputed if review stays on the old version', async () => {
+    const { entry, selection } = await record();
+    const changed = JSON.parse(entry.reviewedJson);
+    changed.blanks[0].answer = 'changed-after-review';
+    const reviewedJson = JSON.stringify(changed);
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(reviewedJson));
+    const sha256 = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    expect(await resolve([{ ...entry, sha256, reviewedJson }], { ...selection, sha256 })).toBeNull();
+  });
 });
