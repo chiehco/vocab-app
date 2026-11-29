@@ -1,3 +1,4 @@
+import fifthMiddle from '../../../docs/lv4-releases-20261129/U11-U16-fifth-middle-approved.json';
 import fifthMorning from '../../../docs/lv4-releases-20261129/U01-U10-fifth-morning-approved.json';
 import fourthTail from '../../../docs/lv4-releases-20261129/U21-U24-fourth-tail-approved.json';
 import fourthMiddle from '../../../docs/lv4-releases-20261128/U11-U16-fourth-middle-approved.json';
@@ -163,7 +164,21 @@ export function beforeLV4Rows<T>(dataset:string,value:T):T{
  }return copy;
 }
 
+export function beforeFifthMiddleResolverSource(path:string,text:string):string{
+ if(path!==fifthMiddle.path)return text;
+ assert.equal(hash(JSON.stringify(fifthMiddle)),'f5fbe7bd20f9dbd65bcdcdc1de45ecd6b1bd664e19d469b058f6466248a1bf7c','LV4 fifth middle proof drift');
+ if(hash(text)!==fifthMiddle.afterLfSha256)return text;
+ assert.equal(text,fifthMiddle.afterText,'LV4 fifth middle resolver bytes drift');
+ assert.equal(text.split(fifthMiddle.importLine).length,2,'LV4 fifth middle import drift');
+ assert.equal(text.split(fifthMiddle.afterSpread).length,2,'LV4 fifth middle spread drift');
+ const previous=text.replace(fifthMiddle.importLine,'').replace(fifthMiddle.afterSpread,fifthMiddle.beforeSpread);
+ assert.equal(hash(previous),fifthMiddle.beforeLfSha256,'LV4 fifth middle exact prior resolver drift');
+ assert.equal(previous,fifthMiddle.beforeText,'LV4 fifth middle prior bytes drift');
+ return previous;
+}
+
 export function beforeFifthMorningResolverSource(path:string,text:string):string{
+ text=beforeFifthMiddleResolverSource(path,text);
  if(path!==fifthMorning.path)return text;
  assert.equal(hash(JSON.stringify(fifthMorning)),'5299480d3a6be1d838482a387ecf5dbaba6b27fc1326f0200da8e594e1bc905b','LV4 fifth morning proof drift');
  if(hash(text)!==fifthMorning.afterLfSha256)return text;
