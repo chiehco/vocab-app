@@ -1,3 +1,4 @@
+import twentyUnit from '../../../docs/lv4-releases-20261130/twenty-unit-approved.json';
 import sixthMiddle from '../../../docs/lv4-releases-20261130/U11-U16-sixth-middle-approved.json';
 import sixthMorning from '../../../docs/lv4-releases-20261129/U01-U10-sixth-morning-approved.json';
 import fifthTail from '../../../docs/lv4-releases-20261129/U21-U24-fifth-tail-approved.json';
@@ -167,7 +168,22 @@ export function beforeLV4Rows<T>(dataset:string,value:T):T{
  }return copy;
 }
 
+export function beforeTwentyUnitResolverSource(path:string,text:string):string{
+ if(path!==twentyUnit.path)return text;
+ assert.equal(hash(JSON.stringify(twentyUnit)),'ec8ac86b74110a9c7662c4e9a4f9d077cfc43da00151414a16a2dcc9b63ee621','LV4 twenty unit proof drift');
+ if(hash(text)!==twentyUnit.afterLfSha256)return text;
+ assert.equal(text,twentyUnit.afterText,'LV4 twenty unit resolver bytes drift');
+ assert.equal(text.split(twentyUnit.importLine).length,2,'LV4 twenty unit import drift');
+ assert.equal(text.split(twentyUnit.afterSpread).length,2,'LV4 twenty unit spread drift');
+ assert.equal(text.split(twentyUnit.aliasAfter).length,2,'LV4 measure alias drift');
+ const previous=text.replace(twentyUnit.importLine,'').replace(twentyUnit.afterSpread,twentyUnit.beforeSpread).replace(twentyUnit.aliasAfter,twentyUnit.aliasBefore);
+ assert.equal(hash(previous),twentyUnit.beforeLfSha256,'LV4 twenty unit exact prior resolver drift');
+ assert.equal(previous,twentyUnit.beforeText,'LV4 twenty unit prior bytes drift');
+ return previous;
+}
+
 export function beforeSixthMiddleResolverSource(path:string,text:string):string{
+ text=beforeTwentyUnitResolverSource(path,text);
  if(path!==sixthMiddle.path)return text;
  assert.equal(hash(JSON.stringify(sixthMiddle)),'54b0de047589c98535b6787402e6fe5b325a926e809db94dcbd953e56cb5784c','LV4 sixth middle proof drift');
  if(hash(text)!==sixthMiddle.afterLfSha256)return text;
