@@ -13,7 +13,7 @@ export type SemiGuidedWordBank = Readonly<{
 export function startSemiGuidedWordBank(content: WordBankContent): SemiGuidedWordBank {
   const attempt = startWordBankAttempt(content, 'semi_guided');
   const { stage } = attempt;
-  if (stage.optionIds.length < 5 || stage.optionIds.length > 8 ||
+  if (content.blanks.length !== 5 || stage.optionIds.length < 5 || stage.optionIds.length > 8 ||
       stage.showPos !== false || stage.showBlankHints !== false || stage.feedback !== 'after_blank') {
     throw new Error('Invalid semi-guided stage');
   }

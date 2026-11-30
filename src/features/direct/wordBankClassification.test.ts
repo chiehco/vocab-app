@@ -111,3 +111,36 @@ describe('shared word bank POS normalization', () => {
     expect(parseWordBankPos('n.')).toEqual(['n.']);
   });
 });
+
+describe('semi-guided standalone shape parity with reviewed admission', () => {
+  for (let blankCount = 1; blankCount <= 8; blankCount++) {
+    for (let optionCount = 5; optionCount <= 8; optionCount++) {
+      if (blankCount > optionCount) continue;
+      it(`requires exactly five blanks with ${blankCount}/${optionCount} synthetic shape`, () => {
+        const ids = Array.from({ length: optionCount }, (_, i) => `w${i}`);
+        const candidate: WordBankContent = {
+          passage: Array.from({ length: blankCount }, (_, i) => `(${i + 1}) ___`).join(' '),
+          options: ids.map(id => ({ id, pos: 'n.' })),
+          blanks: ids.slice(0, blankCount).map((answer, i) => ({
+            index: i + 1, answer, guideHint: 'synthetic',
+            optionReviews: Object.fromEntries(ids.map(id => [
+              id, { correct: id === answer, reasonZh: 'synthetic' },
+            ])),
+          })),
+          stages: [{ id: 'semi_guided', optionIds: ids, showPos: false,
+            showBlankHints: false, feedback: 'after_blank' }],
+        };
+        if (blankCount !== 5) {
+          expect(() => startSemiGuidedWordBank(candidate)).toThrow('Invalid semi-guided stage');
+          return;
+        }
+        let attempt = startSemiGuidedWordBank(candidate);
+        for (const id of ids) attempt = classifySemiGuidedWord(attempt, id, 'n.');
+        attempt = beginSemiGuidedPassage(attempt);
+        for (const blank of candidate.blanks) attempt = chooseSemiGuidedWord(attempt, blank.index, blank.answer);
+        expect(semiGuidedWordBankView(submitSemiGuidedWordBank(attempt)).passage.score)
+          .toEqual({ correct: 5, total: 5 });
+      });
+    }
+  }
+});
