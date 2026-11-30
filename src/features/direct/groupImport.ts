@@ -1,6 +1,17 @@
 import type { WordRecord } from '../../db/types';
 import { normalizeImportWord, wordCatalog } from './groupWords';
 
+// Only admit non-ASCII spellings already present in the catalogue.
+const accentedCatalogLabels = new Set(
+  wordCatalog.flatMap(w => [w.word, ...w.variants])
+    .map(normalizeImportWord)
+    .filter(label => /[^\x20-\x7e]/.test(label)
+      && /^\p{Script=Latin}[\p{Script=Latin}\p{M} .'/\-]*$/u.test(label)),
+);
+const isKnownAccentedLabel = (word: string) =>
+  /^\p{Script=Latin}[\p{Script=Latin}\p{M} .'/\u2019\u2018\u2010\u2011\u2013-]*$/u.test(word)
+  && accentedCatalogLabels.has(normalizeImportWord(word));
+
 export const MAX_IMPORT_ROWS = 7000;
 export interface ImportRow { row: number; word: string; meaning: string; invalid?: string }
 export interface ImportMatch extends ImportRow { candidates: WordRecord[]; status: 'matched' | 'choose' | 'pending' | 'unlisted' | 'invalid' }
@@ -38,7 +49,7 @@ export function parseImportRows(rows: unknown[][]): ImportRow[] {
     if (cells.every(v => v == null || v === '')) return [];
     const raw = cells[english], zh = chinese >= 0 ? cells[chinese] : '';
     const word = typeof raw === 'string' ? raw.trim() : '', meaning = typeof zh === 'string' ? zh.trim() : '';
-    const invalid = !word ? '缺少英文單字，或儲存格不是文字' : word.length > 120 || !/^[a-zA-Z][a-zA-Z '\u2019\u2018\u2010\u2011\u2013.\-/]*$/.test(word)
+    const invalid = !word ? '缺少英文單字，或儲存格不是文字' : word.length > 120 || (!/^[a-zA-Z][a-zA-Z '\u2019\u2018\u2010\u2011\u2013.\-/]*$/.test(word) && !isKnownAccentedLabel(word))
       ? '請填英文單字原形，不含編號、公式或中文' : undefined;
     return [{ row: index + 2, word: word || String(raw ?? ''), meaning, invalid }];
   });

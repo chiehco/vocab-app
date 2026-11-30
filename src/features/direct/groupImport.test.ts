@@ -40,6 +40,25 @@ it('matches existing words and variants, distinguishes unavailable cards, and de
   expect(selectedImportIds(matches, {}, [ability.wordId])).toEqual({ids:[passage.wordId],duplicates:2});
   expect(matchImportRows(parseImportRows([['英文單字'],['an']]), [word('W000001')])[0].candidates[0].wordId).toBe('W000001');
 });
+it('accepts known accented catalogue spellings without guessing unavailable cards', () => {
+  const rows = parseImportRows([
+    ['英文單字'], ['café'], ['CAFE\u0301'], ['café/cafe'],
+    ['fiancé'], ['fiancé/fiance'], ['=café'], ['éclair'], ['glove(s)'],
+    ['＝café'], ['café\u200b'], ['café\t/cafe'],
+  ]);
+  const cafe = word('W001122'), fiance = word('W005354');
+  const starter = matchImportRows(rows, [cafe]);
+  expect(starter.map(m => m.status)).toEqual([
+    'matched','matched','matched','pending','pending',
+    'invalid','invalid','invalid','invalid','invalid','invalid',
+  ]);
+  expect(selectedImportIds(starter, {})).toEqual({ids:[cafe.wordId],duplicates:2});
+  expect(matchImportRows(rows, [cafe, fiance]).map(m => m.status)).toEqual([
+    'matched','matched','matched','matched','matched',
+    'invalid','invalid','invalid','invalid','invalid','invalid',
+  ]);
+  expect(parseImportRows([['英文單字'],['cafe'],['fiance']]).every(r => !r.invalid)).toBe(true);
+});
 it('never guesses between ambiguous catalogue entries, including when one card is not installed', () => {
   const rows = parseImportRows([['英文單字'],['chair']]);
   const matches = matchImportRows(rows, [word('W000155')]);
