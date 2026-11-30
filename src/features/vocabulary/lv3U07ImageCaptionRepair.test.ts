@@ -24,7 +24,7 @@ import words from '../../../public/data/v1/words.json';
 import examples from '../../../public/data/v1/examples.json';
 import media from '../../../public/data/v1/media.json';
 import pack from '../../../public/data/v1/sa-pack.json';
-import { approvedWordIllustration, approvedCurriculumIllustration, approvedCurriculumCard, approvedLV1Images } from './approvedCurriculum';
+import { approvedWordIllustration, approvedCurriculumIllustration, approvedCurriculumCard, approvedCurriculumCards, approvedCurriculumItem, approvedLV1Images } from './approvedCurriculum';
 import { getWordBeastAsset } from '../wordbeast/wordBeastAssets';
 import { getIllustrationCaption } from '../wordbeast/illustrationCaptions';
 import StudyIllustration from '../wordbeast/StudyIllustration';
@@ -152,7 +152,19 @@ it('finds only the intended general consumers across the full current word regis
       return getWordBeastAsset(row.wordId, row.word, imageWordId)?.split(/[?#]/)[0].endsWith('/' + path);
     });
     expect(consumers.map(row => [row.wordId, row.word])).toEqual([[id, word]]);
-    expect(approvedCurriculumCard(word, id)).toBeUndefined();
+    if (word === 'attraction') {
+      // D141 adds this exact textbook reuse of the already repaired general pair.
+      const textbook = approvedCurriculumCard(word, id);
+      expect(textbook).toMatchObject({
+        learningItemId: 'LI-LV4U03-V042', officialWordId: id, displayWord: word,
+        unitName: 'LV4 Unit 3', sensePos: 'n.', targetMeaningZh: '吸引人的事物（夜市美食）',
+        secondaryOnGeneralCard: true, illustration: proof.registry.after.illustration,
+      });
+      expect(approvedCurriculumCards(word, id)).toEqual([textbook]);
+      expect(approvedCurriculumItem('LI-LV4U03-V042')).toEqual(textbook);
+    } else {
+      expect(approvedCurriculumCard(word, id)).toBeUndefined();
+    }
     expect(approvedLV1Images(word, id)).toEqual([]);
   }
   const pair = proof.registry.after.illustration;
