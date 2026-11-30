@@ -1,3 +1,4 @@
+import sixthMiddle from '../../../docs/lv4-releases-20261130/U11-U16-sixth-middle-approved.json';
 import sixthMorning from '../../../docs/lv4-releases-20261129/U01-U10-sixth-morning-approved.json';
 import fifthTail from '../../../docs/lv4-releases-20261129/U21-U24-fifth-tail-approved.json';
 import fifthMiddle from '../../../docs/lv4-releases-20261129/U11-U16-fifth-middle-approved.json';
@@ -166,7 +167,21 @@ export function beforeLV4Rows<T>(dataset:string,value:T):T{
  }return copy;
 }
 
+export function beforeSixthMiddleResolverSource(path:string,text:string):string{
+ if(path!==sixthMiddle.path)return text;
+ assert.equal(hash(JSON.stringify(sixthMiddle)),'54b0de047589c98535b6787402e6fe5b325a926e809db94dcbd953e56cb5784c','LV4 sixth middle proof drift');
+ if(hash(text)!==sixthMiddle.afterLfSha256)return text;
+ assert.equal(text,sixthMiddle.afterText,'LV4 sixth middle resolver bytes drift');
+ assert.equal(text.split(sixthMiddle.importLine).length,2,'LV4 sixth middle import drift');
+ assert.equal(text.split(sixthMiddle.afterSpread).length,2,'LV4 sixth middle spread drift');
+ const previous=text.replace(sixthMiddle.importLine,'').replace(sixthMiddle.afterSpread,sixthMiddle.beforeSpread);
+ assert.equal(hash(previous),sixthMiddle.beforeLfSha256,'LV4 sixth middle exact prior resolver drift');
+ assert.equal(previous,sixthMiddle.beforeText,'LV4 sixth middle prior bytes drift');
+ return previous;
+}
+
 export function beforeSixthMorningResolverSource(path:string,text:string):string{
+ text=beforeSixthMiddleResolverSource(path,text);
  if(path!==sixthMorning.path)return text;
  assert.equal(hash(JSON.stringify(sixthMorning)),'c026c6fbabac0091444e20d68f7628205897323f96b179da21ee47ec4bb952eb','LV4 sixth morning proof drift');
  if(hash(text)!==sixthMorning.afterLfSha256)return text;
