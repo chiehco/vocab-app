@@ -59,6 +59,7 @@ describe('Issue 60 LV3 U02 bounded permission-family audit', () => {
     expect(raw.originalExample!.blankSentence).toBe(c.stem);
     expect(live).toEqual({
       ...raw,
+      revisionReviewRef: 'https://github.com/chiehco/vocab-app/pull/63#issuecomment-7249621597',
       originalExample: {
         ...raw.originalExample!,
         sentenceEn: prohibitRevision.sentenceEn,
@@ -71,6 +72,28 @@ describe('Issue 60 LV3 U02 bounded permission-family audit', () => {
     const drifted = { ...raw, originalExample: { ...raw.originalExample!, sentenceEn: 'A later revision.' } };
     expect(applyU02PracticeRevision(drifted)).toBe(drifted);
     expect(raw.originalExample!.sentenceEn).toBe(c.sentenceEn);
+  });
+
+  it('binds only the revised item to its independent language review without promoting source approval', () => {
+    const raw = unit.learningItems.find(i => i.learningItemId === 'LI-LV3U02-prohibit')! as LearningItem;
+    const revised = liveItems.find(i => i.learningItemId === raw.learningItemId)!;
+    expect(revised.revisionReviewRef).toBe('https://github.com/chiehco/vocab-app/pull/63#issuecomment-7249621597');
+    expect(liveItems.filter(i => i.revisionReviewRef !== undefined)).toEqual([revised]);
+    expect(raw.revisionReviewRef).toBeUndefined();
+    expect(revised.review).toBe(raw.review);
+    expect(revised.originalExample!.review).toBe(raw.originalExample!.review);
+    expect(revised.originalExample!.provenance).toBe(raw.originalExample!.provenance);
+    expect(revised.originalExample!.notImportedFromMdOrMaster).toBe(true);
+    expect(revised.officialWordId).toBe(raw.officialWordId);
+  });
+
+  it('does not overwrite a revision already bound to different review evidence', () => {
+    const raw = unit.learningItems.find(i => i.learningItemId === 'LI-LV3U02-prohibit')! as LearningItem;
+    const elsewhere = { ...raw, revisionReviewRef: 'synthetic-other-review' };
+    expect(applyU02PracticeRevision(elsewhere)).toBe(elsewhere);
+    const changed = { ...raw, originalExample: { ...raw.originalExample!, sentenceZh: '待核修訂' } };
+    expect(applyU02PracticeRevision(changed)).toBe(changed);
+    expect(changed.revisionReviewRef).toBeUndefined();
   });
 
   it('keeps historical 006 evidence and verifies the revised live four-choice context', () => {

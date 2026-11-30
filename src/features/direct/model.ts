@@ -143,6 +143,8 @@ export type LearningItem = Omit<(typeof curriculum.learningItems)[number], 'offi
   officialWordId?: string | null; officialSenseId?: string | null;
   illustration?: CurriculumIllustration; parentWord?: string; level?: string; unit?: number;
   sourceRole?: string; printedLabel?: string; meaningSource?: string;
+  // Trace for a runtime original-example revision; not source or release approval.
+  revisionReviewRef?: string;
 };
 
 // Preserve the original textbook transcription in the curriculum model.
