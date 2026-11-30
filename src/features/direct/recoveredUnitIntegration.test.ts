@@ -357,6 +357,7 @@ it.each(historicalFileBatches)('retains historical curriculum and question ident
       });
       const expectedItems = sourceItems.map(item => item !== target ? item : {
         ...item,
+        revisionReviewRef: 'https://github.com/chiehco/vocab-app/pull/63#issuecomment-7249621597',
         originalExample: {
           ...item.originalExample!,
           sentenceEn: "The contest rules prohibit copying another team's design; any team that copies is disqualified.",
