@@ -4,8 +4,8 @@ import unit from './curriculumUnit2.json';
 import { BASIC_PREFIX, choiceQuestions, findUnit, isCorrectAnswer, practiceQuestions, type LearningItem } from './model';
 import { applyU02PracticeRevision } from './lv3U02PracticeRevision';
 
-// Characterizes the current scoring gap. It does not prove the language judgments
-// in the fixture or require future fixes to preserve rejection of synonyms.
+// The original fixture remains historical evidence; live scoring follows the
+// reviewed-alternative policy. Language judgments are not proved by these tests.
 const prohibitRevision = {
   stem: "The contest rules _____ copying another team's design; any team that copies is disqualified.",
   sentenceEn: "The contest rules prohibit copying another team's design; any team that copies is disqualified.",
@@ -14,7 +14,7 @@ const prohibitRevision = {
 };
 
 // Keep the original fixture as historical audit evidence; only the live 006
-// expectations change. The open target-recall ambiguity remains unresolved.
+// expectations change. Reviewed alternatives now count as valid answers.
 const currentCases = audit.cases.map(c => c.answer === 'prohibit' ? { ...c, ...prohibitRevision } : c);
 const liveItems = findUnit(2, 'LV3')!.items;
 
@@ -26,7 +26,7 @@ describe('Issue 60 LV3 U02 bounded permission-family audit', () => {
     expect(audit.cases.every(c => !['witch', 'wizard'].includes(c.answer))).toBe(true);
   });
 
-  it.each(currentCases)('$answer accepts the target and rejects the documented alternative', c => {
+  it.each(currentCases)('$answer accepts the target and its reviewed alternative', c => {
     const item = liveItems.find(i => i.learningItemId === c.learningItemId)!;
     const q = practiceQuestions.find(q => q.questionId === c.questionId)!;
     expect(item.originalExample).toBeDefined();
@@ -44,7 +44,7 @@ describe('Issue 60 LV3 U02 bounded permission-family audit', () => {
     expect(unit.learningItems.some(i => i.kind === 'vocabulary' && i.displayWord === c.alternative)).toBe(true);
     // Call the exported production scorer, not a copied implementation.
     expect(isCorrectAnswer(q, c.answer)).toBe(true);
-    expect(isCorrectAnswer(q, c.alternative)).toBe(false);
+    expect(isCorrectAnswer(q, c.alternative)).toBe(true);
     const basic = choiceQuestions.find(q => q.questionId === BASIC_PREFIX + c.questionId)!;
     expect(basic).toBeDefined();
     expect(basic.options.find(o => o.id === basic.answer)?.text).toBe(c.answer);

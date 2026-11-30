@@ -1,4 +1,7 @@
 import choiceOptions from './choiceOptions.json';
+import { attachAcceptedAlternatives } from './acceptedAlternatives';
+import { assessAnswer, normalizeAnswer, type AcceptedAlternative, type DirectAnswerOutcome } from './answerEvaluation';
+export { assessAnswer, normalizeAnswer } from './answerEvaluation';
 import unit2 from './curriculumUnit2.json';
 import { applyU02PracticeRevision } from './lv3U02PracticeRevision';
 import lv6Unit1 from './curriculumLV6Unit1.json';
@@ -302,7 +305,7 @@ export const REVISION = '20260912-1';
 export interface PracticeQuestion {
   questionId: string; learningItemId?: string; sourceType: string; targetWord: string; targetMeaningZh: string;
   stem: string; options: {id:string;text:string;rationaleZh:string;meaningZh?:string}[]; answer: string;
-  sentenceEn?: string; sentenceZh?: string; answerForms?: string[];
+  sentenceEn?: string; sentenceZh?: string; answerForms?: string[]; acceptedAlternatives?: AcceptedAlternative[];
 }
 // Units that ship their own cloze/choice questions (LV4 Unit 17) are used as-is; LV3 cloze questions are derived from items.
 const packagedQuestionItems = new Set(curriculumUnits.flatMap(u => u.questions.filter(q => !q.options.length).map(q => q.learningItemId)));
@@ -315,18 +318,14 @@ export const allQuestions: PracticeQuestion[] = [
     sentenceEn:i.originalExample!.sentenceEn, sentenceZh:i.originalExample!.sentenceZh,
   })),
 ];
-export const normalizeAnswer = (text: string) => text.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
-// Spelling variants (catalog／catalogue) count as correct for fill-in questions; choice answers stay exact.
-export const isCorrectAnswer = (q: PracticeQuestion, value: string) => {
-  const given = normalizeAnswer(value);
-  return given === normalizeAnswer(q.answer) || !q.options.length && (q.answerForms ?? []).some(form => normalizeAnswer(form) === given);
-};
+// Boolean compatibility for existing consumers; saved attempts also retain the three-state outcome.
+export const isCorrectAnswer = (q: PracticeQuestion, value: string) => assessAnswer(q, value) !== 'incorrect';
 export function acceptsChoice(q: PracticeQuestion, value: string | undefined) {
   return typeof value === 'string' && (q.options.length ? q.options.some(o=>o.id===value) : value.trim().length>0 && value.length<=120);
 }
 export interface CustomGroup { id: string; name: string; itemIds: string[]; wordIds?: string[]; templateId: string | null; templateRevision: string | null; updatedAt: number }
 export interface DirectSession { id: string; questionIds: string[]; index: number; choices: Record<string, string>; lookups: Record<string, string[]>; startedAt: number; updatedAt: number; revision: string; title?: string; groupId?: string; scopeQuestionIds?: string[] }
-export interface DirectAttempt { id: string; sessionId: string; questionId: string; revision: string; choice: string; correct: boolean; firstAttempt: boolean; hintUsed: boolean; lookedUpWords: string[]; answeredAt: number; schedulingApplied: false; houseGrowth?: import('../../db/types').HouseGrowthEvidence }
+export interface DirectAttempt { id: string; sessionId: string; questionId: string; revision: string; choice: string; correct: boolean; answerOutcome?: DirectAnswerOutcome; alternativeReviewRef?: string; firstAttempt: boolean; hintUsed: boolean; lookedUpWords: string[]; answeredAt: number; schedulingApplied: false; houseGrowth?: import('../../db/types').HouseGrowthEvidence }
 export function templateGroup(unit: UnitKey = 1, level?: string): CustomGroup {
   const u = findUnit(unit, level);
   if (!u) throw new Error('找不到這個教材單元');
@@ -371,7 +370,7 @@ export const variantQuestions: PracticeQuestion[] = practiceVariants.flatMap((v,
   return [cloze, { ...cloze, questionId: BASIC_PREFIX + v.questionId, learningItemId: undefined,
     sourceType: 'practice_context_choice', options, answer: options.find(o => o.text === v.answer)!.id }];
 });
-export const practiceQuestions = [...originalPracticeQuestions, ...variantQuestions];
+export const practiceQuestions = [...originalPracticeQuestions, ...variantQuestions].map(q => attachAcceptedAlternatives(q));
 const variantBases = new Map(practiceVariants.map(v => [v.questionId, v.baseQuestionId]));
 /** A vocabulary target has multiple contexts; recognition and spelling remain distinct. */
 export function canonicalQuestionId(id: string): string {
