@@ -1,3 +1,4 @@
+import nextNineteen from '../../../docs/lv4-releases-20261201/next-nineteen-approved.json';
 import twentyUnit from '../../../docs/lv4-releases-20261130/twenty-unit-approved.json';
 import sixthMiddle from '../../../docs/lv4-releases-20261130/U11-U16-sixth-middle-approved.json';
 import sixthMorning from '../../../docs/lv4-releases-20261129/U01-U10-sixth-morning-approved.json';
@@ -168,7 +169,21 @@ export function beforeLV4Rows<T>(dataset:string,value:T):T{
  }return copy;
 }
 
+export function beforeNextNineteenResolverSource(path:string,text:string):string{
+ if(path!==nextNineteen.path)return text;
+ assert.equal(hash(JSON.stringify(nextNineteen)),'f2baa408e7570ae30eac2fa2a49d36bd351e7b1af85a296f8e9464eab06b34b8','LV4 next nineteen proof drift');
+ if(hash(text)!==nextNineteen.afterLfSha256)return text;
+ assert.equal(text,nextNineteen.afterText,'LV4 next nineteen resolver bytes drift');
+ assert.equal(text.split(nextNineteen.importLine).length,2,'LV4 next nineteen import drift');
+ assert.equal(text.split(nextNineteen.afterSpread).length,2,'LV4 next nineteen spread drift');
+ const previous=text.replace(nextNineteen.importLine,'').replace(nextNineteen.afterSpread,nextNineteen.beforeSpread);
+ assert.equal(hash(previous),nextNineteen.beforeLfSha256,'LV4 next nineteen prior resolver drift');
+ assert.equal(previous,nextNineteen.beforeText,'LV4 next nineteen prior bytes drift');
+ return previous;
+}
+
 export function beforeTwentyUnitResolverSource(path:string,text:string):string{
+ text=beforeNextNineteenResolverSource(path,text);
  if(path!==twentyUnit.path)return text;
  assert.equal(hash(JSON.stringify(twentyUnit)),'ec8ac86b74110a9c7662c4e9a4f9d077cfc43da00151414a16a2dcc9b63ee621','LV4 twenty unit proof drift');
  if(hash(text)!==twentyUnit.afterLfSha256)return text;
