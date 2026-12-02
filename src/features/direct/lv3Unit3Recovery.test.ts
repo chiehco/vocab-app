@@ -1,3 +1,4 @@
+import {beforeNextPartialDataText} from './lv4Published.testSupport';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it} from 'vitest';
@@ -26,7 +27,7 @@ it('provides every one of the 96 existing mappings on a fresh starter installati
   expect(ids).toHaveLength(96);
   expect(ids.every(id=>starter.words.some(w=>w.wordId===id))).toBe(true);
   for(const id of ids)expect(starter.words.find(w=>w.wordId===id)).toEqual(words.find(w=>w.wordId===id));
-  expect(starter.words).toHaveLength(5798);
+  expect(JSON.parse(beforeNextPartialDataText('public/data/v1/sa-pack.json',readFileSync('public/data/v1/sa-pack.json','utf8').replace(/\r\n/g,'\n'))).words).toHaveLength(5798);
   expect(extension.addedRows.words).toHaveLength(19);
   expect(pack.learningItems.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(20);
 });

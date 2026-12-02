@@ -1,3 +1,4 @@
+import { nextPartialExpectedSourceRows, nextPartialExpectedPracticeCount } from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source7 from '../../../scripts/sources/LV4Unit7.json';
@@ -18,7 +19,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 for (const [source, count, usage, mapped] of [[source7,118,48,95],[source8,121,54,98]] as const) {
   const unit=findUnit(source.unit,'LV4')!;
-  const rows=[...source.headwords,...source.related];
+  const rows=nextPartialExpectedSourceRows(source.unit,[...source.headwords,...source.related]);
   it(`LV4 U${source.unit} preserves checked source meanings and pages without adopting pending practice`, () => {
     expect(unit.deliveryMode).toBe('text_only');
     expect(textbookUnits.find(u=>u.level==='LV4'&&u.unit===source.unit)).toMatchObject({count,usageCount:usage});
@@ -41,9 +42,9 @@ for (const [source, count, usage, mapped] of [[source7,118,48,95],[source8,121,5
     const group=templateGroup(unit.templateId),ids=groupWordIds(group);
     expect(validGroup(group)).toBe(true);
     expect(group.itemIds).toHaveLength(count+usage);
-    expect(ids).toHaveLength(mapped);
+    expect(ids).toHaveLength(nextPartialExpectedPracticeCount(source.unit,mapped));
     expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
-    expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(mapped);
+    expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(nextPartialExpectedPracticeCount(source.unit,mapped));
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });

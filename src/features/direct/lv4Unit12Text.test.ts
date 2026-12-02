@@ -1,3 +1,4 @@
+import { nextPartialExpectedSourceRows, nextPartialExpectedPracticeCount } from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source1 from '../../../scripts/sources/LV4Unit1.json';
@@ -26,7 +27,7 @@ afterEach(() => vi.unstubAllGlobals());
 for (const [source, count, usageCount, mappedCount] of [[source1, 102, 33, 83], [source2, 127, 37, 102]] as const) {
   const unit = findUnit(source.unit, 'LV4')!;
   const vocabulary = unit.items.filter(i => i.kind === 'vocabulary');
-  const rows = [...source.headwords, ...source.related];
+  const rows = nextPartialExpectedSourceRows(source.unit,[...source.headwords, ...source.related]);
 
   it(`LV4 U${source.unit} keeps the checked scope, source meanings and nullable identities`, () => {
     expect(unit.deliveryMode).toBe('text_only');
@@ -37,7 +38,8 @@ for (const [source, count, usageCount, mappedCount] of [[source1, 102, 33, 83], 
     expect(vocabulary.slice(0, source.headwordOrder.length).map(i => i.displayWord)).toEqual(source.headwordOrder);
     expect(unit.items.filter(i => i.kind === 'grammar').map(i => [i.pattern, i.sourcePage, i.explanationZh]))
       .toEqual(source.usage.map(i => [i.label, i.sourcePage, i.explanationZh]));
-    for (const row of rows.filter(r => r.officialWordId)) {
+    // Original source spellings stay immutable; D148 alias mappings are checked above.
+    for (const row of [...source.headwords,...source.related].filter(r => r.officialWordId)) {
       expect(pack.words.find(w => w.wordId === row.officialWordId)?.word).toBe(row.officialWord);
     }
     expect(vocabulary.every(i => i.meaningSource === 'textbook_transcription')).toBe(true);
@@ -51,9 +53,9 @@ for (const [source, count, usageCount, mappedCount] of [[source1, 102, 33, 83], 
     const ids = groupWordIds(group);
     expect(validGroup(group)).toBe(true);
     expect(group.itemIds).toHaveLength(count + usageCount);
-    expect(ids).toHaveLength(mappedCount);
+    expect(ids).toHaveLength(nextPartialExpectedPracticeCount(source.unit,mappedCount));
     expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
-    expect(resolveGroupWords(group, await contentDb.words.toArray())).toHaveLength(mappedCount);
+    expect(resolveGroupWords(group, await contentDb.words.toArray())).toHaveLength(nextPartialExpectedPracticeCount(source.unit,mappedCount));
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });

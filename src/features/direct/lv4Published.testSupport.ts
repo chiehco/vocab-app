@@ -180,6 +180,24 @@ export function beforeNextPartialPracticeIds(unit:number,ids:readonly string[]):
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping practice inverse drift');return [...p.beforeWordIds];
 }
+export function nextPartialExpectedSourceRows<T extends {word:string;sourcePage:number;officialWordId:string|null}>(unit:number,rows:readonly T[]):T[]{
+ assert.equal(hash(JSON.stringify(nextPartial)),'621df4c31c0efafe45f295aed2c3f3e04808ae11dcd3114ff37808c2cf41410b','LV4 next partial proof drift');
+ const mappings=nextPartial.mappedItems.filter(m=>m.path===`src/features/direct/curriculumLV4Unit${unit}.json`);
+ let used=0;
+ const expected=rows.map(row=>{
+  const matches=mappings.filter(m=>m.before.displayWord===row.word&&m.before.sourcePage===row.sourcePage);
+  assert.ok(matches.length<=1,'ambiguous source mapping');
+  if(!matches.length)return row;
+  const m=matches[0];assert.equal(row.officialWordId,m.before.officialWordId,'source mapping baseline drift');used++;
+  return {...row,officialWordId:m.after.officialWordId};
+ });
+ assert.equal(used,mappings.length,'source mapping coverage drift');return expected;
+}
+export function nextPartialExpectedPracticeCount(unit:number,baseline:number):number{
+ assert.equal(hash(JSON.stringify(nextPartial)),'621df4c31c0efafe45f295aed2c3f3e04808ae11dcd3114ff37808c2cf41410b','LV4 next partial proof drift');
+ const p=nextPartial.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');
+ assert.equal(p.beforeWordIds.length,baseline,'practice baseline count drift');return p.afterWordIds.length;
+}
 export function beforeNextPartialResolverSource(path:string,text:string):string{
  if(path!==nextPartial.path)return text;
  assert.equal(hash(JSON.stringify(nextPartial)),'621df4c31c0efafe45f295aed2c3f3e04808ae11dcd3114ff37808c2cf41410b','LV4 next partial proof drift');

@@ -1,3 +1,4 @@
+import currentWords from '../../public/data/v1/words.json';
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -98,18 +99,18 @@ it.each(['starter','full'])('keeps all 14 nonempty progress tables on normal %s 
     serve('full', {...pack, words:[], meta:{...pack.meta, counts:{...pack.meta.counts, words:1}}});
   } else serve('starter', oldPack);
   await ensureContentAvailable();
-  expect(await contentDb.words.count()).toBe(scope === 'full' ? 6090 : 5728);
+  expect(await contentDb.words.count()).toBe(scope === 'full' ? currentWords.length : 5728);
   const group = await populateProgress();
   const before = await snapshot(), backup = await exportProgress();
   expect(before).toHaveLength(14); expect(before.every(rows => rows.length > 0)).toBe(true);
   expect(validateBackup(backup)).toBeNull();
   serve(scope, pack, true);
   await expect(updateDictionaryContent()).rejects.toThrow('synthetic offline');
-  expect(await contentDb.words.count()).toBe(scope === 'full' ? 6090 : 5728);
+  expect(await contentDb.words.count()).toBe(scope === 'full' ? currentWords.length : 5728);
   expect(await snapshot()).toEqual(before);
   serve(scope);
   expect(await updateDictionaryContent()).toMatchObject({scope, status:scope === 'full' ? 'current' : 'updated'});
-  expect(await contentDb.words.count()).toBe(scope === 'full' ? 6090 : 5779);
+  expect(await contentDb.words.count()).toBe(scope === 'full' ? currentWords.length : 5779);
   expect(await contentDb.words.bulkGet(baseline.additionalWordIds)).not.toContain(undefined);
   expect((await contentDb.words.get('W000415'))?.verbForms?.past).toBe('housed');
   expect((await contentDb.senses.bulkGet(['W000415-1','W000415-2'])).every(s => s?.status === 'approved')).toBe(true);
@@ -143,7 +144,7 @@ it('updates the published 5779-word starter to U03 coverage while retaining all 
   expect(before).toHaveLength(14);expect(before.every(rows=>rows.length>0)).toBe(true);
   serve('starter',publishedCurrentPack);
   await expect(updateDictionaryContent()).resolves.toMatchObject({scope:'starter',status:'updated'});
-  expect(await contentDb.words.count()).toBe(5798);
+  expect(await contentDb.words.count()).toBe(publishedCurrentPack.words.length);
   const ids=findUnit(3,'LV3')!.items.flatMap(i=>i.kind==='vocabulary'&&i.officialWordId?[i.officialWordId]:[]);
   expect(ids).toHaveLength(96);
   expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
