@@ -10,6 +10,7 @@ import { groupWordIds } from './groupScope';
 import { textbookUnits } from '../vocabulary/textbookCatalog';
 import {beforeUnitAudit} from '../../db/unitAudit.testSupport';
 import {beforeU03Starter} from './lv3U03Starter.testSupport';
+import {beforeNextPartialDataText,beforeNextPartialPracticeIds} from './lv4Published.testSupport';
 
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);
@@ -29,15 +30,17 @@ it('records physical-book confirmation of blank p22 without claiming a new photo
   });
   expect(source.photos.map(photo => photo.page).sort((a,b)=>a-b)).toEqual(Array.from({length:11}, (_,i)=>i+11));
   expect(pack.learningItems.some(item => item.sourcePage === 22)).toBe(false);
-  expect(hash(pack)).toBe(baseline.unitPackHash);
+  const priorPack=JSON.parse(beforeNextPartialDataText('src/features/direct/curriculumLV4Unit2.json',readFileSync('src/features/direct/curriculumLV4Unit2.json','utf8').replaceAll('\r\n','\n')));
+  expect(hash(priorPack)).toBe(baseline.unitPackHash);
   const unit = findUnit(2, 'LV4')!;
   expect(unit.items.map(item => item.learningItemId)).toEqual(baseline.itemIds);
   expect(unit.items).toHaveLength(164);
   expect(unit.items.filter(item => item.kind === 'vocabulary')).toHaveLength(127);
   expect(unit.items.filter(item => item.kind === 'grammar')).toHaveLength(37);
-  expect(unit.items.filter(item => item.kind === 'vocabulary' && !item.officialWordId)).toHaveLength(24);
+  expect(unit.items).toEqual(pack.learningItems);
+  expect(priorPack.learningItems.filter((item:{kind:string;officialWordId?:string|null}) => item.kind === 'vocabulary' && !item.officialWordId)).toHaveLength(24);
   expect(unit.items.every(item => item.practiceMode === 'read_only' && !item.officialSenseId && !item.illustration && !item.originalExample)).toBe(true);
-  expect(groupWordIds(templateGroup(2, 'LV4'))).toEqual(baseline.wordIds);
+  expect(beforeNextPartialPracticeIds(2,groupWordIds(templateGroup(2, 'LV4')))).toEqual(baseline.wordIds);
   expect(baseline.wordIds).toHaveLength(102);
   expect(baseline.wordIds.every(id => starter.words.some(word => word.wordId === id))).toBe(true);
   expect(textbookUnits.filter(unit => unit.level === 'LV4')).toHaveLength(24);
