@@ -1,3 +1,4 @@
+import {beforeNextPartialDataText} from '../direct/lv4Published.testSupport';
 import {expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -32,7 +33,7 @@ it('accepts the34 unchanged approvals and only the6 subsequently approved revisi
 });
 
 it('preserves original textbook rows, formal words/examples, study inputs and all older approved registries',()=>{
- for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(readFileSync(path,'utf8').replaceAll('\r\n','\n'))).toBe(sha);
+ for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeNextPartialDataText(path,readFileSync(path,'utf8').replaceAll('\r\n','\n')))).toBe(sha);
  expect(proof.formalWordsBefore).toHaveLength(39);expect(proof.sourceItemsBefore).toHaveLength(40);
  for(const saved of proof.sourceItemsBefore){
   const card=cards.find(c=>c.learningItemId===saved.learningItemId)!;

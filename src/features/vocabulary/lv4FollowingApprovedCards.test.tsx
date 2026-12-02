@@ -1,3 +1,4 @@
+import {beforeNextPartialDataText,beforeNextPartialPracticeIds,beforeNextPartialResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -34,9 +35,9 @@ it('binds76 approved pairs including disability/radar v2 and10 exact prior reuse
 });
 
 it('preserves every protected source, all prior defaults, picture-prompt eligibility and practice count',()=>{
- for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(readFileSync(path,'utf8').replaceAll('\r\n','\n'))).toBe(sha);
+ for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeNextPartialDataText(path,readFileSync(path,'utf8').replaceAll('\r\n','\n')))).toBe(sha);
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
- for(const u of proof.practiceBaseline)expect(units.find(x=>x.unit===u.unit)!.wordIds).toHaveLength(u.practice);
+ for(const u of proof.practiceBaseline)expect(beforeNextPartialPracticeIds(u.unit,units.find(x=>x.unit===u.unit)!.wordIds)).toHaveLength(u.practice);
  for(const card of cards.filter(c=>proof.runtimeBefore.find(r=>r.learningItemId===c.learningItemId)?.primary!==null)){
   const old=proof.runtimeBefore.find(r=>r.learningItemId===card.learningItemId)!;
   expect(approvedWordIllustration(old.formalHeadword,card.officialWordId)).toEqual(old.primary);
@@ -45,7 +46,7 @@ it('preserves every protected source, all prior defaults, picture-prompt eligibi
 });
 
 it('reverses only the authenticated additive import/spread and rejects unrelated resolver edits',()=>{
- const current=readFileSync(proof.path,'utf8').replaceAll('\r\n','\n');
+ const current=beforeNextPartialResolverSource(proof.path,readFileSync(proof.path,'utf8').replaceAll('\r\n','\n'));
  expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
  expect(beforeFollowingResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(beforeLV4ResolverSource(proof.path,current)).toBe(beforeLV4ResolverSource(proof.path,proof.beforeText));

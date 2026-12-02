@@ -61,7 +61,7 @@ it('resolves limousine and limo to one installed card, but preserves both practi
   expect(aliases.map(item => item.learningItemId)).toEqual(['LI-LV3U01-limousine', 'LI-LV3U01-limo']);
   expect(aliases.map(item => [item.lexemeRef, item.officialWordId, item.officialSenseId]))
     .toEqual([['W006085', 'W006085', 'W006085-1'], ['W006085', 'W006085', 'W006085-1']]);
-  const formal = words.filter(word => word.wordVariants.some(alias => ['limousine', 'limo'].includes(alias)));
+  const formal = words.filter(word => word.wordVariants.some((alias: string) => ['limousine', 'limo'].includes(alias)));
   expect(formal).toHaveLength(1);
   expect(formal[0]).toMatchObject({ wordId: 'W006085', word: 'limousine/limo', wordVariants: ['limousine', 'limo'] });
   expect(pack.words.filter(word => word.wordId === 'W006085')).toEqual(formal);

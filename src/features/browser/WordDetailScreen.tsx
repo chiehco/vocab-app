@@ -21,7 +21,7 @@ import { MORPHEME_TYPE_LABEL, NOTE_TYPE_LABEL, RELATION_TYPE_LABEL, REVERSE_RELA
 import { reviewedLuggageNote } from '../direct/lv3U21Meanings';
 import RecordedMeanings from './RecordedMeanings';
 import { isPublicContent, isPublicSense, linkedSenseLabel } from './meaningRecords';
-import { approvedCurriculumCards, approvedCurriculumIllustration, approvedCurriculumUsage, approvedCurriculumUsageZh, approvedLV1Images } from '../vocabulary/approvedCurriculum';
+import { additionalCurriculumPictures, approvedCurriculumCards, approvedCurriculumIllustration, approvedCurriculumUsage, approvedCurriculumUsageZh, approvedLV1Images } from '../vocabulary/approvedCurriculum';
 import { getIllustrationCaption } from "../wordbeast/illustrationCaptions";
 import UsagePatternList from '../vocabulary/UsagePatternList';
 import { buildRootFamilies, normalizeMorphemeKey, pickFamilyMorphemes } from "./rootFamily";
@@ -194,9 +194,7 @@ export default function WordDetailScreen({ embeddedWordId }: { embeddedWordId?: 
   const lv1Images = approvedLV1Images(word.word, word.wordId);
   const luggageNote = reviewedLuggageNote(word.wordId, word.word);
   const curriculumCards = approvedCurriculumCards(word.word, word.wordId);
-  const additionalPictures = curriculumCards.filter(card =>
-    (card.learningItemId.startsWith('LI-LV3U21-') || card.secondaryOnGeneralCard) &&
-    !asset?.split(/[?#]/)[0].endsWith('/' + card.illustration.path));
+  const additionalPictures = additionalCurriculumPictures(word.word, word.wordId, asset);
   const captionPair = asset
     ? approvedCurriculumIllustration(word.word, asset) ?? getIllustrationCaption(illustration?.captionZh)
     : undefined;

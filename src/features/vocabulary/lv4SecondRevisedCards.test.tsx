@@ -1,3 +1,4 @@
+import {beforeNextPartialDataText,beforeNextPartialPracticeIds} from '../direct/lv4Published.testSupport';
 import {expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -26,9 +27,9 @@ it('accepts only the four final approved revisions, including the corrected huma
  expect(proof.units).toEqual([13,14,16]);
 });
 it('preserves prior textbook data, words, formal examples, all old registries and practice counts',()=>{
- for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(readFileSync(path,'utf8').replaceAll('\r\n','\n'))).toBe(sha);
+ for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeNextPartialDataText(path,readFileSync(path,'utf8').replaceAll('\r\n','\n')))).toBe(sha);
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
- for(const u of proof.practiceBaseline)expect(units.find(x=>x.unit===u.unit)!.wordIds).toHaveLength(u.practice);
+ for(const u of proof.practiceBaseline)expect(beforeNextPartialPracticeIds(u.unit,units.find(x=>x.unit===u.unit)!.wordIds)).toHaveLength(u.practice);
  for(const old of proof.runtimeBefore){expect(old.primary).toBeNull();expect(old.existingApprovedItem).toBeNull();}
 });
 it('reverses only the authenticated four-revision registry addition and rejects unrelated resolver changes',()=>{

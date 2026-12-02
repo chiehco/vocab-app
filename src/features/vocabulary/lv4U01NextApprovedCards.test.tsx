@@ -1,3 +1,4 @@
+import {beforeNextPartialDataText} from '../direct/lv4Published.testSupport';
 import {expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -51,7 +52,7 @@ it('keeps the four original textbook rows, all six existing examples and all fou
  const words=json('public/data/v1/words.json') as Array<{wordId:string}>;
  for(const saved of proof.formalWordsBefore)expect(words.find(r=>r.wordId===saved.wordId)).toEqual(saved);
  expect(proof.protectedSourceHashMethod).toContain('CRLF normalized to LF');
- for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(readFileSync(path,'utf8').replaceAll('\r\n','\n'))).toBe(sha);
+ for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeNextPartialDataText(path,readFileSync(path,'utf8').replaceAll('\r\n','\n')))).toBe(sha);
  const labor=cards.find(c=>c.displayWord==='labor')!;
  expect(labor.sourcePos).toBe('n./vi.');expect(labor.sourceMeaningZh).toBe('勞動；勞力；分娩；勞動；工作');
  expect(labor.sensePos).toBe('vi.');expect(labor.targetMeaningZh).toBe('勞動；辛苦工作');

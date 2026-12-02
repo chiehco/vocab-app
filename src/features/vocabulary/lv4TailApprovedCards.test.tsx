@@ -1,3 +1,4 @@
+import {beforeNextPartialDataText,beforeNextPartialPracticeIds} from '../direct/lv4Published.testSupport';
 import {expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -28,9 +29,9 @@ it('accepts16 approved tail pairs and3 exact approved reuses without changing ca
 });
 
 it('preserves every protected source, all prior defaults, picture-prompt eligibility and practice count',()=>{
- for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(readFileSync(path,'utf8').replaceAll('\r\n','\n'))).toBe(sha);
+ for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeNextPartialDataText(path,readFileSync(path,'utf8').replaceAll('\r\n','\n')))).toBe(sha);
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
- for(const u of proof.practiceBaseline)expect(units.find(x=>x.unit===u.unit)!.wordIds).toHaveLength(u.practice);
+ for(const u of proof.practiceBaseline)expect(beforeNextPartialPracticeIds(u.unit,units.find(x=>x.unit===u.unit)!.wordIds)).toHaveLength(u.practice);
  for(const card of cards.filter(c=>c.secondaryOnGeneralCard)){
   const old=proof.runtimeBefore.find(r=>r.learningItemId===card.learningItemId)!;
   expect(approvedWordIllustration(card.displayWord,card.officialWordId)).toEqual(old.primary);

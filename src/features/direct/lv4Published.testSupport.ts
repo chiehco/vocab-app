@@ -1,3 +1,4 @@
+import nextPartial from '../../../docs/lv4-releases-20261202/next-partial-approved.json';
 import following from '../../../docs/lv4-releases-20261202/following-approved.json';
 import nextNineteen from '../../../docs/lv4-releases-20261201/next-nineteen-approved.json';
 import twentyUnit from '../../../docs/lv4-releases-20261130/twenty-unit-approved.json';
@@ -53,8 +54,8 @@ import resolver from '../../../docs/lv4-releases-20261122/resolver-U01.json';
 type Row=Record<string,unknown>;
 type Operation={dataset?:string;selector:Row;field:string;before?:unknown;beforePresent?:boolean;after:unknown};
 type AppendedRow={dataset?:string;index:number;key:string;row:Row};
-type File={beforeHash:string;afterHash:string;operations:Operation[];appendedRows?:AppendedRow[];beforeMeta?:unknown;indent:number|null};
-const layers=[{unit:24,manifest:unit24,pin:'1508417eea545ea0a5f6e2f492abfc20f7e0ab327a304fa7de77b56e377956c7'},{unit:23,manifest:unit23,pin:'02cbb6847a98757f5742468decc0e6e0aa2aa7413b24b6f034970405909d5761'},{unit:22,manifest:unit22,pin:'80ee2cd905a1ac1b2733279df574a8545505685532782122e943982a8a008b6c'},{unit:21,manifest:unit21,pin:'740d7504eba2e353169e7a7212e22e355b8dac3e7782d69e4c08ea92505fc771'},{unit:20,manifest:unit20,pin:'42469b26df121686cdb03d4fdc6146b59e638c786d350fc24cd2c40a4fee8fa4'},{unit:19,manifest:unit19,pin:'d6121349e6f709e9671edd181e42514666cb4df5959e237ba05d43333b15840e'},{unit:18,manifest:unit18,pin:'c4bba42b398df530d6ec2077cba459e751e3bbff66495ca2889df944bcbd7196'},{unit:17,manifest:unit17,pin:'c95e1b9b4b932ae2a8d5084d885bff8e4a86279407415955bf10fa6dab82b70a'},{unit:16,manifest:unit16,pin:'6ce7f6ff0ba7386d61ff01805482245a552cd6f61c9127afdd8f7ccc17ea8737'},{unit:15,manifest:unit15,pin:'a42d90502af08ae33ef05085c3eddec8b82f7ac582471a6ca80d503f2707037d'},{unit:14,manifest:unit14,pin:'d5f1cca20ebd526fd41b15d9487fcf903b9868c506897f4e1ec26096bec25d1c'},{unit:13,manifest:unit13,pin:'4bc19a907fdb094b861b0060765e4759efa321ddd24875ea70635a5a6c1abef0'},{unit:12,manifest:unit12,pin:'d79a38e9a052c763747324a20d03495258a99ae70b3ea0c98032635b869d9e07'},{unit:11,manifest:unit11,pin:'879c32c99dbeff85d6b981c59d2e0f9624519388a7726202c0aa996bfae357f6'},{unit:10,manifest:unit10,pin:'6f0725434710316fc04d096264d5c3ee190a8edb30a70d9744add3889c56860d'},{unit:9,manifest:unit09,pin:'28d43fed408c84d9be5c7fb2ba6be0cb1f351f75b39e02501ccd9d838daa3798'},{unit:8,manifest:unit08,pin:'612916bfcd2aa09210efbb4fe622398d6d0594698b8c7fca1bb4e06183bd8b2f'},{unit:7,manifest:unit07,pin:'88d95b15bc194ad6bd13a9f26c34ae6ff803359bb68949aedf953725fb5fb316'},{unit:6,manifest:unit06,pin:'822e943e2d5b0fe0e40894da457f7b75f1942f75e01a8ca528a3779d6b4c305a'},{unit:5,manifest:unit05,pin:'6712a246587467b27b9c6c5be12d968693f92a67e6444d4254de090519746427'},{unit:4,manifest:unit04,pin:'5de47824a3c85ed89ae7ffe4d67ba875f0678c54c79f2e12c2fd430a57e5bff4'},{unit:3,manifest:unit03,pin:'3b8067666a74a1fb0338b9a04bc6c125e563eddc5d5906914b4e216ccd2c70bc'},{unit:2.5,manifest:assure,pin:'9454367917fc875b4ed6d32113d052c92c38a7763831c1ac1d080a7752990df5'},
+type File={beforeHash:string;afterHash:string;operations:Operation[];appendedRows?:AppendedRow[];beforeMeta?:unknown;indent:number|null;finalNewline?:boolean};
+const layers=[{unit:25,manifest:nextPartial,pin:'98a48c63b0d5151b7b23913dbedc7824453a638c7efd57f5a118418f54ba03cf'},{unit:24,manifest:unit24,pin:'1508417eea545ea0a5f6e2f492abfc20f7e0ab327a304fa7de77b56e377956c7'},{unit:23,manifest:unit23,pin:'02cbb6847a98757f5742468decc0e6e0aa2aa7413b24b6f034970405909d5761'},{unit:22,manifest:unit22,pin:'80ee2cd905a1ac1b2733279df574a8545505685532782122e943982a8a008b6c'},{unit:21,manifest:unit21,pin:'740d7504eba2e353169e7a7212e22e355b8dac3e7782d69e4c08ea92505fc771'},{unit:20,manifest:unit20,pin:'42469b26df121686cdb03d4fdc6146b59e638c786d350fc24cd2c40a4fee8fa4'},{unit:19,manifest:unit19,pin:'d6121349e6f709e9671edd181e42514666cb4df5959e237ba05d43333b15840e'},{unit:18,manifest:unit18,pin:'c4bba42b398df530d6ec2077cba459e751e3bbff66495ca2889df944bcbd7196'},{unit:17,manifest:unit17,pin:'c95e1b9b4b932ae2a8d5084d885bff8e4a86279407415955bf10fa6dab82b70a'},{unit:16,manifest:unit16,pin:'6ce7f6ff0ba7386d61ff01805482245a552cd6f61c9127afdd8f7ccc17ea8737'},{unit:15,manifest:unit15,pin:'a42d90502af08ae33ef05085c3eddec8b82f7ac582471a6ca80d503f2707037d'},{unit:14,manifest:unit14,pin:'d5f1cca20ebd526fd41b15d9487fcf903b9868c506897f4e1ec26096bec25d1c'},{unit:13,manifest:unit13,pin:'4bc19a907fdb094b861b0060765e4759efa321ddd24875ea70635a5a6c1abef0'},{unit:12,manifest:unit12,pin:'d79a38e9a052c763747324a20d03495258a99ae70b3ea0c98032635b869d9e07'},{unit:11,manifest:unit11,pin:'879c32c99dbeff85d6b981c59d2e0f9624519388a7726202c0aa996bfae357f6'},{unit:10,manifest:unit10,pin:'6f0725434710316fc04d096264d5c3ee190a8edb30a70d9744add3889c56860d'},{unit:9,manifest:unit09,pin:'28d43fed408c84d9be5c7fb2ba6be0cb1f351f75b39e02501ccd9d838daa3798'},{unit:8,manifest:unit08,pin:'612916bfcd2aa09210efbb4fe622398d6d0594698b8c7fca1bb4e06183bd8b2f'},{unit:7,manifest:unit07,pin:'88d95b15bc194ad6bd13a9f26c34ae6ff803359bb68949aedf953725fb5fb316'},{unit:6,manifest:unit06,pin:'822e943e2d5b0fe0e40894da457f7b75f1942f75e01a8ca528a3779d6b4c305a'},{unit:5,manifest:unit05,pin:'6712a246587467b27b9c6c5be12d968693f92a67e6444d4254de090519746427'},{unit:4,manifest:unit04,pin:'5de47824a3c85ed89ae7ffe4d67ba875f0678c54c79f2e12c2fd430a57e5bff4'},{unit:3,manifest:unit03,pin:'3b8067666a74a1fb0338b9a04bc6c125e563eddc5d5906914b4e216ccd2c70bc'},{unit:2.5,manifest:assure,pin:'9454367917fc875b4ed6d32113d052c92c38a7763831c1ac1d080a7752990df5'},
  {unit:2,manifest:unit02,pin:'e3715fdbdf76b2d165327797bc2549ae00d8cfc9c902eaa3bda351ec3aaee292'},
  {unit:1,manifest,pin:'b3e64bec21ee412d7ccaa468b5036a548bfc8ac9b562781b4a59335a6bc79818'}];
 export const hasLV4PublishedFile=(path:string)=>layers.some(layer=>Object.hasOwn(layer.manifest.files,path));
@@ -152,11 +153,11 @@ function projectUncached(path:string,text:string,unit:number,inputHash?:string):
   for(const op of [...spec.operations].reverse())reverse(op.dataset?value[op.dataset]:value,op,false,matching);
   if(spec.beforeMeta){if(path.endsWith('sa-pack.json'))value.meta=structuredClone(spec.beforeMeta);else value=structuredClone(spec.beforeMeta) as Row;}
  }
- const last=chain[stop-1].spec;const restored=JSON.stringify(value,null,last.indent??undefined)+'\n';
+ const last=chain[stop-1].spec;const restored=JSON.stringify(value,null,last.indent??undefined)+(last.finalNewline===false?'':'\n');
  assert.equal(hash(restored),last.beforeHash,'LV4 U01 historical file drift');return restored;
 }
 export function beforeLV4Published<T>(path:string,value:T):T{
- const spec=layers.map(layer=>(layer.manifest.files as Record<string,File>)[path]).find(Boolean);return spec?JSON.parse(beforeLV4PublishedText(path,JSON.stringify(value,null,spec.indent??undefined)+'\n')) as T:value;
+ const spec=layers.map(layer=>(layer.manifest.files as Record<string,File>)[path]).find(Boolean);return spec?JSON.parse(beforeLV4PublishedText(path,JSON.stringify(value,null,spec.indent??undefined)+(spec.finalNewline===false?'':'\n'))) as T:value;
 }
 export function beforeLV4Rows<T>(dataset:string,value:T):T{
  const path='public/data/v1/'+dataset+'.json';if(!hasLV4PublishedFile(path))return value;
@@ -170,7 +171,26 @@ export function beforeLV4Rows<T>(dataset:string,value:T):T{
  }return copy;
 }
 
+export function beforeNextPartialDataText(path:string,text:string):string{
+ return beforeLV4LaterUnitsText(path,text,24);
+}
+export function beforeNextPartialPracticeIds(unit:number,ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(nextPartial)),'98a48c63b0d5151b7b23913dbedc7824453a638c7efd57f5a118418f54ba03cf','LV4 next partial proof drift');
+ const p=nextPartial.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 practice unit');
+ assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
+ assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping practice inverse drift');return [...p.beforeWordIds];
+}
+export function beforeNextPartialResolverSource(path:string,text:string):string{
+ if(path!==nextPartial.path)return text;
+ assert.equal(hash(JSON.stringify(nextPartial)),'98a48c63b0d5151b7b23913dbedc7824453a638c7efd57f5a118418f54ba03cf','LV4 next partial proof drift');
+ if(hash(text)!==nextPartial.afterLfSha256)return text;
+ assert.equal(text,nextPartial.afterText,'LV4 next partial resolver bytes drift');
+ const previous=text.replace(nextPartial.resolverAppend,'').replace(nextPartial.importLine,'').replace(nextPartial.afterSpread,nextPartial.beforeSpread).replace(nextPartial.afterAlias,nextPartial.beforeAlias);
+ assert.equal(previous,nextPartial.beforeText,'LV4 next partial exact prior resolver drift');return previous;
+}
+
 export function beforeFollowingResolverSource(path:string,text:string):string{
+ text=beforeNextPartialResolverSource(path,text);
  if(path!==following.path)return text;
  assert.equal(hash(JSON.stringify(following)),'3944f02c0cfc6b475181aa7a7335d446c31c88fea16428e8e1c787081e4ebedd','LV4 following proof drift');
  if(hash(text)!==following.afterLfSha256)return text;

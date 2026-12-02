@@ -1,3 +1,4 @@
+import lv4NextPartialApprovedCards from './lv4NextPartialApprovedCards.json';
 import lv4FollowingApprovedCards from './lv4FollowingApprovedCards.json';
 import lv4NextNineteenApprovedCards from './lv4NextNineteenApprovedCards.json';
 import lv4TwentyUnitApprovedCards from './lv4TwentyUnitApprovedCards.json';
@@ -62,7 +63,7 @@ const cards: ApprovedCurriculumCard[] = [...[unit17, unit18, unit19, unit20].fla
     ? [{ learningItemId: item.learningItemId, displayWord: item.displayWord!, officialWordId: item.officialWordId,
       sensePos: item.sensePos!, targetMeaningZh: item.targetMeaningZh!, unitName: lv3Unit2.template.name, illustration: item.illustration }]
     : []), ...lv3U20ApprovedCards];
-const allCards: ApprovedCurriculumCard[] = [...cards, ...lv3U21ApprovedCards, ...lv3U22ApprovedCards, ...lv3U23ApprovedCards, ...lv4U01ApprovedCards, ...lv4U01SupplementCards, ...lv4U01NextApprovedCards, ...lv4MorningApprovedCards, ...lv4SecondApprovedCards, ...lv4SecondRevisedCards, ...lv4TailApprovedCards, ...lv4NextMorningApprovedCards, ...lv4NextSecondApprovedCards, ...lv4NextTailApprovedCards, ...lv4ThirdMorningApprovedCards, ...lv4ThirdMiddleApprovedCards, ...lv4ThirdTailApprovedCards, ...lv4FourthMorningApprovedCards, ...lv4FourthMiddleApprovedCards, ...lv4FourthTailApprovedCards, ...lv4FifthMorningApprovedCards, ...lv4FifthMiddleApprovedCards, ...lv4FifthTailApprovedCards, ...lv4SixthMorningApprovedCards, ...lv4SixthMiddleApprovedCards, ...lv4TwentyUnitApprovedCards, ...lv4NextNineteenApprovedCards, ...lv4FollowingApprovedCards,
+const allCards: ApprovedCurriculumCard[] = [...cards, ...lv3U21ApprovedCards, ...lv3U22ApprovedCards, ...lv3U23ApprovedCards, ...lv4U01ApprovedCards, ...lv4U01SupplementCards, ...lv4U01NextApprovedCards, ...lv4MorningApprovedCards, ...lv4SecondApprovedCards, ...lv4SecondRevisedCards, ...lv4TailApprovedCards, ...lv4NextMorningApprovedCards, ...lv4NextSecondApprovedCards, ...lv4NextTailApprovedCards, ...lv4ThirdMorningApprovedCards, ...lv4ThirdMiddleApprovedCards, ...lv4ThirdTailApprovedCards, ...lv4FourthMorningApprovedCards, ...lv4FourthMiddleApprovedCards, ...lv4FourthTailApprovedCards, ...lv4FifthMorningApprovedCards, ...lv4FifthMiddleApprovedCards, ...lv4FifthTailApprovedCards, ...lv4SixthMorningApprovedCards, ...lv4SixthMiddleApprovedCards, ...lv4TwentyUnitApprovedCards, ...lv4NextNineteenApprovedCards, ...lv4FollowingApprovedCards, ...lv4NextPartialApprovedCards,
   ...lv3U24ApprovedCards.flatMap(card => card.officialWordId
     ? [{ ...card, officialWordId: card.officialWordId }] : [])];
 
@@ -75,6 +76,8 @@ export function approvedCurriculumCards(word: string, wordId?: string): Approved
   const normalized = word.trim().toLowerCase();
   const headwords = normalized === 'catalogue' ? ['catalog']
     : normalized === 'microphone/mike' ? ['microphone']
+    : normalized === 'congressman/congresswoman' && (!wordId || wordId === 'W005189')
+      ? ['congressman', 'congresswoman']
     : normalized === 'statistic(s)' ? ['statistic', 'statistics']
     : (!wordId || wordId === 'W001539') && ['measure', 'measures', 'measure(s)'].includes(normalized)
       ? ['measure', 'measure(s)'] : [normalized];
@@ -141,4 +144,13 @@ export function approvedCurriculumIllustration(word: string, src: string) {
       && path.endsWith('/' + card.illustration.path))?.illustration
     ?? u16ExampleImages.find(card => card.word === word.trim().toLowerCase()
       && path.endsWith('/' + card.illustration.path))?.illustration;
+}
+
+export function additionalCurriculumPictures(word: string, wordId: string, asset?: string | null): ApprovedCurriculumCard[] {
+  const primary = asset ? approvedCurriculumIllustration(word, asset) : undefined;
+  return approvedCurriculumCards(word, wordId).filter(card =>
+    (card.learningItemId.startsWith('LI-LV3U21-') || card.secondaryOnGeneralCard) &&
+    (!asset?.split(/[?#]/)[0].endsWith('/' + card.illustration.path) ||
+      card.illustration.captionEn !== primary?.captionEn ||
+      card.illustration.captionZh !== primary?.captionZh));
 }
