@@ -1,3 +1,4 @@
+import continuation from '../../../docs/lv4-releases-20261203/continuation-approved.json';
 import nextPartial from '../../../docs/lv4-releases-20261202/next-partial-approved.json';
 import following from '../../../docs/lv4-releases-20261202/following-approved.json';
 import nextNineteen from '../../../docs/lv4-releases-20261201/next-nineteen-approved.json';
@@ -198,7 +199,17 @@ export function nextPartialExpectedPracticeCount(unit:number,baseline:number):nu
  const p=nextPartial.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');
  assert.equal(p.beforeWordIds.length,baseline,'practice baseline count drift');return p.afterWordIds.length;
 }
+export function beforeContinuationResolverSource(path:string,text:string):string{
+ if(path!==continuation.path)return text;
+ assert.equal(hash(JSON.stringify(continuation)),'c6f290d2b7b0afd04df086e9d146aa8da90ab880bf507f4d07f3a0726c323bcd','LV4 continuation proof drift');
+ if(hash(text)!==continuation.afterLfSha256)return text;
+ assert.equal(text,continuation.afterText,'LV4 continuation resolver bytes drift');
+ const previous=text.replace(continuation.importLine,'').replace(continuation.afterSpread,continuation.beforeSpread);
+ assert.equal(previous,continuation.beforeText,'LV4 continuation exact predecessor drift');return previous;
+}
+
 export function beforeNextPartialResolverSource(path:string,text:string):string{
+ text=beforeContinuationResolverSource(path,text);
  if(path!==nextPartial.path)return text;
  assert.equal(hash(JSON.stringify(nextPartial)),'621df4c31c0efafe45f295aed2c3f3e04808ae11dcd3114ff37808c2cf41410b','LV4 next partial proof drift');
  if(hash(text)!==nextPartial.afterLfSha256)return text;

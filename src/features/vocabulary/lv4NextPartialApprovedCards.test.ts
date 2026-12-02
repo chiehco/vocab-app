@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import cards from './lv4NextPartialApprovedCards.json';
 import proof from '../../../docs/lv4-releases-20261202/next-partial-approved.json';
 import {approvedCurriculumCards,approvedCurriculumItem,approvedWordIllustration,additionalCurriculumPictures} from './approvedCurriculum';
-import {beforeNextPartialDataText,beforeNextPartialPracticeIds,beforeNextPartialResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforeNextPartialDataText,beforeNextPartialPracticeIds,beforeContinuationResolverSource,beforeNextPartialResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 import {unitsFor} from './textbookCatalog';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {getWordBeastAsset} from '../wordbeast/wordBeastAssets';
@@ -62,7 +62,7 @@ it('adds precisely eleven unique practice memberships without dropping existing 
 it('rejects unrecorded practice membership and unrelated resolver edits',()=>{
  const p=proof.practiceProjection.find(row=>row.unit===2)!;
  expect(()=>beforeNextPartialPracticeIds(2,[...p.afterWordIds,'W999999'])).toThrow('unrecorded practice membership changed');
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeContinuationResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeNextPartialResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unapproved\n')).toThrow();
 });
