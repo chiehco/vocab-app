@@ -7,6 +7,7 @@ import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
 import {beforeDecemberMappingDataText,beforeDecemberMappingPracticeIds,beforeDecemberMappingResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforeDecemberTailPracticeIds,beforeNextPartialPracticeIds} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 
@@ -50,4 +51,16 @@ it('adds exactly nineteen practice memberships and retains every existing member
  expect(proof.practiceProjection.reduce((n,u)=>n+u.addedWordIds.length,0)).toBe(19);
  for(const u of proof.practiceProjection){const ids=units.find(row=>row.unit===u.unit)!.wordIds;expect(ids).toEqual(u.afterWordIds);expect(beforeDecemberMappingPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
  expect(()=>beforeDecemberMappingPracticeIds(6,[...proof.practiceProjection.find(u=>u.unit===6)!.afterWordIds,'W999999'])).toThrow('unrecorded practice membership changed');
+});
+
+it('keeps authenticated practice checkpoints idempotent across successive release layers',()=>{
+ const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
+ for(const u of proof.practiceProjection){
+  const current=units.find(row=>row.unit===u.unit)!.wordIds;
+  const tail=beforeDecemberTailPracticeIds(u.unit,current);
+  expect(beforeDecemberTailPracticeIds(u.unit,tail)).toEqual(tail);
+  const partial=beforeNextPartialPracticeIds(u.unit,tail);
+  expect(beforeNextPartialPracticeIds(u.unit,partial)).toEqual(partial);
+  expect(()=>beforeDecemberTailPracticeIds(u.unit,[...tail,'W999999'])).toThrow('unrecorded practice membership changed');
+ }
 });

@@ -178,9 +178,10 @@ export function beforeNextPartialDataText(path:string,text:string):string{
  return beforeLV4LaterUnitsText(path,text,24);
 }
 export function beforeNextPartialPracticeIds(unit:number,ids:readonly string[]):string[]{
- ids=beforeDecemberTailPracticeIds(unit,ids);
  assert.equal(hash(JSON.stringify(nextPartial)),'621df4c31c0efafe45f295aed2c3f3e04808ae11dcd3114ff37808c2cf41410b','LV4 next partial proof drift');
  const p=nextPartial.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 practice unit');
+ if(JSON.stringify(ids)===JSON.stringify(p.beforeWordIds))return [...ids];
+ ids=beforeDecemberTailPracticeIds(unit,ids);
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping practice inverse drift');return [...p.beforeWordIds];
 }
@@ -206,11 +207,11 @@ export function beforeDecemberTailDataText(path:string,text:string):string{
  return beforeLV4LaterUnitsText(path,text,25);
 }
 export function beforeDecemberTailPracticeIds(unit:number,ids:readonly string[]):string[]{
- ids=beforeDecemberMappingPracticeIds(unit,ids);
  assert.equal(hash(JSON.stringify(decemberTail)),'9688cd997f4ec75368e6311be62632aa73c37e09812118987b2c466f9703ffa1','LV4 next tail proof drift');
  const p=decemberTail.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 practice unit');
  const same=(a:readonly string[],b:readonly string[])=>JSON.stringify(a)===JSON.stringify(b);
  if(same(ids,p.beforeWordIds))return [...ids];
+ ids=beforeDecemberMappingPracticeIds(unit,ids);
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'tail mapping inverse drift');return [...p.beforeWordIds];
 }

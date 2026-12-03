@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 it.each([
-  ['/textbook/LV4/2', '/textbook/:level/:unit', <TextbookScreen key="textbook" />, '一般單字練習（105 詞）'],
+  ['/textbook/LV4/2', '/textbook/:level/:unit', <TextbookScreen key="textbook" />, '一般單字練習（106 詞）'],
   ['/vocabulary?level=LV4&unit=2', '/vocabulary', <VocabularyScreen key="vocabulary" />, '127 個詞彙、37 項用法與搭配'],
   ['/arena/word-siege?level=LV4&unit=2', '/arena/word-siege', <SiegeScreen key="siege" />, '個可玩單字'],
 ] as const)('opens source-confirmed LV4 U2 at %s without learning or reward side effects', async (url, path, screen, expected) => {

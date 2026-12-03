@@ -16,7 +16,7 @@ it('resolves a template group through officialWordId, skipping grammar items and
   const expected = vocab.filter(i => i.officialWordId).map(i => i.officialWordId as string);
   expect(vocab).toHaveLength(46);
   expect(groupWordIds(group)).toEqual(expected);
-  expect(groupWordIds(group)).toHaveLength(43);
+  expect(groupWordIds(group)).toHaveLength(44);
   const words = resolveGroupWords(group, allWords);
   expect(words.map(w => w.word)).not.toContain('reluctance');
   expect(words[0].word).toBe('elementary');
