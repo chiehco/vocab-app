@@ -24,6 +24,7 @@ export function validAnswerAssessment(attempt: DirectAttempt): boolean {
   if (!['target', 'alternative', 'incorrect'].includes(attempt.answerOutcome) ||
       attempt.correct !== (attempt.answerOutcome !== 'incorrect')) return false;
   return attempt.answerOutcome === 'alternative'
-    ? typeof attempt.alternativeReviewRef === 'string' && !!attempt.alternativeReviewRef.trim() && attempt.alternativeReviewRef.length <= 2048
+    ? attempt.questionId.startsWith('CLOZE-') && attempt.houseGrowth?.kind === 'none' &&
+      typeof attempt.alternativeReviewRef === 'string' && !!attempt.alternativeReviewRef.trim() && attempt.alternativeReviewRef.length <= 2048
     : attempt.alternativeReviewRef === undefined;
 }

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import registry from './data/acceptedAlternativesLV3U02.json';
 import { attachAcceptedAlternatives } from './acceptedAlternatives';
-import { assessAnswer, attemptAnswerOutcome } from './answerEvaluation';
+import { assessAnswer, attemptAnswerOutcome, validAnswerAssessment } from './answerEvaluation';
 import { allQuestions, practiceQuestions, isCorrectAnswer, questionForMode, wrongQuestionIds } from './model';
 import { progressDb } from '../../db/progressDb';
 import { startSession, submitAnswer, updateQuestion } from './store';
@@ -80,12 +80,14 @@ it.each(registry.entries)('$targetWord saves the three states, clears mistakes a
   expect(target.alternativeReviewRef).toBeUndefined();
   expect(await progressDb.reviewLogs.count()).toBe(0);
   expect(await progressDb.cardStates.count()).toBe(0);
+  expect(validAnswerAssessment({ ...alt, questionId: 'CHOICE-' + alt.questionId })).toBe(false);
+  expect(validAnswerAssessment({ ...alt, questionId: 'GSAT-synthetic' })).toBe(false);
   const backup = await exportProgress();
   expect(validateBackup(backup)).toBeNull();
   await progressDb.directAttempts.clear();
   await importProgress(backup);
   expect((await exportProgress()).data).toEqual(backup.data);
-  for (const change of [{ answerOutcome: 'unknown' }, { correct: false }, { alternativeReviewRef: '' }]) {
+  for (const change of [{ answerOutcome: 'unknown' }, { correct: false }, { alternativeReviewRef: '' }, { houseGrowth: { kind: 'learning', day: '2026-12-03' } }, { houseGrowth: undefined }]) {
     const bad = structuredClone(backup);
     Object.assign(bad.data.directAttempts!.find(a => a.id === alt.id)!, change);
     expect(validateBackup(bad)).toBe('備份含無效作答判定');
