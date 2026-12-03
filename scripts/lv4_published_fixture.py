@@ -8,7 +8,7 @@ LAYERS.insert(0,('docs/lv4-releases-20261202/next-partial-approved.json','621df4
 
 LAYERS.insert(0,('docs/lv4-releases-20261203/december-tail-approved.json','9688cd997f4ec75368e6311be62632aa73c37e09812118987b2c466f9703ffa1'))
 
-LAYERS.insert(0,('docs/lv4-releases-20261203/december-mapping-approved.json','1be32066adcf3a0d917e6a401d530e23fae8e56ecc39843a14764366bb181151'))
+LAYERS.insert(0,('docs/lv4-releases-20261203/december-mapping-approved.json','ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'))
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

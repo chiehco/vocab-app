@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parent.parent
 MANIFEST='docs/lv4-releases-20261202/next-partial-approved.json'
 SUCCESSOR='docs/lv4-releases-20261203/december-tail-approved.json'
 CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
-CURRENT_SUCCESSOR_PIN='1be32066adcf3a0d917e6a401d530e23fae8e56ecc39843a14764366bb181151'
+CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
 class NextPartialProjectionTests(unittest.TestCase):
     @classmethod
