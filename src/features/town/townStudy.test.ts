@@ -22,7 +22,7 @@ afterEach(async()=>{vi.restoreAllMocks();await progressDb.delete();await content
 
 it('uses the regular scoped queue, global remaining cap, all due words, and chapter identity',async()=>{
   const lv4=await townScope('LV4/17'),lv1=await townScope('LV1/1');
-  expect(lv4.words).toHaveLength(43);expect(lv4.missing.toSorted()).toEqual(['frustrated','frustrating','reluctance']);
+  expect(lv4.words).toHaveLength(44);expect(lv4.missing.toSorted()).toEqual(['frustrating','reluctance']);
   expect(lv1.words).toHaveLength(38);expect(lv1.words.find(word=>word.word==='woman')?.level).toBe('LV2');
   await setSetting('dailyNewWordCap',7);
   await progressDb.checkIns.put({date:todayStr(),newWordsCount:3,reviewCount:3,sessionsCount:1});
@@ -112,7 +112,7 @@ it('projects ordinary logs read-only, deduplicates them, and preserves original 
   expect(logs).toEqual(before);expect(await progressDb.reviewLogs.count()).toBe(0);expect(await progressDb.directAttempts.count()).toBe(0);
   const quiz=log(lv1.words[0].word,1,'quiz-w2m',0),known=log(lv1.words[0].word,2,'known');
   expect(getLV1TownProgress(getLV1TownItems(words as WordRecord[]),[quiz,known,known],lv1.bindings)[0]).toMatchObject({attempted:true,firstCorrect:false,latestCorrect:true,attempts:2});
-  expect(TOWN_ITEMS.filter(item=>!item.officialWordId)).toHaveLength(3);
+  expect(TOWN_ITEMS.filter(item=>!item.officialWordId)).toHaveLength(2);
 });
 
 it('expired rounds preserve history but do not submit against a new day',async()=>{

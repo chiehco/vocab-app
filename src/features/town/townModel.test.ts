@@ -18,14 +18,14 @@ function answer(questionId: string, sequence: number, changes: Partial<DirectAtt
 const rowFor = (attempts: DirectAttempt[], index = 0) => getTownProgress(attempts)[index];
 
 describe('textbook town progress', () => {
-  it('keeps all 46 curriculum identities, including the three without official word IDs', () => {
+  it('keeps all 46 curriculum identities, including the two remaining without official word IDs', () => {
     expect(TOWN_UNIT.level).toBe('LV4');
     expect(TOWN_UNIT.unit).toBe(17);
     expect(TOWN_ITEMS).toHaveLength(46);
     expect(new Set(TOWN_ITEMS.map(item => item.learningItemId)).size).toBe(46);
-    expect(TOWN_ITEMS.filter(item => item.officialWordId)).toHaveLength(43);
+    expect(TOWN_ITEMS.filter(item => item.officialWordId)).toHaveLength(44);
     expect(TOWN_ITEMS.filter(item => !item.officialWordId).map(item => item.displayWord))
-      .toEqual(['reluctance', 'frustrated', 'frustrating']);
+      .toEqual(['reluctance', 'frustrating']);
     const progress = getTownProgress([]);
     expect(progress).toHaveLength(46);
     expect(progress.every(row => !row.attempted && !row.firstCorrect && !row.latestCorrect && row.attempts === 0)).toBe(true);
@@ -101,11 +101,11 @@ describe('textbook town progress', () => {
 
   it('practices supplemental entries and catalog by learning-item identity without inventing an SRS link', () => {
     const selected = TOWN_ITEMS.filter(item => !item.officialWordId || item.displayWord === 'catalog');
-    expect(selected).toHaveLength(4);
+    expect(selected).toHaveLength(3);
     const attempts = practiceIds(selected).map((id, index) => answer(questionForMode(id, 'basic'), index));
     const built = getTownProgress(attempts).filter(row => row.attempted);
     expect(built.map(row => row.item.learningItemId)).toEqual(selected.map(item => item.learningItemId));
-    expect(built.filter(row => !row.item.officialWordId)).toHaveLength(3);
+    expect(built.filter(row => !row.item.officialWordId)).toHaveLength(2);
     expect(attempts.every(attempt => attempt.schedulingApplied === false)).toBe(true);
   });
 });

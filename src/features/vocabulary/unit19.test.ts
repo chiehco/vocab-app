@@ -9,7 +9,7 @@ import { progressDb } from '../../db/progressDb';
 import { templateGroup, unitItems, practiceQuestions, questionForMode, isCorrectAnswer } from '../direct/model';
 import { saveGroup, startGroupSession, switchPracticeMode, updateQuestion, submitAnswer, nextQuestion } from '../direct/store';
 import { reviewedExample, practiceIds } from './model';
-import { approvedCurriculumCards, approvedCurriculumIllustration, approvedCurriculumUsage, approvedCurriculumUsageZh } from './approvedCurriculum';
+import { approvedCurriculumItem, approvedCurriculumCards, approvedCurriculumIllustration, approvedCurriculumUsage, approvedCurriculumUsageZh } from './approvedCurriculum';
 import { getWordBeastAsset } from '../wordbeast/wordBeastAssets';
 import { getWordDisplaySense } from '../browser/wordDisplay';
 import { sortWorkspaceWords, workspaceWords } from '../modes/wordLists';
@@ -23,16 +23,17 @@ it('makes all 77 reviewed items available with reconstructable practice examples
 });
 it('exposes approved art and meaning for every actual official word on a fresh installation',()=>{
  const cards=unit.learningItems.filter(i=>i.kind==='vocabulary');expect(new Set(cards.map(c=>c.illustration!.path)).size).toBe(39);
- expect(cards.filter(c=>c.officialWordId)).toHaveLength(39);
+ expect(cards.filter(c=>c.officialWordId)).toHaveLength(40);
  for(const c of cards){expect(existsSync('public/'+c.illustration!.path)).toBe(true);if(!c.officialWordId)continue;
   const w=words.find(w=>w.wordId===c.officialWordId)!;expect(w).toBeDefined();expect(bootstrap.words.find(x=>x.wordId===w.wordId)).toEqual(w);
   const registered=approvedCurriculumCards(w.word,w.wordId);expect(registered.some(x=>x.learningItemId===c.learningItemId)).toBe(true);
   const path=getWordBeastAsset(w.wordId,w.word)!;expect(registered.some(x=>path.includes(x.illustration.path))).toBe(true);
-  expect(approvedCurriculumIllustration(c.displayWord!, '/'+c.illustration!.path+'?v=test')).toEqual(c.illustration);
+  const illustration=approvedCurriculumItem(c.learningItemId)!.illustration;
+  expect(approvedCurriculumIllustration(c.displayWord!, '/'+illustration.path+'?v=test')).toEqual(illustration);
   expect(getWordDisplaySense(w as WordRecord,[]).needsReview).toBe(false);
  }
- const group=workspaceWords(bootstrap.words as WordRecord[],templateGroup('LV4-U19'),'all','');expect(group).toHaveLength(39);
- expect(sortWorkspaceWords(group,bootstrap.examPriorities as ExamPriorityRecord[])).toHaveLength(39);
+ const group=workspaceWords(bootstrap.words as WordRecord[],templateGroup('LV4-U19'),'all','');expect(group).toHaveLength(40);
+ expect(sortWorkspaceWords(group,bootstrap.examPriorities as ExamPriorityRecord[])).toHaveLength(40);
 });
 it('retains the final two revisions and accepts sled without accepting a different vehicle',()=>{
  for(const name of ['hardware','software']){const w=words.find(w=>w.word===name)!;expect(approvedCurriculumUsage(name,w.wordId)).toBe('a piece of '+name);expect(approvedCurriculumUsageZh(name,w.wordId)).toBe(name==='hardware'?'一件硬體設備':'一套軟體');expect(approvedCurriculumUsage(name,'W000001')).toBeUndefined();expect(approvedCurriculumUsageZh(name,'W000001')).toBeUndefined();}

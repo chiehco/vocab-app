@@ -1,3 +1,4 @@
+import {beforeDecemberMappingDataText,beforeDecemberMappingPracticeIds,beforeDecemberMappingResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -7,7 +8,7 @@ import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
 import {beforeDecemberTailDataText,beforeDecemberTailPracticeIds,beforeDecemberTailResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
-const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
+const text=(p:string)=>beforeDecemberMappingDataText(p,readFileSync(p,'utf8').replaceAll('\r\n','\n'));
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 
 it('registers precisely the38 approved D150/D151 pairs with the approved talent revision',()=>{
@@ -41,13 +42,13 @@ it('adds only six existing mother IDs and six source mappings without changing e
 it('authenticates the six inserted rows and rejects unrelated data or resolver mutations',()=>{
  for(const [path,spec]of Object.entries(proof.files)){expect(hash(text(path))).toBe(spec.afterHash);expect(hash(beforeDecemberTailDataText(path,text(path)))).toBe(spec.beforeHash);}
  const changed=JSON.parse(text('public/data/v1/words.json'));changed[0].meaningZh='unapproved';expect(()=>beforeDecemberTailDataText('public/data/v1/words.json',JSON.stringify(changed,null,2)+'\n')).toThrow();
- const current=text(proof.path);expect(current).toBe(proof.afterText);expect(beforeDecemberTailResolverSource(proof.path,current)).toBe(proof.beforeText);
+ const current=beforeDecemberMappingResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);expect(beforeDecemberTailResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });
 
 it('adds exactly six practice memberships and retains every existing member in order',()=>{
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
  expect(proof.practiceProjection.reduce((n,u)=>n+u.addedWordIds.length,0)).toBe(6);
- for(const u of proof.practiceProjection){const ids=units.find(row=>row.unit===u.unit)!.wordIds;expect(ids).toEqual(u.afterWordIds);expect(beforeDecemberTailPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
+ for(const u of proof.practiceProjection){const ids=beforeDecemberMappingPracticeIds(u.unit,units.find(row=>row.unit===u.unit)!.wordIds);expect(ids).toEqual(u.afterWordIds);expect(beforeDecemberTailPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
  expect(()=>beforeDecemberTailPracticeIds(6,[...proof.practiceProjection.find(u=>u.unit===6)!.afterWordIds,'W999999'])).toThrow('unrecorded practice membership changed');
 });

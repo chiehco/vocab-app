@@ -6,6 +6,8 @@ import lv4_published_fixture as fixture
 ROOT=Path(__file__).resolve().parent.parent
 MANIFEST='docs/lv4-releases-20261202/next-partial-approved.json'
 SUCCESSOR='docs/lv4-releases-20261203/december-tail-approved.json'
+CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
+CURRENT_SUCCESSOR_PIN='1be32066adcf3a0d917e6a401d530e23fae8e56ecc39843a14764366bb181151'
 
 class NextPartialProjectionTests(unittest.TestCase):
     @classmethod
@@ -18,20 +20,20 @@ class NextPartialProjectionTests(unittest.TestCase):
     def test_all_ten_files_restore_exact_baseline_without_writes(self):
         for path,spec in self.proof['files'].items():
             with self.subTest(path=path):
-                raw=(ROOT/path).read_bytes()
+                actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,actual,CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
                 current=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
                 restored=fixture.project_layer(ROOT,path,current,MANIFEST,self.pin)
                 self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
-                self.assertEqual((ROOT/path).read_bytes(),raw)
+                self.assertEqual((ROOT/path).read_bytes(),actual)
 
     def test_successor_restores_exact_six_word_additions_and_rejects_drift(self):
         self.assertEqual(self.successor['newIds'],6)
         self.assertEqual(len(self.successor['mappedItems']),6)
         for path,spec in self.successor['files'].items():
-            raw=(ROOT/path).read_bytes()
+            actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,actual,CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
             restored=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
             self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
-            self.assertEqual((ROOT/path).read_bytes(),raw)
+            self.assertEqual((ROOT/path).read_bytes(),actual)
         path='public/data/v1/words.json'
         rows=json.loads((ROOT/path).read_text(encoding='utf-8'));rows[0]['word']='unapproved drift'
         with self.assertRaisesRegex(ValueError,'complete file drift'):

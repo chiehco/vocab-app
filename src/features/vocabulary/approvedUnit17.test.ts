@@ -8,7 +8,7 @@ import type { WordRecord } from '../../db/types';
 import { approvedUnit17Card } from './approvedUnit17';
 
 it('connects every approved official Unit17 card to its image and reviewed meaning', () => {
-  const cards = unit.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId);
+  const cards = unit.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId && item.cardEligible);
   expect(cards).toHaveLength(43);
   for (const card of cards) {
     const official = words.find(word => word.wordId === card.officialWordId)!;

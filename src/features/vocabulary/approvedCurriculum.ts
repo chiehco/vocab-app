@@ -1,3 +1,4 @@
+import lv4DecemberMappingApprovedCards from './lv4DecemberMappingApprovedCards.json';
 import lv4DecemberTailApprovedCards from './lv4DecemberTailApprovedCards.json';
 import lv4ContinuationApprovedCards from './lv4ContinuationApprovedCards.json';
 import lv4NextPartialApprovedCards from './lv4NextPartialApprovedCards.json';
@@ -58,6 +59,7 @@ export interface ApprovedCurriculumCard {
 // All matching senses remain accessible, including statistic and statistics under one ID.
 const cards: ApprovedCurriculumCard[] = [...[unit17, unit18, unit19, unit20].flatMap(unit =>
   unit.learningItems.flatMap(item => item.kind === 'vocabulary' && item.officialWordId && item.illustration
+    && !lv4DecemberMappingApprovedCards.some(card => card.learningItemId === item.learningItemId)
     ? [{ learningItemId: item.learningItemId, displayWord: item.displayWord!, officialWordId: item.officialWordId,
       sensePos: item.sensePos!, targetMeaningZh: item.targetMeaningZh!, unitName: unit.template.title, illustration: item.illustration }]
     : [])), ...lv3Unit2.learningItems.flatMap(item => item.kind === 'vocabulary' && item.officialWordId && item.illustration
@@ -65,7 +67,7 @@ const cards: ApprovedCurriculumCard[] = [...[unit17, unit18, unit19, unit20].fla
     ? [{ learningItemId: item.learningItemId, displayWord: item.displayWord!, officialWordId: item.officialWordId,
       sensePos: item.sensePos!, targetMeaningZh: item.targetMeaningZh!, unitName: lv3Unit2.template.name, illustration: item.illustration }]
     : []), ...lv3U20ApprovedCards];
-const allCards: ApprovedCurriculumCard[] = [...cards, ...lv3U21ApprovedCards, ...lv3U22ApprovedCards, ...lv3U23ApprovedCards, ...lv4U01ApprovedCards, ...lv4U01SupplementCards, ...lv4U01NextApprovedCards, ...lv4MorningApprovedCards, ...lv4SecondApprovedCards, ...lv4SecondRevisedCards, ...lv4TailApprovedCards, ...lv4NextMorningApprovedCards, ...lv4NextSecondApprovedCards, ...lv4NextTailApprovedCards, ...lv4ThirdMorningApprovedCards, ...lv4ThirdMiddleApprovedCards, ...lv4ThirdTailApprovedCards, ...lv4FourthMorningApprovedCards, ...lv4FourthMiddleApprovedCards, ...lv4FourthTailApprovedCards, ...lv4FifthMorningApprovedCards, ...lv4FifthMiddleApprovedCards, ...lv4FifthTailApprovedCards, ...lv4SixthMorningApprovedCards, ...lv4SixthMiddleApprovedCards, ...lv4TwentyUnitApprovedCards, ...lv4NextNineteenApprovedCards, ...lv4FollowingApprovedCards, ...lv4NextPartialApprovedCards, ...lv4ContinuationApprovedCards, ...lv4DecemberTailApprovedCards,
+const allCards: ApprovedCurriculumCard[] = [...cards, ...lv3U21ApprovedCards, ...lv3U22ApprovedCards, ...lv3U23ApprovedCards, ...lv4U01ApprovedCards, ...lv4U01SupplementCards, ...lv4U01NextApprovedCards, ...lv4MorningApprovedCards, ...lv4SecondApprovedCards, ...lv4SecondRevisedCards, ...lv4TailApprovedCards, ...lv4NextMorningApprovedCards, ...lv4NextSecondApprovedCards, ...lv4NextTailApprovedCards, ...lv4ThirdMorningApprovedCards, ...lv4ThirdMiddleApprovedCards, ...lv4ThirdTailApprovedCards, ...lv4FourthMorningApprovedCards, ...lv4FourthMiddleApprovedCards, ...lv4FourthTailApprovedCards, ...lv4FifthMorningApprovedCards, ...lv4FifthMiddleApprovedCards, ...lv4FifthTailApprovedCards, ...lv4SixthMorningApprovedCards, ...lv4SixthMiddleApprovedCards, ...lv4TwentyUnitApprovedCards, ...lv4NextNineteenApprovedCards, ...lv4FollowingApprovedCards, ...lv4NextPartialApprovedCards, ...lv4ContinuationApprovedCards, ...lv4DecemberTailApprovedCards, ...lv4DecemberMappingApprovedCards,
   ...lv3U24ApprovedCards.flatMap(card => card.officialWordId
     ? [{ ...card, officialWordId: card.officialWordId }] : [])];
 

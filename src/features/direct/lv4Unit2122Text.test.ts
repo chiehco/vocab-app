@@ -1,3 +1,4 @@
+import {nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -47,9 +48,9 @@ for (const [source, count, usage, mapped] of [[source21,106,47,76],[source22,119
     const group=templateGroup(unit.templateId),ids=groupWordIds(group);
     expect(validGroup(group)).toBe(true);
     expect(group.itemIds).toHaveLength(count+usage);
-    expect(ids).toHaveLength(mapped);
+    expect(ids).toHaveLength(nextPartialExpectedPracticeCount(source.unit,mapped));
     expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
-    expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(mapped);
+    expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(nextPartialExpectedPracticeCount(source.unit,mapped));
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });
