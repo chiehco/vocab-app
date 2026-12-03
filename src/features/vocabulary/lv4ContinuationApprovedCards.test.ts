@@ -1,3 +1,4 @@
+import {beforeDecemberTailDataText,beforeDecemberTailPracticeIds,beforeDecemberTailResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {beforeContinuationResolverSource,beforeLV4ResolverSource} from '../direc
 import {unitsFor} from './textbookCatalog';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
-const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
+const text=(p:string)=>beforeDecemberTailDataText(p,readFileSync(p,'utf8').replaceAll('\r\n','\n'));
 
 it('registers only the exact D149 seven approved image and bilingual pairs',()=>{
  expect(cards).toEqual(proof.cards);expect(cards).toHaveLength(7);expect(new Set(cards.map(c=>c.learningItemId)).size).toBe(7);
@@ -33,13 +34,13 @@ it('registers only the exact D149 seven approved image and bilingual pairs',()=>
 it('preserves every source file and all existing practice memberships',()=>{
  for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(path))).toBe(sha);
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
- for(const u of proof.practiceBaseline)expect(units.find(r=>r.unit===u.unit)!.wordIds).toEqual(u.wordIds);
+ for(const u of proof.practiceBaseline)expect(beforeDecemberTailPracticeIds(u.unit,units.find(r=>r.unit===u.unit)!.wordIds)).toEqual(u.wordIds);
  const words=JSON.parse(text('public/data/v1/words.json'));
  for(const w of proof.formalWordsBefore)expect(words.find((r:{wordId:string})=>r.wordId===w.wordId)).toEqual(w);
 });
 
 it('authenticates only this bounded resolver addition and rejects unrelated drift',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberTailResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeContinuationResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unapproved\n')).toThrow();
 });

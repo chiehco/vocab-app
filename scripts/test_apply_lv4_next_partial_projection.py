@@ -5,20 +5,37 @@ import lv4_published_fixture as fixture
 
 ROOT=Path(__file__).resolve().parent.parent
 MANIFEST='docs/lv4-releases-20261202/next-partial-approved.json'
+SUCCESSOR='docs/lv4-releases-20261203/december-tail-approved.json'
 
 class NextPartialProjectionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.proof=json.loads((ROOT/MANIFEST).read_text(encoding='utf-8'))
         cls.pin=hashlib.sha256(fixture.encoded(cls.proof)).hexdigest()
+        cls.successor=json.loads((ROOT/SUCCESSOR).read_text(encoding='utf-8'))
+        cls.successor_pin=hashlib.sha256(fixture.encoded(cls.successor)).hexdigest()
 
     def test_all_ten_files_restore_exact_baseline_without_writes(self):
         for path,spec in self.proof['files'].items():
             with self.subTest(path=path):
                 raw=(ROOT/path).read_bytes()
-                restored=fixture.project_layer(ROOT,path,raw,MANIFEST,self.pin)
+                current=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
+                restored=fixture.project_layer(ROOT,path,current,MANIFEST,self.pin)
                 self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
                 self.assertEqual((ROOT/path).read_bytes(),raw)
+
+    def test_successor_restores_exact_six_word_additions_and_rejects_drift(self):
+        self.assertEqual(self.successor['newIds'],6)
+        self.assertEqual(len(self.successor['mappedItems']),6)
+        for path,spec in self.successor['files'].items():
+            raw=(ROOT/path).read_bytes()
+            restored=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
+            self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
+            self.assertEqual((ROOT/path).read_bytes(),raw)
+        path='public/data/v1/words.json'
+        rows=json.loads((ROOT/path).read_text(encoding='utf-8'));rows[0]['word']='unapproved drift'
+        with self.assertRaisesRegex(ValueError,'complete file drift'):
+            fixture.project_layer(ROOT,path,fixture.encoded(rows,2)+b'\n',SUCCESSOR,self.successor_pin)
 
     def test_current_starter_projects_to_authenticated_old_checkpoint(self):
         raw=(ROOT/'public/data/v1/sa-pack.json').read_bytes()

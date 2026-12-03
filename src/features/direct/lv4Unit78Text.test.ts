@@ -63,7 +63,7 @@ it('retains distinct content headwords, true blue/black roles and the repaired U
   expect(content.map(i=>[i.sourcePage,i.sensePos,i.sourceRole])).toEqual([[67,'adj./n./vt.','main'],[68,'n.','unnumbered_headword']]);
   expect(new Set(content.map(i=>i.officialWordId)).size).toBe(1);
   expect(new Set(content.map(i=>i.learningItemId)).size).toBe(2);
-  expect(u7.find(i=>i.displayWord==='zip code')).toMatchObject({sourcePage:72,sourceRole:'unnumbered_headword',officialWordId:null});
+  expect(u7.find(i=>i.displayWord==='zip code')).toMatchObject({sourcePage:72,sourceRole:'unnumbered_headword',officialWordId:'W006246'});
   expect(source7.usage.some(r=>r.parentWord==='constitute')).toBe(false);
   expect(u8.find(i=>i.displayWord==='attached')).toMatchObject({sourcePage:84,sourceRole:'related',officialWordId:null});
   expect(u8.find(i=>i.displayWord==='attachment')).toMatchObject({sourcePage:84,sourceRole:'unnumbered_headword'});

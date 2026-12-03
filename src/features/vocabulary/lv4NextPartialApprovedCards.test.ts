@@ -1,3 +1,4 @@
+import {beforeDecemberTailDataText,beforeDecemberTailPracticeIds} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {getWordBeastAsset} from '../wordbeast/wordBeastAssets';
 import {resolveWordImageClue} from '../../quiz/imageClue';
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
-const text=(path:string)=>readFileSync(path,'utf8').replaceAll('\r\n','\n');
+const text=(path:string)=>beforeDecemberTailDataText(path,readFileSync(path,'utf8').replaceAll('\r\n','\n'));
 
 it('publishes only D148 thirty approved pairings and two exact approved reuses',()=>{
  expect(cards).toEqual(proof.cards);expect(cards).toHaveLength(32);
@@ -56,7 +57,7 @@ it('restores exact old source files while preserving all unrelated rows and fiel
 it('adds precisely eleven unique practice memberships without dropping existing words',()=>{
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
  expect(proof.practiceProjection.reduce((n,u)=>n+u.addedWordIds.length,0)).toBe(11);
- for(const u of proof.practiceProjection){const ids=units.find(row=>row.unit===u.unit)!.wordIds;expect(ids).toEqual(u.afterWordIds);expect(beforeNextPartialPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
+ for(const u of proof.practiceProjection){const ids=beforeDecemberTailPracticeIds(u.unit,units.find(row=>row.unit===u.unit)!.wordIds);expect(ids).toEqual(u.afterWordIds);expect(beforeNextPartialPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
 });
 
 it('rejects unrecorded practice membership and unrelated resolver edits',()=>{
