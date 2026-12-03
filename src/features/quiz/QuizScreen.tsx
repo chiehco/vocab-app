@@ -14,6 +14,7 @@ import { buildFunctionWordSet, filterExactFillExamples, sortStandaloneStudyWords
 import { recordQuizAnswer } from "../../checkin/recordActivity";
 import { buildTodayQueue } from "../../srs/queue";
 import { selectScheduledPracticeItems } from "../../quiz/practiceSelection";
+import { isExactFillAnswer } from "../../quiz/fillAnswer";
 import SpeakerButton from "../../components/SpeakerButton";
 import { speak } from "../../lib/speech";
 import { getWordBeastAsset } from "../wordbeast/wordBeastAssets";
@@ -440,7 +441,7 @@ export default function QuizScreen() {
     async function submitFill() {
       const key = `${sessionId.current}:${index}`;
       if (fillResult !== null || savingRef.current || submittedRef.current === key) return;
-      const saved = await saveAnswer(question.word, fillInput.trim().toLowerCase() === (question.answer ?? "").trim().toLowerCase(), "fill-blank");
+      const saved = await saveAnswer(question.word, isExactFillAnswer(fillInput, question.answer), "fill-blank");
       if (!saved) return;
       const correct = saved.correct;
       submittedRef.current = key;
