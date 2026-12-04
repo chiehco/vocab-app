@@ -33,14 +33,16 @@ it('keeps twelve null identities and all text-only boundaries while restoring pr
 });
 it('restores only seventy exact formal operations and rejects recorded-field and identity drift',()=>{
  expect([...main.patches,...notes.patches,...forms.patches]).toHaveLength(70);
- for(const[name,proof]of Object.entries(inverse.datasets)){const rows=data(name);expect(hash(rows)).toBe(proof.afterHash);expect(hash(lv2Unit48BeforeFormalAudit(name,rows,'u48_checkpoint'))).toBe(proof.beforeHash);}
+ // Project each full dataset to the U48 checkpoint once per test. The inverse
+ // helper clones its input; malformed cases below replace rows in a fresh array.
  const currentRows=Object.fromEntries(['words','senses','examples','notes'].map(name=>[name,data(name)]));
+ for(const[name,proof]of Object.entries(inverse.datasets)){const rows=currentRows[name];expect(hash(rows)).toBe(proof.afterHash);expect(hash(lv2Unit48BeforeFormalAudit(name,rows,'u48_checkpoint'))).toBe(proof.beforeHash);}
  // Check every recorded after field directly, without reparsing and cloning
  // the whole payload for every malformed row. The positive whole-pack hashes
  // above and unrecorded-field hash below still cover all rows and fields.
  for(const p of main.patches){const row=currentRows[p.dataset].find(r=>r[p.key]===p.id)!;for(const key of Object.keys(p.after))expect(()=>restoreRecordedAuditPatch(p.dataset,{...row,[key]:'unrecorded'},p)).toThrow();}
- for(const name of Object.keys(currentRows)){const p=[...main.patches,...notes.patches,...forms.patches].find(p=>p.dataset===name)!;const row=currentRows[name].find(r=>r[p.key]===p.id)!;row[p.key]='unrecorded';expect(()=>lv2Unit48BeforeFormalAudit(name,currentRows[name],'u48_checkpoint')).toThrow();}
- const extra=data('words');extra[0].meaningZh='unrecorded';expect(hash(lv2Unit48BeforeFormalAudit('words',extra,'u48_checkpoint'))).not.toBe(inverse.datasets.words.beforeHash);
+ for(const name of Object.keys(currentRows)){const p=[...main.patches,...notes.patches,...forms.patches].find(p=>p.dataset===name)!;const rows=currentRows[name];const index=rows.findIndex(r=>r[p.key]===p.id);const badRows=rows.slice();badRows[index]={...rows[index],[p.key]:'unrecorded'};expect(()=>lv2Unit48BeforeFormalAudit(name,badRows,'u48_checkpoint')).toThrow();}
+ const extra=currentRows.words.slice();extra[0]={...extra[0],meaningZh:'unrecorded'};expect(hash(lv2Unit48BeforeFormalAudit('words',extra,'u48_checkpoint'))).not.toBe(inverse.datasets.words.beforeHash);
  expect(inverse.headwordIdentityPosAndStatusAll6090Unchanged).toBe(true);expect(inverse.practiceEnglishClozeAnswerAll7871Unchanged).toBe(true);
 });
 it('limits six POS corrections to actual cloze targets and preserves all empty hints',()=>{
