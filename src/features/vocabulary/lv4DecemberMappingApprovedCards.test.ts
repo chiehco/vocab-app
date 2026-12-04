@@ -1,3 +1,4 @@
+import {beforeDecemberKnownResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -42,7 +43,7 @@ it('adds only nineteen existing mother IDs and nineteen source mappings without 
 it('authenticates the nineteen inserted rows and rejects unrelated data or resolver mutations',()=>{
  for(const [path,spec]of Object.entries(proof.files)){expect(hash(text(path))).toBe(spec.afterHash);expect(hash(beforeDecemberMappingDataText(path,text(path)))).toBe(spec.beforeHash);}
  const changed=JSON.parse(text('public/data/v1/words.json'));changed[0].meaningZh='unapproved';expect(()=>beforeDecemberMappingDataText('public/data/v1/words.json',JSON.stringify(changed,null,2)+'\n')).toThrow();
- const current=text(proof.path);expect(current).toBe(proof.afterText);expect(beforeDecemberMappingResolverSource(proof.path,current)).toBe(proof.beforeText);
+ const current=beforeDecemberKnownResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);expect(beforeDecemberMappingResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });
 
