@@ -1,3 +1,5 @@
+import decemberKnownCards from './lv4DecemberKnownApprovedCards.json';
+import decemberKnownProof from '../../../docs/lv4-releases-20261204/december-known-approved.json';
 import {beforeLV3GeneralImages} from '../../../scripts/lv3_image_repair_guard.mjs';
 import lv3ImageProof from '../../../docs/unit-audit-20261105/LV3-bank-permissible-image-repairs.json';
 import {beforeU38U41GeneralRepairs} from './lv2ImageRepairs.testSupport';
@@ -33,6 +35,19 @@ import publishedUnits from './lv1ReviewedImages.json';
 import words from '../../../public/data/v1/words.json';
 import {approvedCurriculumIllustration,approvedWordIllustration,approvedLV1Images,approvedCurriculumCard} from './approvedCurriculum';
 import {getWordBeastAsset} from '../wordbeast/wordBeastAssets';
+
+
+function approvedDisplayPair(word:string,wordId:string,original:{path:string;captionEn:string;captionZh:string}){
+ if(word!=='bother'||wordId!=='W001107'||original.path!=='wordbeast/a/W001107.webp')return original;
+ expect(createHash('sha256').update(JSON.stringify(decemberKnownProof)).digest('hex')).toBe('1f17ad6f290621babc1007ebc300bd32269a478f2384579bf51cb078aab41c30');
+ const revised=decemberKnownCards.find(c=>c.reviewId==='U10-43')!;
+ expect(revised.approval.source).toBe('D-154');expect(revised.officialWordId).toBe(wordId);
+ expect(decemberKnownProof.cards).toContainEqual(revised);
+ expect(decemberKnownProof.runtimeBefore.find(r=>r.learningItemId===revised.learningItemId)!.primary).toEqual(original);
+ expect(revised.illustration.path).toBe(original.path);
+ expect(createHash('sha256').update(revised.illustration.captionEn+'\n'+revised.illustration.captionZh).digest('hex')).toBe(revised.approval.captionSha256);
+ return revised.illustration;
+}
 
 // Validate/reverse the newest exact layer once, then run the unchanged historical
 // boundary tests (including their intentionally altered older fixtures).
@@ -91,7 +106,7 @@ it.each([...new Set(cards.map(c=>reviewGroup(c.reviewId)))])('binds every explic
   expect(approvedWordIllustration(word.word,word.wordId)).toEqual(currentCard.illustration);
   expect(getWordBeastAsset(word.wordId,word.word)).toContain(currentCard.illustration.path);
   expect(approvedWordIllustration(word.word,'W999999')).toBeUndefined();
-  expect(approvedCurriculumIllustration(word.word,'/'+currentCard.illustration.path+'?v=test')).toEqual(currentCard.illustration);
+  expect(approvedCurriculumIllustration(word.word,'/'+currentCard.illustration.path+'?v=test')).toEqual(approvedDisplayPair(word.word,word.wordId,currentCard.illustration));
   expect(approvedCurriculumIllustration('wrong-word','/'+currentCard.illustration.path)).toBeUndefined();
  }
 });
@@ -189,7 +204,7 @@ it('pairs the retained crown bytes with their own caption and preserves the phon
 it('pairs the unchanged U20 fly and blueberry images with their own captions while retaining all previous pairs',()=>{
  expect(createHash('sha256').update(JSON.stringify(registryBeforeU30(cards).filter(c=>!['LI-LV1U20-V065','LI-LV1U20-V073'].includes(c.reviewId)))).digest('hex')).toBe(u20Evidence.previousRegistryHash);
  const examples=JSON.parse(readFileSync('public/data/v1/examples.json','utf8'));
- for(const proof of u20Evidence.cards){const pair=approvedWordIllustration(proof.word,proof.officialWordId)!;expect(pair).toMatchObject({captionEn:proof.captionEn,captionZh:proof.captionZh});expect(approvedCurriculumIllustration(proof.word,'/'+pair.path+'?v=test')).toEqual(pair);expect(approvedCurriculumIllustration('wrong-word','/'+pair.path)).toBeUndefined();expect(publishedUnits.some(c=>c.id===proof.id)).toBe(false);}
+ for(const proof of u20Evidence.cards){const pair=approvedWordIllustration(proof.word,proof.officialWordId)!;expect(pair).toMatchObject({captionEn:proof.captionEn,captionZh:proof.captionZh});expect(approvedCurriculumIllustration(proof.word,'/'+pair.path+'?v=test')).toEqual(approvedDisplayPair(proof.word,proof.officialWordId,pair));expect(approvedCurriculumIllustration('wrong-word','/'+pair.path)).toBeUndefined();expect(publishedUnits.some(c=>c.id===proof.id)).toBe(false);}
  expect(examples.find((e:{exampleId:string})=>e.exampleId==='EXe12abfed')).toMatchObject({sentenceEn:'The noise from the construction site really bothers me every morning.',sentenceZh:'每天早上工地傳來的噪音都讓我很煩。',blankSentence:'The noise from the construction site really _____ me every morning.',answer:'bothers'});
  expect(examples.find((e:{exampleId:string})=>e.exampleId==='EX0fecd40b')).toMatchObject({sentenceEn:'This restaurant serves the most delicious noodles in town.',sentenceZh:'這家餐廳供應鎮上最美味的麵。',blankSentence:'This restaurant serves the most _____ noodles in town.',answer:'delicious'});
 });
@@ -215,3 +230,14 @@ it('rejects altered U30 pairs before reconstructing the immutable earlier regist
 
 it('binds only trust’s retained keys image and independent exercise without publishing a U39 image',()=>{expect(createHash('sha256').update(JSON.stringify(registryBeforeU39(cards))).digest('hex')).toBe(u39Evidence.priorAuditedCardsSha256);const pair=approvedWordIllustration('trust','W001933')!;expect(pair).toEqual(trustAuditRow.illustration);expect(approvedWordIllustration('trust','W999999')).toBeUndefined();expect(approvedCurriculumIllustration('wrong-word','/'+pair.path)).toBeUndefined();expect(approvedCurriculumIllustration('trust','/'+pair.path+'?v=test')).toEqual(pair);expect(getWordBeastAsset('W001933','trust')).toContain(pair.path);expect(publishedUnits.some(c=>c.officialWordId==='W001933')).toBe(false);expect(createHash('sha256').update(readFileSync('public/'+pair.path)).digest('hex')).toBe(u39Evidence.cards[0].publishedImageSha256);});
 it('rejects any altered U39 pair or other historical pair before restoring the333-row registry',()=>{for(const field of ['reviewId','officialWordId','aliases']){const bad=structuredClone(cards);(bad.find(c=>c.reviewId===trustAuditRow.reviewId)! as Record<string,unknown>)[field]='invented';expect(()=>registryBeforeU39(bad)).toThrow();}for(const field of ['path','captionEn','captionZh']){const bad=structuredClone(cards);(bad.find(c=>c.reviewId===trustAuditRow.reviewId)!.illustration as Record<string,unknown>)[field]='invented';expect(()=>registryBeforeU39(bad)).toThrow();}const extra=structuredClone(cards);(extra.find(c=>c.reviewId===trustAuditRow.reviewId)! as Record<string,unknown>).unrecorded='x';expect(()=>registryBeforeU39(extra)).toThrow();const old=structuredClone(cards);old[0].illustration.captionZh='invented';expect(createHash('sha256').update(JSON.stringify(registryBeforeU39(old))).digest('hex')).not.toBe(u39Evidence.priorAuditedCardsSha256);expect(()=>registryBeforeU39(cards.filter(c=>c.reviewId!==trustAuditRow.reviewId))).toThrow();});
+
+
+it('retains the original bother audit while exposing only its D154-approved display caption',()=>{
+ const original=currentCards.find(c=>c.officialWordId==='W001107')!.illustration;
+ expect(original.captionEn).toBe('A small flying insect circles Doudou and bothers it.');
+ const display=approvedDisplayPair('bother','W001107',original);
+ expect(display.captionEn).toBe('A small flying insect circles her and bothers her.');
+ expect(display.path).toBe(original.path);
+ expect(approvedCurriculumIllustration('bother','/'+original.path+'?v=test')).toEqual(display);
+ expect(approvedDisplayPair('wrong-word','W001107',original)).toBe(original);
+});

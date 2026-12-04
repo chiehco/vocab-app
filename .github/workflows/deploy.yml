@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 env:
-  VITE_ASSET_REVISION: 13972486a37333c7520b3fe1112bc87819a18d92
+  VITE_ASSET_REVISION: af34f86c3addac547255061e832aeb26512e5184
 
 jobs:
   check:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 13972486a37333c7520b3fe1112bc87819a18d92
+          ref: af34f86c3addac547255061e832aeb26512e5184
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 13972486a37333c7520b3fe1112bc87819a18d92
+          ref: af34f86c3addac547255061e832aeb26512e5184
       - uses: actions/setup-node@v4
         with:
           node-version: 22
