@@ -75,7 +75,12 @@ it('contains only authored examples and resolves every question token offline', 
   }
   for (const q of questions) for (const text of [q.stem,...q.options.map(o=>o.text)]) for (const token of text.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? []) expect(lookupWord(token).source,token).not.toBe('尚未收錄');
   expect(lookupWord('zzzzzz').source).toBe('尚未收錄');
-  expect(lookupWord('WOMEN', [{word:'woman',meaningZh:'女人'} as WordRecord]).word).toBe('women → woman');
+  // Downloaded dictionary rows require an explicit public status, including through form lookup.
+  const woman = {word:'woman',meaningZh:'女人',status:'reviewed'} as WordRecord;
+  expect(lookupWord('WOMEN', [woman])).toEqual({word:'women → woman',meaning:'女人',source:'已下載字庫・一般詞義'});
+  expect(lookupWord('WOMEN', [{word:'woman',meaningZh:'女人'} as WordRecord]).source).toBe('尚未收錄');
+  expect(lookupWord('WOMEN', [{...woman, distributionScope:'private'}]).source).toBe('尚未收錄');
+  expect(lookupWord('WOMEN', [{...woman, status:'draft'}]).source).toBe('已下載字庫・一般詞義（含待審）');
   expect(lookupWord('to make').source).toBe('逐字參考・非片語或整句翻譯');
   expect(lookupWord('to make').meaning).toContain('make：');
 });
