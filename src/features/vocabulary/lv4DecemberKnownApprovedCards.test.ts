@@ -1,3 +1,4 @@
+import {beforeDecemberNextResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -59,7 +60,7 @@ it('keeps rule noun and verb separate and last/final as two approved captions on
  expect(bother.illustration.captionEn).toBe('A small flying insect circles her and bothers her.');
 });
 it('authenticates only the bounded resolver addition and rejects unrelated mutations',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberNextResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeDecemberKnownResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });
