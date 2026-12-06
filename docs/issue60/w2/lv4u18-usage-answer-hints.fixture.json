@@ -1,0 +1,86 @@
+{
+  "fixtureId": "lv4u18-usage-answer-hints-20261206",
+  "status": "draft_source_review_required",
+  "source": {
+    "path": "src/features/direct/curriculumLV4Unit18.json",
+    "commit": "b2ac67f1d221b76101d2d99612185254113f924f",
+    "blob": "4df8860b4e3b591065ebd44d977aa7847bbc4e61"
+  },
+  "scope": "Only pre-answer stem hint; preserve source learning item, target meaning, translation, scoring and review. No runtime activation.",
+  "records": [
+    {
+      "questionId": "USAGE-LV4U18-004",
+      "expected": {
+        "questionId": "USAGE-LV4U18-004",
+        "learningItemId": "LI-LV4U18-USAGE-004",
+        "sourceType": "original_usage_choice",
+        "targetWord": "A is preferable to B",
+        "targetMeaningZh": "A比B更合意；搭配to",
+        "stem": "An umbrella is preferable _____ a leaf in the rain.\n（A比B更合意；搭配to）",
+        "options": [
+          {
+            "id": "A",
+            "text": "at",
+            "rationaleZh": "此處應使用 to。"
+          },
+          {
+            "id": "B",
+            "text": "of",
+            "rationaleZh": "此處應使用 to。"
+          },
+          {
+            "id": "C",
+            "text": "with",
+            "rationaleZh": "此處應使用 to。"
+          },
+          {
+            "id": "D",
+            "text": "to",
+            "rationaleZh": "正解：to"
+          }
+        ],
+        "answer": "D",
+        "sentenceEn": "An umbrella is preferable to a leaf in the rain.",
+        "sentenceZh": "下雨時，雨傘比樹葉更合用。"
+      },
+      "replacementStem": "An umbrella is preferable _____ a leaf in the rain.\n（A比B更合意）"
+    },
+    {
+      "questionId": "USAGE-LV4U18-030",
+      "expected": {
+        "questionId": "USAGE-LV4U18-030",
+        "learningItemId": "LI-LV4U18-USAGE-030",
+        "sourceType": "original_usage_choice",
+        "targetWord": "be influential in + N/V-ing",
+        "targetMeaningZh": "有影響力；in後接名詞或動名詞",
+        "stem": "She is influential _____ shaping the plan.\n（有影響力；in後接名詞或動名詞）",
+        "options": [
+          {
+            "id": "A",
+            "text": "to",
+            "rationaleZh": "此處應使用 in。"
+          },
+          {
+            "id": "B",
+            "text": "in",
+            "rationaleZh": "正解：in"
+          },
+          {
+            "id": "C",
+            "text": "of",
+            "rationaleZh": "此處應使用 in。"
+          },
+          {
+            "id": "D",
+            "text": "by",
+            "rationaleZh": "此處應使用 in。"
+          }
+        ],
+        "answer": "B",
+        "sentenceEn": "She is influential in shaping the plan.",
+        "sentenceZh": "她在制定這項計畫上很有影響力。"
+      },
+      "replacementStem": "She is influential _____ shaping the plan.\n（在某項活動中具有影響力）"
+    }
+  ]
+}
