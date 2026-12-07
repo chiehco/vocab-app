@@ -35,9 +35,11 @@ export function pickExamDistractors(
       && !normalizedForms(w).some((form) => !!form && used.has(form));
   };
   const add = (w: WordRecord): void => {
+    const meaning = w.meaningZh?.trim();
+    if (!meaning) return;
     picked.push(w);
     for (const form of normalizedForms(w)) used.add(form);
-    meanings.add(w.meaningZh.trim());
+    meanings.add(meaning);
   };
 
   for (const relation of relations) {
