@@ -62,8 +62,8 @@ describe('unit cloze draft preview', () => {
     invalidAnswer.questions[0].answer = 'Z';
     const blankReason = draft();
     blankReason.questions[0].options[0].rationaleZh = ' ';
-    const malformed = draft();
-    malformed.questions[0].options[0].source = { word: ' ' };
+    const malformed = draft(true);
+    malformed.questions[0].options[0] = { id: 'A', source: { word: ' ' }, rationaleZh: 'test A' };
     for (const value of [null, [], {}, { ...valid, status: 'approved' },
       { ...valid, passage: valid.passage + ' {{x}}' }, { ...valid, questions: [null] },
       duplicate, invalidAnswer, blankReason, malformed]) {
