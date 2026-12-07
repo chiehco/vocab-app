@@ -1,3 +1,4 @@
+import {beforeDecemberNinthResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -52,7 +53,7 @@ it('reuses exactly six old approved art/caption pairs without altering their ori
  }
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberNinthResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeDecemberEighthResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });
