@@ -1,4 +1,5 @@
 import { beforeU15ExampleImageSource } from './lv3U15ExampleImages.testSupport';
+import { beforeSharedCaptionSource } from './lv4SharedCaptionSource.testSupport';
 import {beforeLV4PublishedText} from '../direct/lv4Published.testSupport';
 import { expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -56,7 +57,8 @@ it.each(proof.protectedInputDomain)('retains the U08 checkpoint bytes of $path',
 
 it.each(proof.independentFiles)('retains exact independent source bytes of $path', file => {
   const current = lf(file.path);
-  const before = file.path === 'src/features/vocabulary/approvedCurriculum.ts' ? beforeU15ExampleImageSource(file.path, current) : current;
+  const before = file.path === 'src/features/vocabulary/approvedCurriculum.ts' ? beforeU15ExampleImageSource(file.path, current)
+    : file.path === 'src/features/wordbeast/StudyIllustration.tsx' ? beforeSharedCaptionSource(file.path, current) : current;
   expect(persuasiveImageHash(before)).toBe(file.lfSha256);
 });
 

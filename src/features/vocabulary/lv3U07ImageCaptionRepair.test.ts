@@ -1,4 +1,5 @@
 import { beforeU15ExampleImageSource } from './lv3U15ExampleImages.testSupport';
+import { beforeSharedCaptionSource } from './lv4SharedCaptionSource.testSupport';
 import {beforeLV4PublishedText} from '../direct/lv4Published.testSupport';
 import { expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -59,7 +60,8 @@ it.each(proof.protectedFiles)('retains U06 checkpoint or direct original bytes f
   const current = lf(file.path);
   expect(projected.includes(file.path) || independent.includes(file.path)).toBe(true);
   const before = projected.includes(file.path) ? lv3AfterUnitPublishedText('LV3-U06', file.path, current)
-    : file.path === 'src/features/vocabulary/approvedCurriculum.ts' ? beforeU15ExampleImageSource(file.path, current) : current;
+    : file.path === 'src/features/vocabulary/approvedCurriculum.ts' ? beforeU15ExampleImageSource(file.path, current)
+    : file.path === 'src/features/wordbeast/StudyIllustration.tsx' ? beforeSharedCaptionSource(file.path, current) : current;
   expect(u07ImageBytesHash(before)).toBe(file.lfSha256);
   if (projected.includes(file.path)) {
     expect(file.projection).toBe('LV3-U06');

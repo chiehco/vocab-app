@@ -8,6 +8,8 @@ import WordDetailScreen from './WordDetailScreen';
 import StudyIllustration from '../wordbeast/StudyIllustration';
 import {approvedWordIllustration} from '../vocabulary/approvedCurriculum';
 import cards from '../vocabulary/lv4DecemberEighthApprovedCards.json';
+import {beforeSharedCaptionSource,validateSharedCaptionSourceProof} from '../vocabulary/lv4SharedCaptionSource.testSupport';
+import sourceProof from '../../../docs/lv4-releases-20261207/shared-image-caption-context.json';
 
 vi.mock('dexie-react-hooks',()=>({useLiveQuery:vi.fn()}));
 vi.mock('../modes/useStudyBookmark',()=>({useStudyBookmark:vi.fn()}));
@@ -18,6 +20,23 @@ beforeEach(()=>vi.clearAllMocks());
 const card=cards.find(c=>c.learningItemId==='LI-LV4U16-V095')!;
 const primary=approvedWordIllustration('sincere',card.officialWordId)!;
 const pair={en:card.illustration.captionEn,zh:card.illustration.captionZh};
+
+it('authenticates the later source change and reconstructs the immutable historical bytes',()=>{
+ const row=sourceProof.files[0];
+ expect(beforeSharedCaptionSource(row.path,readFileSync(row.path,'utf8').replace(/\r\n/g,'\n'))).toBe(row.beforeText);
+ expect(row.beforeText).not.toBe(row.afterText);
+});
+
+it('rejects unrecorded source changes and paths instead of relaxing historical guards',()=>{
+ const row=sourceProof.files[0];
+ expect(()=>beforeSharedCaptionSource(row.path,row.afterText+' ')).toThrow(/drift/);
+ expect(()=>beforeSharedCaptionSource('src/unrecorded.tsx',row.afterText)).toThrow(/path/);
+});
+
+it('rejects changes to the sealed later-source proof itself',()=>{
+ const changed=structuredClone(sourceProof);changed.files[0].beforeText+=' ';
+ expect(()=>validateSharedCaptionSourceProof(changed)).toThrow(/Immutable/);
+});
 
 it('uses the explicit reviewed pair for a shared image while preserving its ordinary default',()=>{
  expect(primary.path).toBe(card.illustration.path);
