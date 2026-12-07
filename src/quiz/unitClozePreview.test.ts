@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { openUnitClozePreview } from './unitClozePreview';
+
+function draft(nested = false) {
+  return {
+    id: 'test-only',
+    status: 'draft_source_review_required',
+    kind: 'unit_passage_cloze',
+    passage: '{{1}} {{2}} {{3}} {{4}} {{5}}',
+    questions: Array.from({ length: 5 }, (_, index) => ({
+      id: 'q' + index, blank: index + 1, answer: 'B',
+      options: ['A', 'B', 'C', 'D'].map(letter => ({
+        id: letter,
+        ...(nested ? { source: { word: letter + index } } : { word: letter + index }),
+        rationaleZh: 'test ' + letter,
+      })),
+    })),
+  };
+}
+
+describe('unit cloze draft preview', () => {
+  for (const nested of [false, true]) {
+    it('isolates selections, hides feedback and locks after submission (' + nested + ')', () => {
+      const source = draft(nested);
+      const attempt = openUnitClozePreview(source);
+      if (!attempt) throw Error('expected a valid preview');
+      expect(attempt.result()).toBeNull();
+      expect(attempt.submit()).toBe(false);
+      expect(attempt.view().questions[0].options[0]).toEqual({ id: 'A', word: 'A0' });
+      expect(attempt.view().questions[0]).not.toHaveProperty('answer');
+      expect(attempt.select('q0', 'A')).toBe(true);
+      expect(attempt.select('q1', 'A')).toBe(true);
+      expect(attempt.select('q0', 'B')).toBe(true);
+      expect(attempt.clear('q1')).toBe(true);
+      expect(attempt.select('q0', 'Z')).toBe(false);
+      expect(attempt.select('missing', 'B')).toBe(false);
+      expect(attempt.submit()).toBe(false);
+      for (let i = 1; i < 5; i++) expect(attempt.select('q' + i, i === 4 ? 'C' : 'B')).toBe(true);
+      source.questions[0].answer = 'A';
+      source.questions[0].options[0].rationaleZh = 'mutated';
+      const view = attempt.view();
+      view.questions[0].options[0].word = 'mutated';
+      expect(attempt.view().questions[0].options[0].word).toBe('A0');
+      expect(attempt.submit()).toBe(true);
+      const result = attempt.result();
+      expect(result).toMatchObject({ correct: 4, total: 5 });
+      expect(result?.questions[0].options[0]).toMatchObject({ rationaleZh: 'test A', correct: false });
+      if (!result) throw Error('expected result');
+      result.questions[0].options[0].rationaleZh = 'mutated';
+      expect(attempt.result()?.questions[0].options[0].rationaleZh).toBe('test A');
+      expect(attempt.select('q4', 'B')).toBe(false);
+      expect(attempt.clear('q0')).toBe(false);
+      expect(attempt.submit()).toBe(false);
+      expect(openUnitClozePreview(draft(nested))?.view().answered).toBe(0);
+    });
+  }
+  it('rejects invalid or non-draft data without opening a preview', () => {
+    const valid = draft();
+    const duplicate = draft();
+    duplicate.questions[1].id = duplicate.questions[0].id;
+    const invalidAnswer = draft();
+    invalidAnswer.questions[0].answer = 'Z';
+    const blankReason = draft();
+    blankReason.questions[0].options[0].rationaleZh = ' ';
+    const malformed = draft();
+    malformed.questions[0].options[0].source = { word: ' ' };
+    for (const value of [null, [], {}, { ...valid, status: 'approved' },
+      { ...valid, passage: valid.passage + ' {{x}}' }, { ...valid, questions: [null] },
+      duplicate, invalidAnswer, blankReason, malformed]) {
+      expect(openUnitClozePreview(value)).toBeNull();
+    }
+  });
+});
