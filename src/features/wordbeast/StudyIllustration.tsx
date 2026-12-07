@@ -18,11 +18,11 @@ function IllustrationImage({ src, alt }: { src: string; alt: string }) {
   </div>;
 }
 
-export default function StudyIllustration({ src, word, caption, senseLabel, showSenseLabel }: { src: string; word: string; caption?: string | null; senseLabel?: string; showSenseLabel?: boolean }) {
+export default function StudyIllustration({ src, word, caption, captionPair, senseLabel, showSenseLabel }: { src: string; word: string; caption?: string | null; captionPair?: { en: string; zh: string }; senseLabel?: string; showSenseLabel?: boolean }) {
   const approved = approvedCurriculumIllustration(word, src);
-  const pair = approved
+  const pair = captionPair ?? (approved
     ? { en: approved.captionEn, zh: approved.captionZh }
-    : getIllustrationCaption(caption);
+    : getIllustrationCaption(caption));
   return (
     <figure className="study-illustration">
       <IllustrationImage key={src} src={src} alt={pair?.zh || `${word} 的情境圖`} />

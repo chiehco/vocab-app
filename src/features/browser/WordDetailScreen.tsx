@@ -283,7 +283,8 @@ export default function WordDetailScreen({ embeddedWordId }: { embeddedWordId?: 
         <summary>其他教材圖句</summary>
         {additionalPictures.map(card => <div key={card.learningItemId}>
           <p>{card.unitName} · {card.sensePos} {card.targetMeaningZh}</p>
-          <StudyIllustration src={import.meta.env.BASE_URL + card.illustration.path} word={card.displayWord} />
+          <StudyIllustration src={import.meta.env.BASE_URL + card.illustration.path} word={card.displayWord}
+            captionPair={{ en: card.illustration.captionEn, zh: card.illustration.captionZh }} />
         </div>)}
       </details>}
       {activePage === "meaning" && <div className="dossier-page">
