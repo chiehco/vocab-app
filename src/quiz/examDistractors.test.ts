@@ -56,14 +56,15 @@ describe("pickExamDistractors", () => {
     const duplicate = { ...word("W3", "duplicate"), meaningZh: " 乙 " };
     const same = { ...word("W4", "same"), meaningZh: "甲" };
     const blank = { ...word("W5", "blank"), meaningZh: "  " };
+    const missing = { ...word("W8", "missing"), meaningZh: null };
     const b = { ...word("W6", "beta"), meaningZh: "丙" };
     const c = { ...word("W7", "gamma"), meaningZh: "丁" };
-    const picked = pickExamDistractors(target, [target, a, duplicate, same, blank, b, c], [
-      relation("target", "same"), relation("target", "blank"),
+    const picked = pickExamDistractors(target, [target, a, duplicate, same, blank, missing, b, c], [
+      relation("target", "same"), relation("target", "blank"), relation("target", "missing"),
       relation("target", "alpha"), relation("target", "duplicate"),
     ]);
     expect(picked[0]).toBe(a);
-    expect(new Set(picked.map((item) => item.meaningZh.trim()))).toEqual(new Set(["乙", "丙", "丁"]));
+    expect(new Set(picked.map((item) => item.meaningZh?.trim()))).toEqual(new Set(["乙", "丙", "丁"]));
     expect(picked).toHaveLength(3);
   });
 
@@ -94,6 +95,14 @@ describe("pickExamDistractors", () => {
     expect(picked[0]).toBe(a);
     expect(new Set(picked.map((item) => item.word))).toEqual(new Set(["alpha", "gamma", "delta"]));
     expect(picked).toHaveLength(3);
+  });
+
+  it("rejects null meanings in fallback even when the target meaning is null", () => {
+    const target = { ...word("W1", "target"), meaningZh: null };
+    const missing = { ...word("W2", "missing"), meaningZh: null };
+    const valid = word("W3", "valid");
+    expect(pickExamDistractors(target, [target, missing, valid], [])).toEqual([valid]);
+    expect(pickExamDistractors(target, [target, missing], [relation("target", "missing")])).toEqual([]);
   });
 
   it("returns no items for zero slots and does not fill a genuine shortage with duplicates", () => {
