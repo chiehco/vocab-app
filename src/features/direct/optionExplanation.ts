@@ -22,7 +22,8 @@ export function optionExplanation(question: PracticeQuestion, option: PracticeQu
   const answer = question.options.find(row => row.id === question.answer);
   const authored = optionContextRationales.find(record => record.questionId === question.questionId
     && record.sentenceEn === question.sentenceEn && normalize(record.answerText) === normalize(answer?.text ?? ''));
-  if (authored?.options[key]) return { meaning, rationale: authored.options[key], source: 'authored-context' };
+  const rationale = authored && Object.hasOwn(authored.options, key) ? authored.options[key] : undefined;
+  if (rationale) return { meaning, rationale, source: 'authored-context' };
   const context = question.sentenceZh ? `本題句意：${question.sentenceZh}` : `本題目標字義：${question.targetMeaningZh || question.targetWord}。`;
   return { meaning, rationale: option.id === question.answer
     ? `本題採用「${question.targetMeaningZh || question.targetWord}」之義。${context}`
