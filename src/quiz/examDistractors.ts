@@ -22,26 +22,37 @@ export function pickExamDistractors(
   relations: RelationRecord[],
   count = 3,
 ): WordRecord[] {
+  if (count <= 0) return [];
   const lookup = wordLookup(allWords);
   const targetForms = new Set(normalizedForms(target));
   const picked: WordRecord[] = [];
   const used = new Set<string>(targetForms);
+  const meanings = new Set([(target.meaningZh ?? "").trim()]);
+
+  const eligible = (w: WordRecord): boolean => {
+    const meaning = w.meaningZh?.trim();
+    return !!w.word.trim() && !!meaning && !meanings.has(meaning)
+      && !normalizedForms(w).some((form) => !!form && used.has(form));
+  };
+  const add = (w: WordRecord): void => {
+    picked.push(w);
+    for (const form of normalizedForms(w)) used.add(form);
+    meanings.add(w.meaningZh.trim());
+  };
 
   for (const relation of relations) {
     if (relation.relationType !== "exam_distractor") continue;
     if (!targetForms.has(relation.word.trim().toLowerCase())) continue;
     const related = lookup.get(relation.relatedWord.trim().toLowerCase());
-    if (!related || used.has(related.word.toLowerCase())) continue;
-    picked.push(related);
-    for (const form of normalizedForms(related)) used.add(form);
+    if (!related || !eligible(related)) continue;
+    add(related);
     if (picked.length >= count) return picked;
   }
 
-  for (const fallback of pickDistractors(target, allWords, count)) {
-    if (used.has(fallback.word.toLowerCase())) continue;
-    picked.push(fallback);
-    used.add(fallback.word.toLowerCase());
-    if (picked.length >= count) break;
+  while (picked.length < count) {
+    const fallback = pickDistractors(target, allWords.filter(eligible), 1)[0];
+    if (!fallback) break;
+    add(fallback);
   }
   return picked;
 }
