@@ -1,3 +1,4 @@
+import {beforeDecemberFifthSeventhResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -51,7 +52,7 @@ it('shares punishment artwork with mess and preserves fourteen prior approved ar
  }
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberFifthSeventhResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeDecemberThirdFourthResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });
