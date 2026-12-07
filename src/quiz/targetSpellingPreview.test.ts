@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { openTargetSpellingPreview } from './targetSpellingPreview';
+
+function draft() {
+  return { id: 'test-only', status: 'draft_source_review_required', kind: 'target_spelling',
+    source: { blob: 'test-blob' }, questions: ['tuition', 'yacht', 'appliance', 'superstition'].map((answer, i) => ({
+      id: 'q' + i, stem: 'Test _____.', clueZh: 'test clue', posHint: 'noun',
+      initial: answer[0], final: answer.slice(-1), length: answer.length, answer, feedbackZh: 'test feedback',
+    })) };
+}
+const grade = (input: string, answer: string) => input.trim().toLowerCase() === answer;
+const pin = JSON.stringify(draft());
+const open = () => openTargetSpellingPreview(pin, pin, 'test-blob', grade);
+
+describe('target spelling draft preview', () => {
+  it('reveals only the first nonblank submission and isolates sessions', () => {
+    const a = open();
+    if (!a) throw Error('expected preview');
+    expect(a.view().every(q => !('feedback' in q) && !('answer' in q))).toBe(true);
+    expect(a.submit('q0', ' ')).toBe(false);
+    expect(a.submit('q0', null)).toBe(false);
+    expect(a.submit('missing', 'tuition')).toBe(false);
+    expect(a.submit('q0', ' TUITION ')).toBe(true);
+    expect(a.submit('q0', 'fees')).toBe(false);
+    expect(a.view()[0].feedback).toEqual({ input: ' TUITION ', targetMatch: true, target: 'tuition', feedbackZh: 'test feedback' });
+    expect(a.view().slice(1).every(q => !q.feedback)).toBe(true);
+    expect(a.submit('q1', 'boat')).toBe(true);
+    expect(a.view()[1].feedback?.targetMatch).toBe(false);
+    const view = a.view();
+    if (!view[0].feedback) throw Error('expected feedback');
+    view[0].feedback.target = 'changed';
+    expect(a.view()[0].feedback?.target).toBe('tuition');
+    expect(open()?.view().every(q => !q.feedback)).toBe(true);
+  });
+  it('rejects source or content drift and malformed pinned input', () => {
+    expect(openTargetSpellingPreview(pin, pin, 'wrong-blob', grade)).toBeNull();
+    expect(openTargetSpellingPreview(pin + '\n', pin, 'test-blob', grade)).toBeNull();
+    const altered = draft();
+    altered.questions[0].feedbackZh = 'altered';
+    expect(openTargetSpellingPreview(JSON.stringify(altered), pin, 'test-blob', grade)).toBeNull();
+    const invalid = [null, [], {}, { ...draft(), status: 'approved' },
+      { ...draft(), questions: [null] }, { ...draft(), questions: draft().questions.map(q => ({ ...q, id: 'same' })) },
+      { ...draft(), questions: draft().questions.map(q => ({ ...q, length: 0 })) }];
+    for (const value of invalid) {
+      const raw = JSON.stringify(value);
+      expect(openTargetSpellingPreview(raw, raw, 'test-blob', grade)).toBeNull();
+    }
+    expect(openTargetSpellingPreview('{', '{', 'test-blob', grade)).toBeNull();
+  });
+});
