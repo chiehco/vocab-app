@@ -1,3 +1,4 @@
+import {beforeDecemberEleventhResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -49,7 +50,7 @@ it('preserves both previously approved artwork records while binding the new app
  }
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberEleventhResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeDecemberTenthResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });
