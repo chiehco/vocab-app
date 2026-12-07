@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
 import { pickExamDistractors } from "./examDistractors";
 
@@ -49,5 +49,60 @@ describe("pickExamDistractors", () => {
     expect(picked).toHaveLength(3);
     expect(picked[0].word).toBe("reward");
     expect(new Set(picked.map((item) => item.word)).size).toBe(3);
+  });
+  it("rejects blank and repeated visible meanings across curated and fallback options", () => {
+    const target = { ...word("W1", "target"), meaningZh: "甲" };
+    const a = { ...word("W2", "alpha"), meaningZh: "乙" };
+    const duplicate = { ...word("W3", "duplicate"), meaningZh: " 乙 " };
+    const same = { ...word("W4", "same"), meaningZh: "甲" };
+    const blank = { ...word("W5", "blank"), meaningZh: "  " };
+    const b = { ...word("W6", "beta"), meaningZh: "丙" };
+    const c = { ...word("W7", "gamma"), meaningZh: "丁" };
+    const picked = pickExamDistractors(target, [target, a, duplicate, same, blank, b, c], [
+      relation("target", "same"), relation("target", "blank"),
+      relation("target", "alpha"), relation("target", "duplicate"),
+    ]);
+    expect(picked[0]).toBe(a);
+    expect(new Set(picked.map((item) => item.meaningZh.trim()))).toEqual(new Set(["乙", "丙", "丁"]));
+    expect(picked).toHaveLength(3);
+  });
+
+  it("filters alias collisions before drawing a fallback", () => {
+    const target = word("W1", "target");
+    const a = { ...word("W2", "alpha"), wordVariants: ["alpha", "alias1", "alias2"] };
+    const words = [target, a, word("W3", "alias1"), word("W4", "alias2"),
+      word("W5", "gamma"), word("W6", "delta")];
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      expect(pickExamDistractors(target, words, [relation("target", "alpha")]).map((item) => item.word))
+        .toEqual(["alpha", "gamma", "delta"]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("rejects an option whose alias overlaps a previously picked or target form", () => {
+    const target = word("W1", "target");
+    const a = { ...word("W2", "alpha"), wordVariants: ["alpha", "shared"] };
+    const b = { ...word("W3", "beta"), wordVariants: ["beta", "shared"] };
+    const wrong = { ...word("W4", "wrong"), wordVariants: ["wrong", "target"] };
+    const c = word("W5", "gamma");
+    const d = word("W6", "delta");
+    const picked = pickExamDistractors(target, [target, a, b, wrong, c, d], [
+      relation("target", "wrong"), relation("target", "alpha"), relation("target", "beta"),
+    ]);
+    expect(picked[0]).toBe(a);
+    expect(new Set(picked.map((item) => item.word))).toEqual(new Set(["alpha", "gamma", "delta"]));
+    expect(picked).toHaveLength(3);
+  });
+
+  it("returns no items for zero slots and does not fill a genuine shortage with duplicates", () => {
+    const target = word("W1", "target");
+    const a = word("W2", "alpha");
+    const duplicate = { ...word("W3", "duplicate"), meaningZh: a.meaningZh };
+    const words = [target, a, duplicate];
+    const relations = [relation("target", "alpha")];
+    expect(pickExamDistractors(target, words, relations, 0)).toEqual([]);
+    expect(pickExamDistractors(target, words, relations)).toEqual([a]);
   });
 });
