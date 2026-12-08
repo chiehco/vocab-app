@@ -71,3 +71,27 @@ describe('unit cloze draft preview', () => {
     }
   });
 });
+
+it('rejects equivalent visible words and ambiguous source shapes', () => {
+  for (const nested of [false, true]) {
+    expect(openUnitClozePreview(draft(nested))).not.toBeNull();
+    for (let index = 0; index < 5; index++) {
+      const wide = draft(nested);
+      const wideWord = 'Ａ' + String.fromCharCode(0xff10 + index);
+      wide.questions[index].options[1] = {
+        id: 'B', rationaleZh: 'test B',
+        ...(nested ? { source: { word: wideWord } } : { word: wideWord }),
+      };
+      expect(openUnitClozePreview(wide)).toBeNull();
+      for (const alternate of ['B' + index, 'different']) {
+        const dual = draft(nested);
+        dual.questions[index].options[1] = {
+          id: 'B', rationaleZh: 'test B',
+          word: nested ? alternate : 'B' + index,
+          source: { word: nested ? 'B' + index : alternate },
+        };
+        expect(openUnitClozePreview(dual)).toBeNull();
+      }
+    }
+  }
+});

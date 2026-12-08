@@ -35,12 +35,13 @@ export function openUnitClozePreview(input: unknown) {
       const letter = 'ABCD'.charAt(i);
       if (!o || o.id !== letter || !nonempty(o.rationaleZh)) return null;
       // The two existing draft formats carry the word in different locations.
-      const word = o.source === undefined ? o.word : row(o.source)?.word;
+      if (Object.hasOwn(o, 'source') === Object.hasOwn(o, 'word')) return null;
+      const word = Object.hasOwn(o, 'source') ? row(o.source)?.word : o.word;
       if (!nonempty(word)) return null;
       options.push({ id: letter, word, rationaleZh: o.rationaleZh });
     }
     if (!options.some(o => o.id === q.answer) ||
-        new Set(options.map(o => o.word.trim().toLowerCase())).size !== 4) return null;
+        new Set(options.map(o => o.word.normalize('NFKC').trim().toLowerCase())).size !== 4) return null;
     questions.push({ id: q.id, blank: index + 1, answer: q.answer, options });
   }
   if (new Set(questions.map(q => q.id)).size !== 5) return null;
