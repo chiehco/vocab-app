@@ -5,11 +5,14 @@ function normalizedForms(word: WordRecord): string[] {
   return [word.word, ...(word.wordVariants ?? [])].map((value) => value.trim().toLowerCase());
 }
 
-function wordLookup(words: WordRecord[]): Map<string, WordRecord> {
-  const lookup = new Map<string, WordRecord>();
+function wordLookup(words: WordRecord[]): Map<string, WordRecord | null> {
+  const lookup = new Map<string, WordRecord | null>();
   for (const word of words) {
     for (const form of normalizedForms(word)) {
-      if (form && !lookup.has(form)) lookup.set(form, word);
+      if (!form) continue;
+      if (!lookup.has(form)) lookup.set(form, word);
+      // A spelling shared by distinct IDs in this pool is not a unique related endpoint.
+      else if (lookup.get(form)?.wordId !== word.wordId) lookup.set(form, null);
     }
   }
   return lookup;

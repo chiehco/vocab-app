@@ -131,4 +131,20 @@ describe("pickExamDistractors", () => {
       random.mockRestore();
     }
   });
+
+  it("does not resolve a shared related spelling by pool order", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha", "LV6"), wordVariants: ["alpha", "shared"] };
+    const b = { ...word("B", "beta", "LV6"), wordVariants: ["beta", "shared"] };
+    const c = { ...word("C", "gamma", "LV6"), wordVariants: ["gamma", "shared"] };
+    const safe = word("S", "safe");
+    for (const candidates of [[a, b, c], [c, b, a]]) {
+      const pool = [target, ...candidates, safe];
+      expect(pickExamDistractors(target, pool, [relation("target", "shared")], 1)).toEqual([safe]);
+      expect(pickExamDistractors(target, pool, [relation("target", "alpha")], 1)).toEqual([a]);
+    }
+    // Repeated records of the same canonical ID are not distinct word identities.
+    expect(pickExamDistractors(target, [a, { ...a }, safe],
+      [relation("target", "shared")], 1)).toEqual([a]);
+  });
 });
