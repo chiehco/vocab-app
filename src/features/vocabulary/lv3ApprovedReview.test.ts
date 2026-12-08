@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import unit1 from '../direct/curriculum.json';
 import unit2 from '../direct/curriculumUnit2.json';
 import approval from './lv3ApprovedReview.json';
-import { approvedCurriculumCard, approvedWordIllustration } from './approvedCurriculum';
+import { approvedCurriculumCard, approvedCurriculumItem, approvedWordIllustration } from './approvedCurriculum';
 import { allQuestions, templateGroup } from '../direct/model';
 import { groupWordIds, resolveGroupWords } from '../direct/groupScope';
 import { matchImportRows, selectedImportIds } from '../direct/groupImport';
@@ -89,8 +89,9 @@ it('keeps determine/perform textbook senses and rejects promotion of pending pic
   expect(perform.originalExample!.sentenceEn).toBe('Only trained staff can perform this safety check.');
   expect(determine.illustration).toBeUndefined();
   expect(perform.illustration).toBeUndefined();
-  expect(approvedCurriculumCard('determine')).toBeUndefined();
-  expect(approvedCurriculumCard('perform')).toBeUndefined();
+  // Other courses may approve these words; these exact LV3 pairs remain pending.
+  expect(approvedCurriculumItem(determine.learningItemId)).toBeUndefined();
+  expect(approvedCurriculumItem(perform.learningItemId)).toBeUndefined();
   expect(unit1.learningItems.find(item => item.displayWord === 'nostalgic')!.illustration).toBeUndefined();
   expect(words.find(word => word.wordId === 'W004001')?.word).toBe('witch/wizard');
 });
