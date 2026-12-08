@@ -30,7 +30,8 @@ export function openTargetSpellingPreview(candidateJson: string, pinnedJson: str
     const q = row(entry);
     if (!q) return null;
     const { id, stem, clueZh, posHint, initial, final, length, answer, feedbackZh } = q;
-    if (!text(id) || !text(stem) || stem.split('_____').length !== 2 ||
+    if (!text(id) || !text(stem) || !/^[^_]*_____[^_]*$/.test(stem) ||
+        !stem.replace('_____', '').trim() ||
         !text(clueZh) || !text(posHint) || !text(initial) || !text(final) ||
         !text(answer) || !/^[a-z]+$/.test(answer) || !text(feedbackZh) ||
         length !== answer.length || initial !== answer[0] || final !== answer.slice(-1)) return null;

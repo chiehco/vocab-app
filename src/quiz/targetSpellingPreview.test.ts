@@ -47,4 +47,14 @@ describe('target spelling draft preview', () => {
     }
     expect(openTargetSpellingPreview('{', '{', 'test-blob', grade)).toBeNull();
   });
+
+  it('requires one exact five-underscore blank with surrounding prompt text', () => {
+    for (const stem of ['Test ______.', 'Test _________.', 'Test _____. _', '_____ ', 'Test ____.', 'Test __________.', 'Test _____ then _____.']) {
+      const invalid = draft();
+      invalid.questions[0].stem = stem;
+      const raw = JSON.stringify(invalid);
+      expect(openTargetSpellingPreview(raw, raw, 'test-blob', grade)).toBeNull();
+    }
+    expect(open()).not.toBeNull();
+  });
 });
