@@ -1,3 +1,4 @@
+import {beforeDecemberSixRevisionsResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -44,7 +45,7 @@ it('has three approved-art new-caption pairs and no exact reuses',()=>{
  expect(cards.filter(c=>c.approval.existingArtworkReuse)).toHaveLength(3);
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberSixRevisionsResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeDecemberSixteenthNineteenthResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });

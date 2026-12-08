@@ -1,3 +1,4 @@
+import decemberSixRevisions from '../../../docs/lv4-releases-20261208/december-six-revisions-approved.json';
 import decemberSixteenthNineteenth from '../../../docs/lv4-releases-20261208/december-sixteenth-nineteenth-approved.json';
 import decemberFourteenthFifteenth from '../../../docs/lv4-releases-20261208/december-fourteenth-fifteenth-approved.json';
 import decemberTwelfthThirteenth from '../../../docs/lv4-releases-20261208/december-twelfth-thirteenth-approved.json';
@@ -237,7 +238,17 @@ export function beforeDecemberMappingPracticeIds(unit:number,ids:readonly string
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping inverse drift');return [...p.beforeWordIds];
 }
+export function beforeDecemberSixRevisionsResolverSource(path:string,text:string):string{
+ if(path!==decemberSixRevisions.path)return text;
+ assert.equal(hash(JSON.stringify(decemberSixRevisions)),'07628e03b30e44abfc302806d380b85ae1c1e7940b4cb1994845c6327edafc07','LV4 next pairs proof drift');
+ if(hash(text)!==decemberSixRevisions.afterLfSha256)return text;
+ assert.equal(text,decemberSixRevisions.afterText,'LV4 next pairs resolver bytes drift');
+ const previous=text.replace(decemberSixRevisions.importLine,'').replace(decemberSixRevisions.afterSpread,decemberSixRevisions.beforeSpread);
+ assert.equal(previous,decemberSixRevisions.beforeText,'LV4 next pairs predecessor drift');return previous;
+}
+
 export function beforeDecemberSixteenthNineteenthResolverSource(path:string,text:string):string{
+ text=beforeDecemberSixRevisionsResolverSource(path,text);
  if(path!==decemberSixteenthNineteenth.path)return text;
  assert.equal(hash(JSON.stringify(decemberSixteenthNineteenth)),'19e860076c339d020baa9bf49155694156b39721f20006f777324de9c79a05e4','LV4 next pairs proof drift');
  if(hash(text)!==decemberSixteenthNineteenth.afterLfSha256)return text;
