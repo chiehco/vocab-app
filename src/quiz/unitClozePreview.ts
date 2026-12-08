@@ -41,7 +41,7 @@ export function openUnitClozePreview(input: unknown) {
       options.push({ id: letter, word, rationaleZh: o.rationaleZh });
     }
     if (!options.some(o => o.id === q.answer) ||
-        new Set(options.map(o => o.word.normalize('NFKC').trim().toLowerCase())).size !== 4) return null;
+        new Set(options.map(o => o.word.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase())).size !== 4) return null;
     questions.push({ id: q.id, blank: index + 1, answer: q.answer, options });
   }
   if (new Set(questions.map(q => q.id)).size !== 5) return null;

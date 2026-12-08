@@ -95,3 +95,29 @@ it('rejects equivalent visible words and ambiguous source shapes', () => {
     }
   }
 });
+
+it('rejects display-equivalent internal whitespace without changing distinct phrases', () => {
+  for (const nested of [false, true]) {
+    for (let index = 0; index < 5; index++) {
+      for (const phrase of ['ice  cream', 'ice\tcream', 'ice\ncream', 'ice\u00a0 cream', 'ice creams']) {
+        const value = draft(nested);
+        value.questions[index].options[0] = {
+          id: 'A', rationaleZh: 'test A',
+          ...(nested ? { source: { word: 'ice cream' } } : { word: 'ice cream' }),
+        };
+        value.questions[index].options[1] = {
+          id: 'B', rationaleZh: 'test B',
+          ...(nested ? { source: { word: phrase } } : { word: phrase }),
+        };
+        const attempt = openUnitClozePreview(value);
+        if (phrase === 'ice creams') {
+          expect(attempt?.view().questions[index].options.slice(0, 2)).toEqual([
+            { id: 'A', word: 'ice cream' }, { id: 'B', word: 'ice creams' },
+          ]);
+        } else {
+          expect(attempt).toBeNull();
+        }
+      }
+    }
+  }
+});
