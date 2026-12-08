@@ -114,4 +114,21 @@ describe("pickExamDistractors", () => {
     expect(pickExamDistractors(target, words, relations, 0)).toEqual([]);
     expect(pickExamDistractors(target, words, relations)).toEqual([a]);
   });
+
+  // Characterize the current greedy policy; not a requirement to prefer shortage.
+  // A caller must not pad a short result with unsafe options.
+  it("characterizes greedy shortage even when a safe triple exists", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha"), wordVariants: ["alpha", "beta", "gamma"] };
+    const b = word("B", "beta"), c = word("C", "gamma"), d = word("D", "delta");
+    const pool = [target, a, b, c, d];
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      expect(pickExamDistractors(target, pool, []).map(x => x.word)).toEqual(["alpha", "delta"]);
+      expect(pickExamDistractors(target, pool, [relation("target", "alpha")]).map(x => x.word)).toEqual(["alpha", "delta"]);
+      expect(pickExamDistractors(target, [target, b, c, d], []).map(x => x.word).sort()).toEqual(["beta", "delta", "gamma"]);
+    } finally {
+      random.mockRestore();
+    }
+  });
 });
