@@ -11,6 +11,7 @@ import {beforeLV3ConfirmText} from '../../../scripts/lv3_confirm_image_guard.mjs
 import confirmProof from '../../../docs/unit-audit-20261105/LV3-confirm-image-repair.json';
 import previousProof from '../../../docs/unit-audit-20261105/LV3-bank-permissible-image-repairs.json';
 import published from './auditedWordIllustrations.json';
+import generalRepairs from './generalWordIllustrationRepairs.json';
 const current=beforeU07Images(published);
 import captions from '../wordbeast/illustrationCaptions.json';
 import media from '../../../public/data/v1/media.json';
@@ -66,8 +67,10 @@ it.each(proof.unchangedFiles)('pins complete unchanged puppet file: $path',(file
 });
 it('resolves exact general card, gallery and clue while leaving the read-only textbook reference unbound',()=>{
  const row=proof.row,pair=row.illustration;
- expect(approvedWordIllustration('puppet',row.officialWordId)).toEqual(pair);
- expect(getWordBeastAsset(row.officialWordId,'puppet')).toContain(pair.path+'?v=');
+ const redraw=generalRepairs.find(card=>card.officialWordId===row.officialWordId)!.illustration;
+ expect(redraw).toEqual({...pair,path:redraw.path});
+ expect(approvedWordIllustration('puppet',row.officialWordId)).toEqual(redraw);
+ expect(getWordBeastAsset(row.officialWordId,'puppet')).toContain(redraw.path+'?v=');
  expect(approvedCurriculumIllustration('puppet','/'+pair.path+'?v=test')).toEqual(pair);
  expect(resolveWordImageClue('puppet','/'+pair.path,'unrelated caption','unrelated practice')?.text).toBe(pair.captionZh);
  expect(approvedWordIllustration('puppet','W999999')).toBeUndefined();

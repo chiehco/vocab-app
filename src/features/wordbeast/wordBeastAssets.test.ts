@@ -18,8 +18,9 @@ describe("word beast assets", () => {
 
   it("tracks the locally approved A-tier illustration batches", () => {
     expect(A_GRADE_ASSET_IDS.size).toBe(793);
+    expect(A_GRADE_ASSET_IDS.has("W000851")).toBe(true);
     expect(getWordBeastAsset("W000851", "take")).toMatch(
-      /wordbeast\/a\/W000851\.webp\?v=/,
+      /wordbeast\/general-style-approved-20261209\/W000851-[a-f0-9]+\.webp\?v=/,
     );
     expect(A_GRADE_ASSET_IDS.has('W000343')).toBe(true);
     // Its approved Unit03 picture now supersedes the legacy A-tier default.

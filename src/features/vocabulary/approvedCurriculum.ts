@@ -52,6 +52,7 @@ import exampleImages from './approvedExampleImages.json';
 import u15ExampleImages from './lv3U15ExampleImages.json';
 import u16ExampleImages from './lv3U16ExampleImages.json';
 import auditedWordImages from './auditedWordIllustrations.json';
+import generalWordIllustrationRepairs from './generalWordIllustrationRepairs.json';
 import lv3U21ApprovedCards from './lv3U21ApprovedCards.json';
 import lv3U22ApprovedCards from './lv3U22ApprovedCards.json';
 import lv3U23ApprovedCards from './lv3U23ApprovedCards.json';
@@ -107,7 +108,7 @@ export function approvedCurriculumCards(word: string, wordId?: string): Approved
 export function approvedCurriculumCard(word: string, wordId?: string) {
   const first = approvedCurriculumCards(word, wordId)[0];
   if (!first || cards.includes(first)) return first;
-  const primary = approvedWordIllustration(word, first.officialWordId);
+  const primary = defaultWordIllustration(word, first.officialWordId);
   return first.illustration.path === primary?.path ? first : undefined;
 }
 
@@ -118,7 +119,7 @@ export function approvedLV1Images(word: string, wordId: string) {
     && card.aliases.includes(word.trim().toLowerCase()));
 }
 
-export function approvedWordIllustration(word: string, wordId: string) {
+function defaultWordIllustration(word: string, wordId: string) {
   // Exact audited general-card repairs supersede inherited LV1 defaults.
   // Unit routes still retrieve their original exact image/caption by path.
   const matching = approvedCurriculumCards(word, wordId);
@@ -134,6 +135,17 @@ export function approvedWordIllustration(word: string, wordId: string) {
     ?? u16ExampleImages.find(card => card.officialWordId === wordId
       && card.word === word.trim().toLowerCase())?.illustration
     ?? matching.find(card => !card.secondaryOnGeneralCard)?.illustration;
+}
+
+const generalRepairsById = new Map(
+  generalWordIllustrationRepairs.map(card => [card.officialWordId, card]),
+);
+
+export function approvedWordIllustration(word: string, wordId: string) {
+  const repair = generalRepairsById.get(wordId);
+  return repair?.aliases.includes(word.trim().toLowerCase())
+    ? repair.illustration
+    : defaultWordIllustration(word, wordId);
 }
 
 // Unit19 p.207 explicitly teaches these uncountable nouns with "a piece of".
@@ -153,7 +165,9 @@ export function approvedCurriculumUsageZh(word: string, wordId: string): string 
 
 export function approvedCurriculumIllustration(word: string, src: string) {
   const path = src.split(/[?#]/)[0];
-  return approvedCurriculumCards(word).find(card => path.endsWith('/' + card.illustration.path))?.illustration
+  return generalWordIllustrationRepairs.find(card => card.aliases.includes(word.trim().toLowerCase())
+    && path.endsWith('/' + card.illustration.path))?.illustration
+    ?? approvedCurriculumCards(word).find(card => path.endsWith('/' + card.illustration.path))?.illustration
     ?? lv1Images.find(card => card.aliases.includes(word.trim().toLowerCase())
       && path.endsWith('/' + card.illustration.path))?.illustration
     ?? auditedWordImages.find(card => card.aliases.includes(word.trim().toLowerCase())

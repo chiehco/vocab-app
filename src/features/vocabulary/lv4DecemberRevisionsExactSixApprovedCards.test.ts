@@ -6,7 +6,7 @@ import proof from '../../../docs/lv4-releases-20261209/december-revisions-exact-
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,additionalCurriculumPictures} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforeDecemberRevisionsExactSixResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforeDecemberRevisionsExactSixResolverSource,beforeGeneralStyleResolver,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('exposes exactly six D175_Exact3 approved pairs in both card registries',()=>{
@@ -44,7 +44,8 @@ it('preserves three exact approved art and caption reuses',()=>{
  expect(cards.filter(c=>c.approval.existingArtworkReuse)).toHaveLength(3);
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const raw=text(proof.path);
+ const current=beforeGeneralStyleResolver(proof.path,raw);expect(current).toBe(proof.afterText);
  expect(beforeDecemberRevisionsExactSixResolverSource(proof.path,current)).toBe(proof.beforeText);
- expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
+ expect(()=>beforeLV4ResolverSource(proof.path,raw+'\n// unrelated\n')).toThrow();
 });

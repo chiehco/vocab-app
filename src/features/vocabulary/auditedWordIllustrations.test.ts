@@ -11,6 +11,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
 import currentCardsWithReplace from './auditedWordIllustrations.json';
+import generalRepairs from './generalWordIllustrationRepairs.json';
 import {beforeReplaceImages} from './lv3ReplaceImageRepair.testSupport';
 const currentCards=beforeReplaceImages(currentCardsWithReplace);
 import evidence from '../../../docs/unit-audit-20261105/LV1-U03-original-image-review.json';
@@ -103,8 +104,10 @@ it.each([...new Set(cards.map(c=>reviewGroup(c.reviewId)))])('binds every explic
   // The full imported registry was authenticated by beforeReplaceImages above.
   // Its U07 attraction path is current; the projected row remains historical evidence.
   const currentCard=currentCardsWithReplace.find(c=>c.reviewId===card.reviewId)!;
-  expect(approvedWordIllustration(word.word,word.wordId)).toEqual(currentCard.illustration);
-  expect(getWordBeastAsset(word.wordId,word.word)).toContain(currentCard.illustration.path);
+  const reviewedRepair = generalRepairs.find(repair => repair.officialWordId === word.wordId);
+  const expected = reviewedRepair?.illustration ?? currentCard.illustration;
+  expect(approvedWordIllustration(word.word,word.wordId)).toEqual(expected);
+  expect(getWordBeastAsset(word.wordId,word.word)).toContain(expected.path);
   expect(approvedWordIllustration(word.word,'W999999')).toBeUndefined();
   expect(approvedCurriculumIllustration(word.word,'/'+currentCard.illustration.path+'?v=test')).toEqual(approvedDisplayPair(word.word,word.wordId,currentCard.illustration));
   expect(approvedCurriculumIllustration('wrong-word','/'+currentCard.illustration.path)).toBeUndefined();
@@ -228,7 +231,19 @@ it('rejects altered U30 pairs before reconstructing the immutable earlier regist
  const previous=structuredClone(cards);previous[0].illustration.captionEn='unrecorded';expect(createHash('sha256').update(JSON.stringify(registryBeforeU30(previous))).digest('hex')).not.toBe('5bed66e484106d29474ba2da5704276c856b7af27cff72cb28c2e363f85efd70');
 });
 
-it('binds only trust’s retained keys image and independent exercise without publishing a U39 image',()=>{expect(createHash('sha256').update(JSON.stringify(registryBeforeU39(cards))).digest('hex')).toBe(u39Evidence.priorAuditedCardsSha256);const pair=approvedWordIllustration('trust','W001933')!;expect(pair).toEqual(trustAuditRow.illustration);expect(approvedWordIllustration('trust','W999999')).toBeUndefined();expect(approvedCurriculumIllustration('wrong-word','/'+pair.path)).toBeUndefined();expect(approvedCurriculumIllustration('trust','/'+pair.path+'?v=test')).toEqual(pair);expect(getWordBeastAsset('W001933','trust')).toContain(pair.path);expect(publishedUnits.some(c=>c.officialWordId==='W001933')).toBe(false);expect(createHash('sha256').update(readFileSync('public/'+pair.path)).digest('hex')).toBe(u39Evidence.cards[0].publishedImageSha256);});
+it('uses the approved general-card redraw for trust and retains the U39 evidence', () => {
+  expect(createHash('sha256').update(JSON.stringify(registryBeforeU39(cards))).digest('hex')).toBe(u39Evidence.priorAuditedCardsSha256);
+  const original = trustAuditRow.illustration;
+  const repair = generalRepairs.find(card => card.officialWordId === trustAuditRow.officialWordId)!.illustration;
+  expect(repair).toEqual({ ...original, path: repair.path });
+  expect(approvedWordIllustration('trust', 'W001933')).toEqual(repair);
+  expect(approvedWordIllustration('trust', 'W999999')).toBeUndefined();
+  expect(approvedCurriculumIllustration('wrong-word', '/' + repair.path)).toBeUndefined();
+  expect(approvedCurriculumIllustration('trust', '/' + original.path + '?v=test')).toEqual(original);
+  expect(getWordBeastAsset('W001933', 'trust')).toContain(repair.path);
+  expect(publishedUnits.some(card => card.officialWordId === 'W001933')).toBe(false);
+  expect(createHash('sha256').update(readFileSync('public/' + original.path)).digest('hex')).toBe(u39Evidence.cards[0].publishedImageSha256);
+});
 it('rejects any altered U39 pair or other historical pair before restoring the333-row registry',()=>{for(const field of ['reviewId','officialWordId','aliases']){const bad=structuredClone(cards);(bad.find(c=>c.reviewId===trustAuditRow.reviewId)! as Record<string,unknown>)[field]='invented';expect(()=>registryBeforeU39(bad)).toThrow();}for(const field of ['path','captionEn','captionZh']){const bad=structuredClone(cards);(bad.find(c=>c.reviewId===trustAuditRow.reviewId)!.illustration as Record<string,unknown>)[field]='invented';expect(()=>registryBeforeU39(bad)).toThrow();}const extra=structuredClone(cards);(extra.find(c=>c.reviewId===trustAuditRow.reviewId)! as Record<string,unknown>).unrecorded='x';expect(()=>registryBeforeU39(extra)).toThrow();const old=structuredClone(cards);old[0].illustration.captionZh='invented';expect(createHash('sha256').update(JSON.stringify(registryBeforeU39(old))).digest('hex')).not.toBe(u39Evidence.priorAuditedCardsSha256);expect(()=>registryBeforeU39(cards.filter(c=>c.reviewId!==trustAuditRow.reviewId))).toThrow();});
 
 

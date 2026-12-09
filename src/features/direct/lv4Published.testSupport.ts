@@ -243,6 +243,7 @@ export function beforeDecemberMappingPracticeIds(unit:number,ids:readonly string
 }
 export function beforeDecemberRevisionsExactSixResolverSource(path:string,text:string):string{
  if(path!==decemberRevisionsExactSix.path)return text;
+ text=beforeGeneralStyleResolver(path,text);
  assert.equal(hash(JSON.stringify(decemberRevisionsExactSix)),'aa173a667b48f9413131b088ab1af9476530299f4fea635bc8b1c9dd16240d79','LV4 next pairs proof drift');
  if(hash(text)!==decemberRevisionsExactSix.afterLfSha256)return text;
  assert.equal(text,decemberRevisionsExactSix.afterText,'LV4 next pairs resolver bytes drift');
@@ -753,6 +754,29 @@ export function beforeMorningResolverSource(path:string,text:string):string{
  assert.equal(hash(previous),morning.beforeLfSha256,'LV4 morning exact d8 resolver drift');
  assert.equal(previous,morning.beforeText,'LV4 morning exact d8 bytes drift');
  return previous;
+}
+
+// Reverse the approved general-card redraw resolver while preserving older proof hashes.
+const generalStyleResolver = {
+  before: '93d46cc4032182ca320def77702f4f3d9d5d636005bd24e10d0bcd81871a19c5',
+  after: '5a60867cb04ad3a55d577e7504607bce958ae028c9969ea31485742474e7a2b6',
+  replacements: [
+    ["import auditedWordImages from './auditedWordIllustrations.json';\nimport lv3U21ApprovedCards from './lv3U21ApprovedCards.json';\n", "import auditedWordImages from './auditedWordIllustrations.json';\nimport generalWordIllustrationRepairs from './generalWordIllustrationRepairs.json';\nimport lv3U21ApprovedCards from './lv3U21ApprovedCards.json';\n"],
+    ["  if (!first || cards.includes(first)) return first;\n  const primary = approvedWordIllustration(word, first.officialWordId);\n  return first.illustration.path === primary?.path ? first : undefined;\n", "  if (!first || cards.includes(first)) return first;\n  const primary = defaultWordIllustration(word, first.officialWordId);\n  return first.illustration.path === primary?.path ? first : undefined;\n"],
+    ["\nexport function approvedWordIllustration(word: string, wordId: string) {\n  // Exact audited general-card repairs supersede inherited LV1 defaults.\n", "\nfunction defaultWordIllustration(word: string, wordId: string) {\n  // Exact audited general-card repairs supersede inherited LV1 defaults.\n"],
+    ["    ?? matching.find(card => !card.secondaryOnGeneralCard)?.illustration;\n}\n", "    ?? matching.find(card => !card.secondaryOnGeneralCard)?.illustration;\n}\n\nconst generalRepairsById = new Map(\n  generalWordIllustrationRepairs.map(card => [card.officialWordId, card]),\n);\n\nexport function approvedWordIllustration(word: string, wordId: string) {\n  const repair = generalRepairsById.get(wordId);\n  return repair?.aliases.includes(word.trim().toLowerCase())\n    ? repair.illustration\n    : defaultWordIllustration(word, wordId);\n}\n"],
+    ["  const path = src.split(/[?#]/)[0];\n  return approvedCurriculumCards(word).find(card => path.endsWith('/' + card.illustration.path))?.illustration\n    ?? lv1Images.find(card => card.aliases.includes(word.trim().toLowerCase())\n", "  const path = src.split(/[?#]/)[0];\n  return generalWordIllustrationRepairs.find(card => card.aliases.includes(word.trim().toLowerCase())\n    && path.endsWith('/' + card.illustration.path))?.illustration\n    ?? approvedCurriculumCards(word).find(card => path.endsWith('/' + card.illustration.path))?.illustration\n    ?? lv1Images.find(card => card.aliases.includes(word.trim().toLowerCase())\n"],
+  ],
+};
+
+export function beforeGeneralStyleResolver(path: string, text: string): string {
+  if (path !== resolver.path || hash(text) !== generalStyleResolver.after) return text;
+  for (const [before, after] of generalStyleResolver.replacements) {
+    assert.equal(text.split(after).length, 2, 'General-card redraw resolver drift');
+    text = text.replace(after, before);
+  }
+  assert.equal(hash(text), generalStyleResolver.before, 'General-card redraw historical resolver drift');
+  return text;
 }
 
 export function beforeLV4ResolverSource(path:string,text:string):string{
