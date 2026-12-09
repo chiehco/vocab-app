@@ -1,3 +1,4 @@
+import generalRepairs from './generalWordIllustrationRepairs.json';
 import {beforeDecemberTwentyFirstTwentyFourthResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
@@ -28,7 +29,9 @@ it('retains legacy fallback pictures and quiz eligibility when a new pair is sec
   expect(c.imageQuizAllowed).toBe(Boolean(old.pictureAllowed&&old.primary&&old.primary.path===c.illustration.path));
   if(old.primary)expect(approvedWordIllustration(old.formalHeadword,c.officialWordId)).toEqual(old.primary);
   else if(old.pictureAllowed){
-   expect(approvedWordIllustration(old.formalHeadword,c.officialWordId)).toBeUndefined();
+   expect(approvedWordIllustration(old.formalHeadword, c.officialWordId)).toEqual(
+    generalRepairs.find(repair => repair.officialWordId === c.officialWordId)?.illustration,
+   );
    expect(additionalCurriculumPictures(old.formalHeadword,c.officialWordId)).toContainEqual(c);
   }else expect(approvedWordIllustration(old.formalHeadword,c.officialWordId)).toEqual(c.illustration);
  }

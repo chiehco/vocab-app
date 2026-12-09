@@ -1,3 +1,4 @@
+import generalRepairs from './generalWordIllustrationRepairs.json';
 import {beforeDecemberMappingDataText,beforeDecemberMappingPracticeIds,beforeDecemberMappingResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
@@ -23,7 +24,9 @@ it('registers precisely the38 approved D150/D151 pairs with the approved talent 
   const old=proof.runtimeBefore.find(r=>r.learningItemId===c.learningItemId)! as {primary:{path:string;captionEn:string;captionZh:string}|null;formalHeadword:string;pictureAllowed:boolean};
   expect(canUsePicturePrompt(c.officialWordId,old.formalHeadword)).toBe(old.pictureAllowed);
   if(old.primary)expect(approvedWordIllustration(old.formalHeadword,c.officialWordId)).toEqual(old.primary);
-  else if(old.pictureAllowed)expect(approvedWordIllustration(old.formalHeadword,c.officialWordId)).toBeUndefined();
+  else if(old.pictureAllowed)expect(approvedWordIllustration(old.formalHeadword, c.officialWordId)).toEqual(
+    generalRepairs.find(repair => repair.officialWordId === c.officialWordId)?.illustration,
+   );
   else expect(approvedWordIllustration(old.formalHeadword,c.officialWordId)).toEqual(c.illustration);
   if(c.secondaryOnGeneralCard)expect(additionalCurriculumPictures(old.formalHeadword,c.officialWordId,old.primary?.path)).toContainEqual(c);
  }

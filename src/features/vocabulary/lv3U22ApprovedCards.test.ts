@@ -1,3 +1,4 @@
+import generalRepairs from './generalWordIllustrationRepairs.json';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
@@ -32,9 +33,10 @@ it('keeps cowardice text-only and teaches hug with the approved verb caption', (
     .toBe('Dad hugged me after my first day at my new school.');
 });
 
-it('retains the earlier courage and cradle pictures for existing general cards and picture practice', () => {
+it('keeps the general courage and cradle cards eligible for picture practice', () => {
+  const courage = generalRepairs.find(card => card.officialWordId === 'W001204')!.illustration;
   for (const [word, id, path] of [
-    ['courage', 'W001204', 'wordbeast/priest-courage.png'],
+    ['courage', 'W001204', courage.path],
     ['cradle', 'W002200', 'wordbeast/s/W002200.webp'],
   ]) {
     expect(getWordBeastAsset(id, word)).toContain(path);

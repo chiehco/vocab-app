@@ -1,3 +1,4 @@
+import generalRepairs from './generalWordIllustrationRepairs.json';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
@@ -46,7 +47,10 @@ it('shows the approved slender meaning and dancer caption on the ordinary word c
   const word = words.find(word => word.wordId === 'W002812')!;
   const item = unit2.learningItems.find(item => item.displayWord === 'slender')!;
   expect(approvedCurriculumCard('slender', word.wordId)?.illustration).toEqual(item.illustration);
-  expect(approvedWordIllustration(word.word, word.wordId)).toEqual(item.illustration);
+  const redraw = generalRepairs.find(card => card.officialWordId === word.wordId)!.illustration;
+  expect(approvedWordIllustration(word.word, word.wordId)).toEqual(redraw);
+  expect(resolveWordImageClue('slender', '/vocab-app/' + redraw.path, '舊圖說'))
+    .toMatchObject({ text: redraw.captionZh });
   expect(getWordDisplaySense(word as WordRecord, [])).toMatchObject({ meaning: '苗條的', pos: 'adj.', needsReview: false });
   expect(resolveWordImageClue('slender', '/vocab-app/' + item.illustration!.path, '舊圖說'))
     .toMatchObject({ text: item.originalExample!.sentenceZh });
