@@ -1,3 +1,4 @@
+import decemberTwentyFirstTwentyFourth from '../../../docs/lv4-releases-20261209/december-twentyfirst-twentyfourth-approved.json';
 import decemberTwentieth from '../../../docs/lv4-releases-20261209/december-twentieth-approved.json';
 import decemberSixRevisions from '../../../docs/lv4-releases-20261208/december-six-revisions-approved.json';
 import decemberSixteenthNineteenth from '../../../docs/lv4-releases-20261208/december-sixteenth-nineteenth-approved.json';
@@ -239,7 +240,17 @@ export function beforeDecemberMappingPracticeIds(unit:number,ids:readonly string
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping inverse drift');return [...p.beforeWordIds];
 }
+export function beforeDecemberTwentyFirstTwentyFourthResolverSource(path:string,text:string):string{
+ if(path!==decemberTwentyFirstTwentyFourth.path)return text;
+ assert.equal(hash(JSON.stringify(decemberTwentyFirstTwentyFourth)),'ca8174d3b794d1ac47691a934eff4cbbb7501cbbefdab77cd7b77fefbf76a6a6','LV4 next pairs proof drift');
+ if(hash(text)!==decemberTwentyFirstTwentyFourth.afterLfSha256)return text;
+ assert.equal(text,decemberTwentyFirstTwentyFourth.afterText,'LV4 next pairs resolver bytes drift');
+ const previous=text.replace(decemberTwentyFirstTwentyFourth.importLine,'').replace(decemberTwentyFirstTwentyFourth.afterSpread,decemberTwentyFirstTwentyFourth.beforeSpread);
+ assert.equal(previous,decemberTwentyFirstTwentyFourth.beforeText,'LV4 next pairs predecessor drift');return previous;
+}
+
 export function beforeDecemberTwentiethResolverSource(path:string,text:string):string{
+ text=beforeDecemberTwentyFirstTwentyFourthResolverSource(path,text);
  if(path!==decemberTwentieth.path)return text;
  assert.equal(hash(JSON.stringify(decemberTwentieth)),'d2bf07a5ddab47f4d15d23c7ba2cdce26ba610983a79e16ad2bc957767a9b095','LV4 next pairs proof drift');
  if(hash(text)!==decemberTwentieth.afterLfSha256)return text;
