@@ -1,3 +1,4 @@
+import decemberTwentySixTwentyEight from '../../../docs/lv4-releases-20261209/december-twentysix-twentyeight-approved.json';
 import decemberRevisionsExactSix from '../../../docs/lv4-releases-20261209/december-revisions-exact-six-approved.json';
 import decemberTwentyFirstTwentyFourth from '../../../docs/lv4-releases-20261209/december-twentyfirst-twentyfourth-approved.json';
 import decemberTwentieth from '../../../docs/lv4-releases-20261209/december-twentieth-approved.json';
@@ -241,6 +242,15 @@ export function beforeDecemberMappingPracticeIds(unit:number,ids:readonly string
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping inverse drift');return [...p.beforeWordIds];
 }
+export function beforeDecemberTwentySixTwentyEightResolverSource(path:string,text:string):string{
+ if(path!==decemberTwentySixTwentyEight.path)return text;
+ assert.equal(hash(JSON.stringify(decemberTwentySixTwentyEight)),'15a6a227ed26355ed71396ffca67793815f151146bda34447f9fd76dd04cba6b','LV4 next pairs proof drift');
+ if(hash(text)!==decemberTwentySixTwentyEight.afterLfSha256)return text;
+ assert.equal(text,decemberTwentySixTwentyEight.afterText,'LV4 next pairs resolver bytes drift');
+ const previous=text.replace(decemberTwentySixTwentyEight.importLine,'').replace(decemberTwentySixTwentyEight.afterSpread,decemberTwentySixTwentyEight.beforeSpread);
+ assert.equal(previous,decemberTwentySixTwentyEight.beforeText,'LV4 next pairs predecessor drift');return previous;
+}
+
 export function beforeDecemberRevisionsExactSixResolverSource(path:string,text:string):string{
  if(path!==decemberRevisionsExactSix.path)return text;
  text=beforeGeneralStyleResolver(path,text);
@@ -770,6 +780,7 @@ const generalStyleResolver = {
 };
 
 export function beforeGeneralStyleResolver(path: string, text: string): string {
+ text=beforeDecemberTwentySixTwentyEightResolverSource(path,text);
   if (path !== resolver.path || hash(text) !== generalStyleResolver.after) return text;
   for (const [before, after] of generalStyleResolver.replacements) {
     assert.equal(text.split(after).length, 2, 'General-card redraw resolver drift');
