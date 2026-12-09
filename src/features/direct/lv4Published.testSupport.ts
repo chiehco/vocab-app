@@ -244,7 +244,7 @@ export function beforeDecemberMappingPracticeIds(unit:number,ids:readonly string
 }
 export function beforeDecemberTwentySixTwentyEightResolverSource(path:string,text:string):string{
  if(path!==decemberTwentySixTwentyEight.path)return text;
- assert.equal(hash(JSON.stringify(decemberTwentySixTwentyEight)),'15a6a227ed26355ed71396ffca67793815f151146bda34447f9fd76dd04cba6b','LV4 next pairs proof drift');
+ assert.equal(hash(JSON.stringify(decemberTwentySixTwentyEight)),'1b6399a9bb74a18a7ce455568ac725fb602980dc9265a6f981d98a8c78b3f155','LV4 next pairs proof drift');
  if(hash(text)!==decemberTwentySixTwentyEight.afterLfSha256)return text;
  assert.equal(text,decemberTwentySixTwentyEight.afterText,'LV4 next pairs resolver bytes drift');
  const previous=text.replace(decemberTwentySixTwentyEight.importLine,'').replace(decemberTwentySixTwentyEight.afterSpread,decemberTwentySixTwentyEight.beforeSpread);

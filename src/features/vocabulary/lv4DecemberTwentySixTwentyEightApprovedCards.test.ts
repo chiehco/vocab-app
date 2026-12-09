@@ -3,14 +3,14 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import cards from './lv4DecemberTwentySixTwentyEightApprovedCards.json';
 import proof from '../../../docs/lv4-releases-20261209/december-twentysix-twentyeight-approved.json';
-import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,additionalCurriculumPictures} from './approvedCurriculum';
+import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,additionalCurriculumPictures,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
 import {beforeDecemberTwentySixTwentyEightResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('exposes exactly six D176_Exact1 approved pairs in both card registries',()=>{
- expect(cards).toEqual(proof.cards);expect(cards).toHaveLength(60);expect(proof.assets).toHaveLength(51);
+ expect(cards).toEqual(proof.cards);expect(cards).toHaveLength(60);expect(proof.assets).toHaveLength(52);
  expect(new Set(cards.map(c=>c.officialWordId)).size).toBe(60);
  expect(proof.userApproval).toMatchObject({decision:'D-176+prior-exact-approvals',newApprovedPairs:59,existingExactReuses:1,existingArtworkNewPairs:2});
  for(const c of cards){
@@ -47,4 +47,13 @@ it('authenticates the bounded resolver change and rejects unrelated changes',()=
  const current=text(proof.path);expect(current).toBe(proof.afterText);
  expect(beforeDecemberTwentySixTwentyEightResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
+});
+
+it('keeps the LV1 vegetarian caption at its URL and exposes the new noun pair separately',()=>{
+ const c=cards.find(c=>c.displayWord==='vegetarian')!;
+ const old=proof.runtimeBefore.find(r=>r.learningItemId===c.learningItemId)!.primary!;
+ expect(approvedCurriculumIllustration('vegetarian','/'+old.path+'?v=test')).toEqual(old);
+ expect(c.illustration.path).not.toBe(old.path);
+ expect(additionalCurriculumPictures('vegetarian',c.officialWordId,'/'+old.path+'?v=test')).toContainEqual(c);
+ expect(hash(readFileSync('public/'+c.illustration.path))).toBe(hash(readFileSync('public/'+old.path)));
 });
