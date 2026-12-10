@@ -69,6 +69,16 @@ describe('sentence choice author preview', () => {
     wrong.questions[0].answer = 'X';
     expect(open(wrong)).toBeNull();
   });
+  it('rejects a second compatibility-underscore blank in a pinned draft', () => {
+    for (const code of [0xFF3F, 0xFE4D, 0xFE4E, 0xFE4F, 0xFE33, 0xFE34]) {
+      const extra = String.fromCodePoint(code).repeat(5);
+      for (const stem of [extra + ' Choose _____.', 'Choose _____. ' + extra]) {
+        const value = draft();
+        value.questions[0].stem = stem;
+        expect(open(value)).toBeNull();
+      }
+    }
+  });
   it('preserves optional original meaning only in feedback', () => {
     const value = draft();
     const withMeaning = { ...value.questions[0].options[0], meaningZh: '原義' };

@@ -25,6 +25,7 @@ export function openSentenceChoicePreview(candidateJson: string, pinnedJson: str
   for (const entry of draft.questions) {
     const q = row(entry);
     if (!q || !text(q.id) || !text(q.stem) || !/^[^_]*_____[^_]*$/.test(q.stem) ||
+        !/^[^_]*_____[^_]*$/.test(q.stem.normalize('NFKC')) ||
         !q.stem.replace('_____', '').trim() || !text(q.answer) ||
         !Array.isArray(q.options) || q.options.length !== 4) return null;
     const options: Option[] = [];
