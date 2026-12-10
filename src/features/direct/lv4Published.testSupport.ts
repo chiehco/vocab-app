@@ -256,7 +256,7 @@ export function beforeDecemberTwentyNineThirtyResolverSource(path:string,text:st
 
 export function beforeDecemberThirtyFirstResolverSource(path:string,text:string):string{
  if(path!==decemberThirtyFirst.path)return text;
- assert.equal(hash(JSON.stringify(decemberThirtyFirst)),'9e41a411ba2733f1251b1f5253b8c24b48d6114e870053b545009ae990488b03','LV4 pair proof drift');
+ assert.equal(hash(JSON.stringify(decemberThirtyFirst)),'c4123ca326f73d3e8105f73d612762cf7215c64cc71dd875a171652963c89bd5','LV4 pair proof drift');
  if(hash(text)!==decemberThirtyFirst.afterLfSha256)return text;
  assert.equal(text,decemberThirtyFirst.afterText,'LV4 approved resolver drift');
  const previous=text.replace(decemberThirtyFirst.importLine,'').replace(decemberThirtyFirst.afterSpread,decemberThirtyFirst.beforeSpread);

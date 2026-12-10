@@ -9,10 +9,10 @@ import {unitsFor} from './textbookCatalog';
 import {beforeDecemberThirtyFirstResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
-it('exposes exactly 29 D179_Exact10 approved pairs in both card registries',()=>{
- expect(cards).toEqual(proof.cards);expect(cards).toHaveLength(29);expect(proof.assets).toHaveLength(19);
- expect(new Set(cards.map(c=>c.officialWordId)).size).toBe(29);
- expect(proof.userApproval).toMatchObject({decision:'D-179+prior-exact-approvals',newApprovedPairs:19,existingExactReuses:10,existingArtworkNewPairs:9});
+it('exposes exactly 30 D179_D180_Exact10 approved pairs in both card registries',()=>{
+ expect(cards).toEqual(proof.cards);expect(cards).toHaveLength(30);expect(proof.assets).toHaveLength(20);
+ expect(new Set(cards.map(c=>c.officialWordId)).size).toBe(30);
+ expect(proof.userApproval).toMatchObject({decision:'D-179+D-180+prior-exact-approvals',newApprovedPairs:20,existingExactReuses:10,existingArtworkNewPairs:9});
  for(const c of cards){
   expect(approvedCurriculumItem(c.learningItemId)).toEqual(c);
   expect(approvedCurriculumCards(c.displayWord,c.officialWordId)).toContainEqual(c);
@@ -40,7 +40,7 @@ it('preserves original source rows, the mother-derived dictionary and all practi
 });
 it('preserves exact reuse and isolates reused artwork caption routes',()=>{
  expect(proof.exactReuseSources).toHaveLength(10);
- expect(new Set(cards.map(c=>c.illustration.path)).size).toBe(29);
+ expect(new Set(cards.map(c=>c.illustration.path)).size).toBe(30);
  expect(cards.filter(c=>c.approval.existingArtworkReuse)).toHaveLength(19);
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{

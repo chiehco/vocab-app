@@ -1052,6 +1052,42 @@
         "existingArtworkReuse": true,
         "scope": "Exact approved art and bilingual captions; original EX and old caption routes unchanged."
       }
+    },
+    {
+      "reviewId": "U13-75",
+      "learningItemId": "LI-LV4U13-V024",
+      "displayWord": "fulfill",
+      "officialWordId": "W003433",
+      "unitName": "LV4 Unit 13",
+      "sourcePos": "vt.",
+      "sourceMeaningZh": "實現（＝fulfil［英］）",
+      "sensePos": "vt.",
+      "targetMeaningZh": "實現",
+      "illustratedSensePos": "vt.",
+      "illustratedMeaningZh": "實現",
+      "purpose": "教材卡／一般字卡",
+      "imageQuizAllowed": false,
+      "secondaryOnGeneralCard": true,
+      "illustration": {
+        "path": "wordbeast/lv4-thirtyfirst-approved30-20261210/U13-75-bdf343d6eefec164.webp",
+        "captionEn": "She fulfills her dream of opening a bookstore.",
+        "captionZh": "她實現了開書店的夢想。"
+      },
+      "approval": {
+        "source": "D-180",
+        "reply": "fulfill調亮改稿可用",
+        "artApproved": true,
+        "pairApproved": true,
+        "originalPngSha256": "e294c40c220c3d6a28109008b6a698036252aba4347e62fe813a7b5b5ba4c048",
+        "sourceImageSha256": "e294c40c220c3d6a28109008b6a698036252aba4347e62fe813a7b5b5ba4c048",
+        "sourceImageFormat": "png",
+        "publishedSha256": "bdf343d6eefec164ae45d12559b6d4440190bdc158fe3d07abd413fe672a6b48",
+        "captionSha256": "66467b165dc1024955222f9c6d7a22a7b393f6eb756e18f5056daae9b1d94e97",
+        "rgbPixelSha256": "1f64e503919572c13315ec81171f527222020e648dbb2ef084c37d4b76c48c89",
+        "sourceManifestSha256": "445969394cbce92c3afba7d4de7574847a2a13ac85f3b6f6ddf37b068ec68574",
+        "existingArtworkReuse": false,
+        "scope": "D180 brighter image and unchanged bilingual captions only."
+      }
     }
   ],
   "assets": [
@@ -1263,6 +1299,17 @@
       "width": 1024,
       "height": 1024,
       "assetKind": "isolated_caption_route"
+    },
+    {
+      "path": "wordbeast/lv4-thirtyfirst-approved30-20261210/U13-75-bdf343d6eefec164.webp",
+      "sha256": "bdf343d6eefec164ae45d12559b6d4440190bdc158fe3d07abd413fe672a6b48",
+      "originalPngSha256": "e294c40c220c3d6a28109008b6a698036252aba4347e62fe813a7b5b5ba4c048",
+      "sourceImageSha256": "e294c40c220c3d6a28109008b6a698036252aba4347e62fe813a7b5b5ba4c048",
+      "sourceImageFormat": "png",
+      "rgbPixelSha256": "1f64e503919572c13315ec81171f527222020e648dbb2ef084c37d4b76c48c89",
+      "width": 1254,
+      "height": 1254,
+      "assetKind": "native_edited"
     }
   ],
   "files": {},
@@ -1270,8 +1317,8 @@
   "newWords": [],
   "newIds": 0,
   "newMotherWords": 0,
-  "newArtFiles": 19,
-  "newNativeArtFiles": 10,
+  "newArtFiles": 20,
+  "newNativeArtFiles": 11,
   "captionRouteFiles": 9,
   "units": [
     1,
@@ -1286,6 +1333,7 @@
     10,
     11,
     12,
+    13,
     14,
     15,
     16,
@@ -1687,6 +1735,17 @@
         "captionEn": "The villagers join the harvest celebration.",
         "captionZh": "村民參加豐收慶典。"
       },
+      "existingApprovedItem": null,
+      "pictureAllowed": true
+    },
+    {
+      "reviewId": "U13-75",
+      "word": "fulfill",
+      "wordId": "W003433",
+      "learningItemId": "LI-LV4U13-V024",
+      "unit": 13,
+      "formalHeadword": "fulfill",
+      "primary": null,
       "existingApprovedItem": null,
       "pictureAllowed": true
     }
@@ -3953,12 +4012,12 @@
     "src/features/vocabulary/lv4U01SupplementCards.json": "eb9708b3386ff01c67024dc2895b6957c333a1803fd6649a19a44ac428660d03"
   },
   "userApproval": {
-    "decision": "D-179+prior-exact-approvals",
-    "newApprovedPairs": 19,
+    "decision": "D-179+D-180+prior-exact-approvals",
+    "newApprovedPairs": 20,
     "existingExactReuses": 10,
     "existingArtworkNewPairs": 9,
-    "sourceManifest": "C:\\Users\\USER\\Documents\\Codex\\vocab-home-daily-task-20261117\\output\\playwright\\lv4-thirtyfirst-approved29-20261210\\combined-approved-decision.json",
-    "sourceManifestSha256": "7feab4059a4b2405ae5cd87ca51113109e4daa5559e5198bcaedd5fd7501cd44"
+    "sourceManifest": "C:\\Users\\USER\\Documents\\Codex\\vocab-home-daily-task-20261117\\output\\playwright\\lv4-thirtyfirst-approved30-20261210\\combined-approved-decision.json",
+    "sourceManifestSha256": "445969394cbce92c3afba7d4de7574847a2a13ac85f3b6f6ddf37b068ec68574"
   },
   "masterSha256": "bb2d20ac2f39569f7f77d8d6a2e736541e0207cc1ae50c0184df1ea10b4fa30e",
   "motherUnchanged": true,
@@ -4175,5 +4234,11 @@
       },
       "sourceDecision": "2026-12-03 第四批七張送審後，使用者回覆「通過」"
     }
-  ]
+  ],
+  "incrementalFulfill": {
+    "parentCandidate": "62f884a6355c4e1949890480da54f9973dac972f",
+    "newPairs": 1,
+    "retainedPairs": 29,
+    "reappliedExisting29": false
+  }
 }
