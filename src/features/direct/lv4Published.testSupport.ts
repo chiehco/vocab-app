@@ -1,3 +1,4 @@
+import decemberTwentyNineThirty from '../../../docs/lv4-releases-20261210/december-twentynine-thirty-approved.json';
 import decemberTwentySixTwentyEight from '../../../docs/lv4-releases-20261209/december-twentysix-twentyeight-approved.json';
 import decemberRevisionsExactSix from '../../../docs/lv4-releases-20261209/december-revisions-exact-six-approved.json';
 import decemberTwentyFirstTwentyFourth from '../../../docs/lv4-releases-20261209/december-twentyfirst-twentyfourth-approved.json';
@@ -242,6 +243,15 @@ export function beforeDecemberMappingPracticeIds(unit:number,ids:readonly string
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'mapping inverse drift');return [...p.beforeWordIds];
 }
+export function beforeDecemberTwentyNineThirtyResolverSource(path:string,text:string):string{
+ if(path!==decemberTwentyNineThirty.path)return text;
+ assert.equal(hash(JSON.stringify(decemberTwentyNineThirty)),'ef285b6d45ba79f1463b3427c544c79e25704dc2079e0beb38c6610a10cd02e2','LV4 pair proof drift');
+ if(hash(text)!==decemberTwentyNineThirty.afterLfSha256)return text;
+ assert.equal(text,decemberTwentyNineThirty.afterText,'LV4 approved resolver drift');
+ const previous=text.replace(decemberTwentyNineThirty.importLine,'').replace(decemberTwentyNineThirty.afterSpread,decemberTwentyNineThirty.beforeSpread);
+ assert.equal(previous,decemberTwentyNineThirty.beforeText,'LV4 predecessor drift');return previous;
+}
+
 export function beforeDecemberTwentySixTwentyEightResolverSource(path:string,text:string):string{
  if(path!==decemberTwentySixTwentyEight.path)return text;
  assert.equal(hash(JSON.stringify(decemberTwentySixTwentyEight)),'1b6399a9bb74a18a7ce455568ac725fb602980dc9265a6f981d98a8c78b3f155','LV4 next pairs proof drift');
@@ -780,6 +790,7 @@ const generalStyleResolver = {
 };
 
 export function beforeGeneralStyleResolver(path: string, text: string): string {
+ text=beforeDecemberTwentyNineThirtyResolverSource(path,text);
  text=beforeDecemberTwentySixTwentyEightResolverSource(path,text);
   if (path !== resolver.path || hash(text) !== generalStyleResolver.after) return text;
   for (const [before, after] of generalStyleResolver.replacements) {
