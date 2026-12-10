@@ -57,4 +57,20 @@ describe('target spelling draft preview', () => {
     }
     expect(open()).not.toBeNull();
   });
+
+  it('does not lock the first answer on invisible-only input', () => {
+    for (const input of ['\u200b', '\u200c', '\u200d', '\u2060', '\u00ad', '\u202e', '\u034f', '\u0000', '\u001b', ' \u200b\u2060 \t']) {
+      const a = open();
+      if (!a) throw Error('expected preview');
+      expect(a.submit('q0', input)).toBe(false);
+      expect(a.view()[0].feedback).toBeUndefined();
+      expect(a.submit('q0', ' TUITION ')).toBe(true);
+      expect(a.view()[0].feedback?.targetMatch).toBe(true);
+    }
+    const a = open();
+    if (!a) throw Error('expected preview');
+    expect(a.submit('q0', '\u200btuition')).toBe(true);
+    expect(a.view()[0].feedback?.targetMatch).toBe(false);
+    expect(a.view()[0].feedback?.input).toBe('\u200btuition');
+  });
 });

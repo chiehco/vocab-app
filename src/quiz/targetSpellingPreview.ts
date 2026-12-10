@@ -47,7 +47,8 @@ export function openTargetSpellingPreview(candidateJson: string, pinnedJson: str
     }),
     submit: (id: string, input: unknown) => {
       const q = qs.find(item => item.id === id);
-      if (!q || answers.has(id) || !text(input)) return false;
+      if (!q || answers.has(id) || !text(input) ||
+          !input.replace(/[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '')) return false;
       const targetMatch = grade(input, q.answer);
       if (typeof targetMatch !== 'boolean') return false;
       answers.set(id, { input, targetMatch });
