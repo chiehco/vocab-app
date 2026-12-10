@@ -79,6 +79,40 @@ describe('sentence choice author preview', () => {
       }
     }
   });
+  it('rejects invisible-only question content and indistinguishable English options', () => {
+    for (const char of ['\u200b', '\u200d', '\u2060', '\u00ad', '\u202e', '\u0007', '\u034f', '\ufe0f']) {
+      const invisible = char + ' ';
+      const value = draft();
+      value.questions[0].stem = invisible + '_____' + invisible;
+      expect(open(value)).toBeNull();
+      const id = draft();
+      id.questions[0].id = invisible;
+      expect(open(id)).toBeNull();
+      for (const field of ['word', 'pos', 'rationaleZh', 'meaningZh']) {
+        const invalid = draft();
+        invalid.questions[0].options[0] = { ...invalid.questions[0].options[0], [field]: invisible };
+        expect(open(invalid)).toBeNull();
+      }
+      const duplicate = draft();
+      duplicate.questions[0].options[1].word = 'al' + char + 'pha';
+      expect(open(duplicate)).toBeNull();
+    }
+  });
+  it('keeps existing internal whitespace semantics and preserves visible feedback text', () => {
+    for (const space of [' ', '\t', '\n', '\r\n', '\u00a0']) {
+      const value = draft();
+      value.questions[0].options[0].word = 'a' + space + 'phrase';
+      value.questions[0].options[1].word = 'a phrase';
+      expect(open(value)).toBeNull();
+      value.questions[0].options[1].word = 'aphrase';
+      expect(open(value)).not.toBeNull();
+    }
+    const value = draft();
+    value.questions[0].options[0].rationaleZh = '解析\u200b alpha';
+    const attempt = open(value)!;
+    expect(attempt.submit('q1', 'A')).toBe(true);
+    expect(attempt.view()[0].feedback?.options[0].rationaleZh).toBe('解析\u200b alpha');
+  });
   it('preserves optional original meaning only in feedback', () => {
     const value = draft();
     const withMeaning = { ...value.questions[0].options[0], meaningZh: '原義' };

@@ -7,7 +7,7 @@ function row(value: unknown): Row | null {
     ? value as Row : null;
 }
 function text(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0;
+  return typeof value === 'string' && value.replace(/[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '').length > 0;
 }
 
 /** Author preview only. The caller must provide an independent draft pin and source blob.
@@ -26,7 +26,7 @@ export function openSentenceChoicePreview(candidateJson: string, pinnedJson: str
     const q = row(entry);
     if (!q || !text(q.id) || !text(q.stem) || !/^[^_]*_____[^_]*$/.test(q.stem) ||
         !/^[^_]*_____[^_]*$/.test(q.stem.normalize('NFKC')) ||
-        !q.stem.replace('_____', '').trim() || !text(q.answer) ||
+        !text(q.stem.replace('_____', '')) || !text(q.answer) ||
         !Array.isArray(q.options) || q.options.length !== 4) return null;
     const options: Option[] = [];
     for (const [i, entry] of q.options.entries()) {
@@ -37,7 +37,7 @@ export function openSentenceChoicePreview(candidateJson: string, pinnedJson: str
         ...(text(o.meaningZh) ? { meaningZh: o.meaningZh } : {}) });
     }
     if (!options.some(o => o.id === q.answer) ||
-        new Set(options.map(o => o.word.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase())).size !== 4) return null;
+        new Set(options.map(o => o.word.normalize('NFKC').replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, char => /\s/u.test(char) ? char : '').trim().replace(/\s+/gu, ' ').toLowerCase())).size !== 4) return null;
     questions.push({ id: q.id, stem: q.stem, answer: q.answer, options });
   }
   if (new Set(questions.map(q => q.id)).size !== questions.length) return null;
