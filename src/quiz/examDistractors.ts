@@ -26,7 +26,8 @@ export function pickExamDistractors(
   count = 3,
 ): WordRecord[] {
   if (count <= 0) return [];
-  const lookup = wordLookup(allWords);
+  // Include the target even when the caller supplies only distractor candidates.
+  const lookup = wordLookup([target, ...allWords]);
   const targetForms = new Set(normalizedForms(target));
   const picked: WordRecord[] = [];
   const used = new Set<string>(targetForms);
@@ -47,7 +48,8 @@ export function pickExamDistractors(
 
   for (const relation of relations) {
     if (relation.relationType !== "exam_distractor") continue;
-    if (!targetForms.has(relation.word.trim().toLowerCase())) continue;
+    const sourceForm = relation.word.trim().toLowerCase();
+    if (!targetForms.has(sourceForm) || lookup.get(sourceForm)?.wordId !== target.wordId) continue;
     const related = lookup.get(relation.relatedWord.trim().toLowerCase());
     if (!related || !eligible(related)) continue;
     add(related);

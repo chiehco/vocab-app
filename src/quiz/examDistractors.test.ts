@@ -83,14 +83,15 @@ describe("pickExamDistractors", () => {
   });
 
   it("rejects an option whose alias overlaps a previously picked or target form", () => {
-    const target = word("W1", "target");
+    // Keep the relation source unique so this test isolates candidate alias collisions.
+    const target = { ...word("W1", "target"), wordVariants: ["target", "target-unique"] };
     const a = { ...word("W2", "alpha"), wordVariants: ["alpha", "shared"] };
     const b = { ...word("W3", "beta"), wordVariants: ["beta", "shared"] };
     const wrong = { ...word("W4", "wrong"), wordVariants: ["wrong", "target"] };
     const c = word("W5", "gamma");
     const d = word("W6", "delta");
     const picked = pickExamDistractors(target, [target, a, b, wrong, c, d], [
-      relation("target", "wrong"), relation("target", "alpha"), relation("target", "beta"),
+      relation("target-unique", "wrong"), relation("target-unique", "alpha"), relation("target-unique", "beta"),
     ]);
     expect(picked[0]).toBe(a);
     expect(new Set(picked.map((item) => item.word))).toEqual(new Set(["alpha", "gamma", "delta"]));
@@ -146,5 +147,29 @@ describe("pickExamDistractors", () => {
     // Repeated records of the same canonical ID are not distinct word identities.
     expect(pickExamDistractors(target, [a, { ...a }, safe],
       [relation("target", "shared")], 1)).toEqual([a]);
+  });
+
+  it("does not apply a curated relation from an ambiguous source spelling", () => {
+    const a = { ...word("A", "alpha"), wordVariants: ["alpha", "shared"] };
+    const b = { ...word("B", "beta"), wordVariants: ["beta", "shared"] };
+    const safe = word("S", "safe");
+    const curated = word("C", "curated", "LV6");
+    for (const target of [a, b]) {
+      for (const pool of [[a, b, safe, curated], [b, a, safe, curated]]) {
+        expect(pickExamDistractors(target, pool, [relation("shared", "curated")], 1)).toEqual([safe]);
+        expect(pickExamDistractors(target, pool, [relation(target.word, "curated")], 1)).toEqual([curated]);
+        const withoutTarget = pool.filter(w => w.wordId !== target.wordId);
+        expect(pickExamDistractors(target, withoutTarget, [relation("shared", "curated")], 1)).toEqual([safe]);
+      }
+    }
+  });
+
+  it("retains unique source relations when the target is absent or repeated by ID", () => {
+    const target = { ...word("T", "target"), wordVariants: ["target", "alias"] };
+    const safe = word("S", "safe");
+    const curated = word("C", "curated", "LV6");
+    const relations = [relation("alias", "curated")];
+    expect(pickExamDistractors(target, [safe, curated], relations, 1)).toEqual([curated]);
+    expect(pickExamDistractors(target, [target, { ...target }, safe, curated], relations, 1)).toEqual([curated]);
   });
 });
