@@ -121,3 +121,23 @@ it('rejects display-equivalent internal whitespace without changing distinct phr
     }
   }
 });
+
+it('rejects invisible formatting in English option words', () => {
+  const characters = ['\u200b', '\u200c', '\u200d', '\u2060', '\u00ad',
+    '\u034f', '\u202e', '\u2066', '\ufe0f', '\ufeff'];
+  for (const nested of [false, true]) {
+    expect(openUnitClozePreview(draft(nested))).not.toBeNull();
+    for (let index = 0; index < 5; index++) {
+      for (const character of characters) {
+        for (const word of ['A' + index + character, character, 'B' + index + character]) {
+          const value = draft(nested);
+          value.questions[index].options[1] = {
+            id: 'B', rationaleZh: 'test B',
+            ...(nested ? { source: { word } } : { word }),
+          };
+          expect(openUnitClozePreview(value)).toBeNull();
+        }
+      }
+    }
+  }
+});
