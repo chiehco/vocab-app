@@ -9,6 +9,10 @@ function row(value: unknown): Row | null {
 function nonempty(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
+function hasDisplayText(value: unknown): value is string {
+  return typeof value === 'string' &&
+    value.replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '').trim().length > 0;
+}
 
 /**
  * Preview only: caller must separately verify source identity and content lock.
@@ -33,7 +37,7 @@ export function openUnitClozePreview(input: unknown) {
     for (const [i, entry] of q.options.entries()) {
       const o = row(entry);
       const letter = 'ABCD'.charAt(i);
-      if (!o || o.id !== letter || !nonempty(o.rationaleZh)) return null;
+      if (!o || o.id !== letter || !hasDisplayText(o.rationaleZh)) return null;
       // The two existing draft formats carry the word in different locations.
       if (Object.hasOwn(o, 'source') === Object.hasOwn(o, 'word')) return null;
       const word = Object.hasOwn(o, 'source') ? row(o.source)?.word : o.word;

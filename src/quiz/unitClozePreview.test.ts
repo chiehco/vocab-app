@@ -141,3 +141,27 @@ it('rejects invisible formatting in English option words', () => {
     }
   }
 });
+
+it('requires visible rationale text without rewriting it', () => {
+  const invisible = ['\u200b', '\u200c', '\u2060', '\u00ad', '\u034f',
+    '\ufe0f', '\u0000', '\u001f', '\u200b \t \u2060'];
+  for (const nested of [false, true]) {
+    for (let i = 0; i < 5; i++) {
+      for (let j = 0; j < 4; j++) {
+        for (const reason of invisible) {
+          const value = draft(nested);
+          value.questions[i].options[j].rationaleZh = reason;
+          expect(openUnitClozePreview(value)).toBeNull();
+        }
+        const value = draft(nested);
+        const reason = ' \u200b 有實質解析 \u2060 ';
+        value.questions[i].options[j].rationaleZh = reason;
+        const attempt = openUnitClozePreview(value);
+        if (!attempt) throw Error('expected visible rationale');
+        for (const q of value.questions) expect(attempt.select(q.id, q.answer)).toBe(true);
+        expect(attempt.submit()).toBe(true);
+        expect(attempt.result()?.questions[i].options[j].rationaleZh).toBe(reason);
+      }
+    }
+  }
+});
