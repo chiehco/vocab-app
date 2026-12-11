@@ -22,6 +22,8 @@ describe("isExactFillAnswer", () => {
     ["ﬁll", "fill"],
     ["ｆｉｌｌ", "fill"],
     ["go  on", "go on"],
+    ["\u200bword", "word"],
+    ["word\u2060", "word"],
     ["", ""],
     [" ", " "],
     ["", undefined],
@@ -35,7 +37,10 @@ describe("hasFillAnswerInput", () => {
   it.each(["", " ", "\t", "\n", "\r\n", "\u00a0", "\u3000", " \t\n\u3000"])("does not treat blank input as an attempt: %j", (input) => {
     expect(hasFillAnswerInput(input)).toBe(false);
   });
-  it.each(["word", " WORD ", "wrong", "cafe\u0301", "master’s", "0", "go  on", "cafe"])("preserves nonblank input for grading: %j", (input) => {
+  it.each(["\u200b", "\u200c", "\u200d", "\u2060", "\u00ad", "\u202e", "\u034f", "\ufe0f", "\u0000", "\u001b", "\u0085", " \u200b\u2060\t"])("does not treat invisible-only input as an attempt: %j", (input) => {
+    expect(hasFillAnswerInput(input)).toBe(false);
+  });
+  it.each(["word", " WORD ", "wrong", "cafe\u0301", "master’s", "0", "go  on", "cafe", "\u200bword", "word\u2060"])("preserves nonblank input for grading: %j", (input) => {
     expect(hasFillAnswerInput(input)).toBe(true);
   });
 });

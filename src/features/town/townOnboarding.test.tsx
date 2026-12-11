@@ -378,7 +378,7 @@ it('LV1 fill: blank submission is ignored; one nonempty confirmation saves and r
   const rewardRound = (await progressDb.rewardRounds.toArray())[0];
   const submit = () => view.container.querySelector<HTMLButtonElement>('.fill-submit')!;
   const before = await Promise.all([progressDb.reviewLogs.count(), progressDb.quizStats.count(), progressDb.cardStates.count(), progressDb.checkIns.count()]);
-  for (const blank of ['', ' \t　']) {
+  for (const blank of ['', ' \t　', '\u200b', ' \u200b\u2060\t']) {
     const input = await enterQuizFill(blank);
     expect(submit().disabled).toBe(true);
     await view.click(submit());

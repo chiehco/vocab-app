@@ -7,7 +7,7 @@ export function isExactFillAnswer(input: string, answer: string | null | undefin
   return expected !== "" && normalizeFillAnswer(input) === expected;
 }
 
-// Empty submissions are not answer attempts, even when triggered by Enter.
+// Blank or invisible-only submissions are not answer attempts, even on Enter.
 export function hasFillAnswerInput(input: string): boolean {
-  return input.trim().length > 0;
+  return input.replace(/[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '').length > 0;
 }
