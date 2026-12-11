@@ -1,3 +1,4 @@
+import decemberThirtyTwoThirtyFive from '../../../docs/lv4-releases-20261211/december-thirtytwo-thirtyfive-approved.json';
 import decemberThirtyFirst from '../../../docs/lv4-releases-20261210/december-thirtyfirst-approved.json';
 import decemberTwentyNineThirty from '../../../docs/lv4-releases-20261210/december-twentynine-thirty-approved.json';
 import decemberTwentySixTwentyEight from '../../../docs/lv4-releases-20261209/december-twentysix-twentyeight-approved.json';
@@ -255,12 +256,22 @@ export function beforeDecemberTwentyNineThirtyResolverSource(path:string,text:st
 }
 
 export function beforeDecemberThirtyFirstResolverSource(path:string,text:string):string{
+ text=beforeDecemberThirtyTwoThirtyFiveResolverSource(path,text);
  if(path!==decemberThirtyFirst.path)return text;
  assert.equal(hash(JSON.stringify(decemberThirtyFirst)),'c4123ca326f73d3e8105f73d612762cf7215c64cc71dd875a171652963c89bd5','LV4 pair proof drift');
  if(hash(text)!==decemberThirtyFirst.afterLfSha256)return text;
  assert.equal(text,decemberThirtyFirst.afterText,'LV4 approved resolver drift');
  const previous=text.replace(decemberThirtyFirst.importLine,'').replace(decemberThirtyFirst.afterSpread,decemberThirtyFirst.beforeSpread);
  assert.equal(previous,decemberThirtyFirst.beforeText,'LV4 predecessor drift');return previous;
+}
+
+export function beforeDecemberThirtyTwoThirtyFiveResolverSource(path:string,text:string):string{
+ if(path!==decemberThirtyTwoThirtyFive.path)return text;
+ assert.equal(hash(JSON.stringify(decemberThirtyTwoThirtyFive)),'8380e98bb659bea8f1d128a5cfc32b64bd24ac3b219b0f3419b5505f424c4008','LV4 pair proof drift');
+ if(hash(text)!==decemberThirtyTwoThirtyFive.afterLfSha256)return text;
+ assert.equal(text,decemberThirtyTwoThirtyFive.afterText,'LV4 approved resolver drift');
+ const previous=text.replace(decemberThirtyTwoThirtyFive.importLine,'').replace(decemberThirtyTwoThirtyFive.afterSpread,decemberThirtyTwoThirtyFive.beforeSpread);
+ assert.equal(previous,decemberThirtyTwoThirtyFive.beforeText,'LV4 predecessor drift');return previous;
 }
 
 export function beforeDecemberTwentySixTwentyEightResolverSource(path:string,text:string):string{
@@ -801,6 +812,7 @@ const generalStyleResolver = {
 };
 
 export function beforeGeneralStyleResolver(path: string, text: string): string {
+ text=beforeDecemberThirtyTwoThirtyFiveResolverSource(path,text);
  text=beforeDecemberThirtyFirstResolverSource(path,text);
  text=beforeDecemberTwentyNineThirtyResolverSource(path,text);
  text=beforeDecemberTwentySixTwentyEightResolverSource(path,text);
