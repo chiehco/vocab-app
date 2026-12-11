@@ -350,7 +350,17 @@ it('LV4 advanced fill: Enter submits once without option-selection semantics', a
   expect((await progressDb.directAttempts.toArray())[0].correct).toBe(true);
 });
 
-it('LV1 fill: one confirmation saves, and result replaces the input', async () => {
+// Bypass React's instance value tracker so a bubbling input event exercises onChange.
+async function enterQuizFill(value: string) {
+  const input = view.container.querySelector<HTMLInputElement>('.fill-question input')!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  return input;
+}
+
+it('LV1 fill: blank submission is ignored; one nonempty confirmation saves and replaces the input', async () => {
   const boy = words.find(word => word.word === 'boy')! as WordRecord;
   await contentDb.examples.bulkPut(examples.filter(example => example.word === 'boy') as ExampleRecord[]);
   const list = await saveWordList([boy], 'boy 男孩', '/textbook/LV1/1');
@@ -366,7 +376,23 @@ it('LV1 fill: one confirmation saves, and result replaces the input', async () =
   explanation.open = true;
   await act(async () => { await vi.waitFor(async () => expect(await progressDb.rewardRounds.count()).toBe(1)); });
   const rewardRound = (await progressDb.rewardRounds.toArray())[0];
-  await view.click(view.container.querySelector('.trial-next'));
+  const submit = () => view.container.querySelector<HTMLButtonElement>('.fill-submit')!;
+  const before = await Promise.all([progressDb.reviewLogs.count(), progressDb.quizStats.count(), progressDb.cardStates.count(), progressDb.checkIns.count()]);
+  for (const blank of ['', ' \t　', '\u200b', ' \u200b\u2060\t']) {
+    const input = await enterQuizFill(blank);
+    expect(submit().disabled).toBe(true);
+    await view.click(submit());
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(view.container.querySelector('.trial-answer-feedback')).toBeNull();
+    expect(view.container.querySelector('[role=alert]')).toBeNull();
+    expect(await Promise.all([progressDb.reviewLogs.count(), progressDb.quizStats.count(), progressDb.cardStates.count(), progressDb.checkIns.count()])).toEqual(before);
+    expect((await progressDb.rewardRounds.toArray())[0]).toEqual(rewardRound);
+  }
+  await enterQuizFill('not-the-answer');
+  await view.waitFor(() => expect(submit().disabled).toBe(false));
+  await view.click(submit());
   await view.waitFor(() => expect(view.container.querySelector('.trial-answer-feedback')).not.toBeNull());
   expect(view.container.querySelector('input')).toBeNull();
   expect(view.container.querySelector('.reward-panel-compact .reward-coin-count')).not.toBeNull();
@@ -387,6 +413,8 @@ it('LV1 fill: a failed save shows the alert inside the sticky submit bar and all
   await view.waitFor(() => expect(modeButton.disabled).toBe(false));
   await view.click(modeButton);
   await view.waitFor(() => expect(view.container.querySelector('.fill-question input')).not.toBeNull());
+  await enterQuizFill('not-the-answer');
+  await view.waitFor(() => expect(view.container.querySelector<HTMLButtonElement>('.fill-submit')?.disabled).toBe(false));
   const transaction = progressDb.transaction.bind(progressDb) as (...args: unknown[]) => unknown;
   let failed = false;
   // Fail only the answer-saving transaction (it writes quizStats), once.
