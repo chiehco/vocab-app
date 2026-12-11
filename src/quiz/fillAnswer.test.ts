@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isExactFillAnswer } from "./fillAnswer";
+import { hasFillAnswerInput, isExactFillAnswer } from "./fillAnswer";
 
 describe("isExactFillAnswer", () => {
   it.each([
@@ -28,5 +28,14 @@ describe("isExactFillAnswer", () => {
     ["", null],
   ])("rejects non-equivalent or missing answers %s / %s", (input, answer) => {
     expect(isExactFillAnswer(input, answer)).toBe(false);
+  });
+});
+
+describe("hasFillAnswerInput", () => {
+  it.each(["", " ", "\t", "\n", "\r\n", "\u00a0", "\u3000", " \t\n\u3000"])("does not treat blank input as an attempt: %j", (input) => {
+    expect(hasFillAnswerInput(input)).toBe(false);
+  });
+  it.each(["word", " WORD ", "wrong", "cafe\u0301", "master’s", "0", "go  on", "cafe"])("preserves nonblank input for grading: %j", (input) => {
+    expect(hasFillAnswerInput(input)).toBe(true);
   });
 });

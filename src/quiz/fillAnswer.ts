@@ -6,3 +6,8 @@ export function isExactFillAnswer(input: string, answer: string | null | undefin
   const expected = normalizeFillAnswer(answer ?? "");
   return expected !== "" && normalizeFillAnswer(input) === expected;
 }
+
+// Empty submissions are not answer attempts, even when triggered by Enter.
+export function hasFillAnswerInput(input: string): boolean {
+  return input.trim().length > 0;
+}
