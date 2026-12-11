@@ -73,4 +73,24 @@ describe('target spelling draft preview', () => {
     expect(a.view()[0].feedback?.targetMatch).toBe(false);
     expect(a.view()[0].feedback?.input).toBe('\u200btuition');
   });
+
+  it('requires visible prompt text and explanations without rewriting visible content', () => {
+    for (const value of ['\u200b', '\u200d', '\u2060', '\u00ad', '\u034f', '\ufe0f', '\u0000', ' \u200b\u2060\t']) {
+      for (const field of ['id', 'stem', 'clueZh', 'posHint', 'feedbackZh'] as const) {
+        const invalid = draft();
+        invalid.questions[0][field] = field === 'stem' ? value + '_____' : value;
+        const raw = JSON.stringify(invalid);
+        expect(openTargetSpellingPreview(raw, raw, 'test-blob', grade)).toBeNull();
+      }
+    }
+    const visible = draft();
+    visible.questions[0].clueZh += '\u200b';
+    visible.questions[0].feedbackZh += '\u200b';
+    const raw = JSON.stringify(visible);
+    const a = openTargetSpellingPreview(raw, raw, 'test-blob', grade);
+    if (!a) throw Error('expected preview');
+    expect(a.view()[0].clueZh).toBe(visible.questions[0].clueZh);
+    expect(a.submit('q0', 'tuition')).toBe(true);
+    expect(a.view()[0].feedback?.feedbackZh).toBe(visible.questions[0].feedbackZh);
+  });
 });

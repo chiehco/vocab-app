@@ -8,7 +8,8 @@ function row(v: unknown): Row | null {
   return v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Row : null;
 }
 function text(v: unknown): v is string {
-  return typeof v === 'string' && v.trim().length > 0;
+  return typeof v === 'string' &&
+    v.replace(/[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '').length > 0;
 }
 
 /** Author preview only. The caller supplies an independently pinned draft JSON,
@@ -31,7 +32,7 @@ export function openTargetSpellingPreview(candidateJson: string, pinnedJson: str
     if (!q) return null;
     const { id, stem, clueZh, posHint, initial, final, length, answer, feedbackZh } = q;
     if (!text(id) || !text(stem) || !/^[^_]*_____[^_]*$/.test(stem) ||
-        !stem.replace('_____', '').trim() ||
+        !text(stem.replace('_____', '')) ||
         !text(clueZh) || !text(posHint) || !text(initial) || !text(final) ||
         !text(answer) || !/^[a-z]+$/.test(answer) || !text(feedbackZh) ||
         length !== answer.length || initial !== answer[0] || final !== answer.slice(-1)) return null;
@@ -47,8 +48,7 @@ export function openTargetSpellingPreview(candidateJson: string, pinnedJson: str
     }),
     submit: (id: string, input: unknown) => {
       const q = qs.find(item => item.id === id);
-      if (!q || answers.has(id) || !text(input) ||
-          !input.replace(/[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '')) return false;
+      if (!q || answers.has(id) || !text(input)) return false;
       const targetMatch = grade(input, q.answer);
       if (typeof targetMatch !== 'boolean') return false;
       answers.set(id, { input, targetMatch });
