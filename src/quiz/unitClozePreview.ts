@@ -41,8 +41,9 @@ export function openUnitClozePreview(input: unknown) {
       // The two existing draft formats carry the word in different locations.
       if (Object.hasOwn(o, 'source') === Object.hasOwn(o, 'word')) return null;
       const word = Object.hasOwn(o, 'source') ? row(o.source)?.word : o.word;
-      // English options must not contain invisible formatting characters.
-      if (!nonempty(word) || /\p{Default_Ignorable_Code_Point}/u.test(word)) return null;
+      // Preserve layout whitespace, but reject invisible formatting and non-whitespace control codes.
+      if (!nonempty(word) || /\p{Default_Ignorable_Code_Point}/u.test(word) ||
+          /\p{Cc}/u.test(word.replace(/\s/gu, ''))) return null;
       options.push({ id: letter, word, rationaleZh: o.rationaleZh });
     }
     if (!options.some(o => o.id === q.answer) ||

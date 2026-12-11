@@ -165,3 +165,29 @@ it('requires visible rationale text without rewriting it', () => {
     }
   }
 });
+
+it('rejects non-whitespace control codes in both English option formats', () => {
+  const controls = Array.from({ length: 160 }, (_, i) => String.fromCharCode(i))
+    .filter(c => /\p{Cc}/u.test(c) && !/\s/u.test(c) && !/\p{Default_Ignorable_Code_Point}/u.test(c));
+  expect(controls).toHaveLength(60);
+  for (const nested of [false, true]) {
+    for (const control of controls) {
+      for (const word of [control, 'B0' + control, 'A0' + control]) {
+        const value = draft(nested);
+        value.questions[0].options[1] = {
+          id: 'B', rationaleZh: 'test B',
+          ...(nested ? { source: { word } } : { word }),
+        };
+        expect(openUnitClozePreview(value)).toBeNull();
+      }
+    }
+    for (const word of ['two words', 'two\twords', 'two\nwords', 'two\rwords', 'two\u00a0words']) {
+      const value = draft(nested);
+      value.questions[0].options[1] = {
+        id: 'B', rationaleZh: 'test B',
+        ...(nested ? { source: { word } } : { word }),
+      };
+      expect(openUnitClozePreview(value)?.view().questions[0].options[1]).toEqual({ id: 'B', word });
+    }
+  }
+});
