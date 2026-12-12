@@ -6,7 +6,7 @@ import proof from '../../../docs/lv4-releases-20261211/december-thirtytwo-thirty
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,additionalCurriculumPictures,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforeDecemberThirtyTwoThirtyFiveResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforeDecemberThirtySixResolverSource,beforeDecemberThirtyTwoThirtyFiveResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('exposes exactly 62 D181_Exact3 approved pairs in both card registries',()=>{
@@ -44,7 +44,7 @@ it('preserves exact reuse and isolates reused artwork caption routes',()=>{
  expect(cards.filter(c=>c.approval.existingArtworkReuse)).toHaveLength(21);
 });
 it('authenticates the bounded resolver change and rejects unrelated changes',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);
+ const current=beforeDecemberThirtySixResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);
  expect(beforeDecemberThirtyTwoThirtyFiveResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });

@@ -1,3 +1,4 @@
+import decemberThirtySix from '../../../docs/lv4-releases-20261212/december-thirtysix-approved.json';
 import decemberThirtyTwoThirtyFive from '../../../docs/lv4-releases-20261211/december-thirtytwo-thirtyfive-approved.json';
 import decemberThirtyFirst from '../../../docs/lv4-releases-20261210/december-thirtyfirst-approved.json';
 import decemberTwentyNineThirty from '../../../docs/lv4-releases-20261210/december-twentynine-thirty-approved.json';
@@ -266,12 +267,22 @@ export function beforeDecemberThirtyFirstResolverSource(path:string,text:string)
 }
 
 export function beforeDecemberThirtyTwoThirtyFiveResolverSource(path:string,text:string):string{
+ text=beforeDecemberThirtySixResolverSource(path,text);
  if(path!==decemberThirtyTwoThirtyFive.path)return text;
  assert.equal(hash(JSON.stringify(decemberThirtyTwoThirtyFive)),'8380e98bb659bea8f1d128a5cfc32b64bd24ac3b219b0f3419b5505f424c4008','LV4 pair proof drift');
  if(hash(text)!==decemberThirtyTwoThirtyFive.afterLfSha256)return text;
  assert.equal(text,decemberThirtyTwoThirtyFive.afterText,'LV4 approved resolver drift');
  const previous=text.replace(decemberThirtyTwoThirtyFive.importLine,'').replace(decemberThirtyTwoThirtyFive.afterSpread,decemberThirtyTwoThirtyFive.beforeSpread);
  assert.equal(previous,decemberThirtyTwoThirtyFive.beforeText,'LV4 predecessor drift');return previous;
+}
+
+export function beforeDecemberThirtySixResolverSource(path:string,text:string):string{
+ if(path!==decemberThirtySix.path)return text;
+ assert.equal(hash(JSON.stringify(decemberThirtySix)),'121400518d22bcae7e0e6b81f1711f367511ca85235d5c021ef1b10b163344f1','LV4 pair proof drift');
+ if(hash(text)!==decemberThirtySix.afterLfSha256)return text;
+ assert.equal(text,decemberThirtySix.afterText,'LV4 approved resolver drift');
+ const previous=text.replace(decemberThirtySix.importLine,'').replace(decemberThirtySix.afterSpread,decemberThirtySix.beforeSpread);
+ assert.equal(previous,decemberThirtySix.beforeText,'LV4 predecessor drift');return previous;
 }
 
 export function beforeDecemberTwentySixTwentyEightResolverSource(path:string,text:string):string{
@@ -812,6 +823,7 @@ const generalStyleResolver = {
 };
 
 export function beforeGeneralStyleResolver(path: string, text: string): string {
+ text=beforeDecemberThirtySixResolverSource(path,text);
  text=beforeDecemberThirtyTwoThirtyFiveResolverSource(path,text);
  text=beforeDecemberThirtyFirstResolverSource(path,text);
  text=beforeDecemberTwentyNineThirtyResolverSource(path,text);
