@@ -14,6 +14,7 @@ import { buildFunctionWordSet, filterExactFillExamples, sortStandaloneStudyWords
 import { recordQuizAnswer } from "../../checkin/recordActivity";
 import { buildTodayQueue } from "../../srs/queue";
 import { selectScheduledPracticeItems } from "../../quiz/practiceSelection";
+import { hasFillAnswerInput, isExactFillAnswer } from "../../quiz/fillAnswer";
 import SpeakerButton from "../../components/SpeakerButton";
 import { speak } from "../../lib/speech";
 import { getWordBeastAsset } from "../wordbeast/wordBeastAssets";
@@ -439,8 +440,8 @@ export default function QuizScreen() {
     const question = fillQuestions[index];
     async function submitFill() {
       const key = `${sessionId.current}:${index}`;
-      if (fillResult !== null || savingRef.current || submittedRef.current === key) return;
-      const saved = await saveAnswer(question.word, fillInput.trim().toLowerCase() === (question.answer ?? "").trim().toLowerCase(), "fill-blank");
+      if (!hasFillAnswerInput(fillInput) || fillResult !== null || savingRef.current || submittedRef.current === key) return;
+      const saved = await saveAnswer(question.word, isExactFillAnswer(fillInput, question.answer), "fill-blank");
       if (!saved) return;
       const correct = saved.correct;
       submittedRef.current = key;
@@ -477,7 +478,7 @@ export default function QuizScreen() {
         </section>
         <div className="fill-submit-bar">
           {saveError && <p role="alert">{saveError}</p>}
-          <button className="trial-next fill-submit" disabled={saving} onClick={() => void submitFill()}>{saving ? '保存中' : '確認答案'}<span>→</span></button>
+          <button className="trial-next fill-submit" disabled={saving || !hasFillAnswerInput(fillInput)} onClick={() => void submitFill()}>{saving ? '保存中' : '確認答案'}<span>→</span></button>
         </div>
         {activeNotes}
       </div>
