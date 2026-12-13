@@ -1,5 +1,9 @@
 import choiceOptions from './choiceOptions.json';
+import { attachAcceptedAlternatives } from './acceptedAlternatives';
+import { assessAnswer, normalizeAnswer, type AcceptedAlternative, type DirectAnswerOutcome } from './answerEvaluation';
+export { assessAnswer, normalizeAnswer } from './answerEvaluation';
 import unit2 from './curriculumUnit2.json';
+import { applyU02PracticeRevision } from './lv3U02PracticeRevision';
 import lv6Unit1 from './curriculumLV6Unit1.json';
 import lv6Unit2 from './curriculumLV6Unit2.json';
 import lv6Unit3 from './curriculumLV6Unit3.json';
@@ -142,6 +146,8 @@ export type LearningItem = Omit<(typeof curriculum.learningItems)[number], 'offi
   officialWordId?: string | null; officialSenseId?: string | null;
   illustration?: CurriculumIllustration; parentWord?: string; level?: string; unit?: number;
   sourceRole?: string; printedLabel?: string; meaningSource?: string;
+  // Trace for a runtime original-example revision; not source or release approval.
+  revisionReviewRef?: string;
 };
 
 // Preserve the original textbook transcription in the curriculum model.
@@ -162,7 +168,7 @@ export function learningItemExplanation(item: LearningItem) {
 // Textbook units available in the app. LV3 units keep their numeric `unit` shortcut for existing callers.
 export const curriculumUnits: CurriculumUnit[] = [
   { templateId: curriculum.template.templateId, revision: curriculum.template.revision, level: 'LV3', unit: 1, name: 'LV3 Unit 1', items: curriculum.learningItems as LearningItem[], questions: grammarQuestions, relatedNotes: [] },
-  { templateId: unit2.template.templateId, revision: unit2.template.revision, level: 'LV3', unit: 2, name: 'LV3 Unit 2', items: unit2.learningItems as LearningItem[], questions: unit2.grammarQuestions, relatedNotes: [] },
+  { templateId: unit2.template.templateId, revision: unit2.template.revision, level: 'LV3', unit: 2, name: 'LV3 Unit 2', items: (unit2.learningItems as LearningItem[]).map(applyU02PracticeRevision), questions: unit2.grammarQuestions, relatedNotes: [] },
   { templateId: lv3Unit3.template.templateId, revision: lv3Unit3.template.revision, level: 'LV3', unit: 3, name: lv3Unit3.template.title, items: lv3Unit3.learningItems as LearningItem[], questions: lv3Unit3.questions, relatedNotes: [], deliveryMode: 'text_only' },
   { templateId: lv3Unit4.template.templateId, revision: lv3Unit4.template.revision, level: 'LV3', unit: 4, name: lv3Unit4.template.title, items: lv3Unit4.learningItems as LearningItem[], questions: lv3Unit4.questions, relatedNotes: [], deliveryMode: 'text_only' },
   { templateId: lv3Unit5.template.templateId, revision: lv3Unit5.template.revision, level: 'LV3', unit: 5, name: lv3Unit5.template.title, items: lv3Unit5.learningItems as LearningItem[], questions: lv3Unit5.questions, relatedNotes: [], deliveryMode: 'text_only' },
@@ -299,7 +305,7 @@ export const REVISION = '20260912-1';
 export interface PracticeQuestion {
   questionId: string; learningItemId?: string; sourceType: string; targetWord: string; targetMeaningZh: string;
   stem: string; options: {id:string;text:string;rationaleZh:string;meaningZh?:string}[]; answer: string;
-  sentenceEn?: string; sentenceZh?: string; answerForms?: string[];
+  sentenceEn?: string; sentenceZh?: string; answerForms?: string[]; acceptedAlternatives?: AcceptedAlternative[];
 }
 // Units that ship their own cloze/choice questions (LV4 Unit 17) are used as-is; LV3 cloze questions are derived from items.
 const packagedQuestionItems = new Set(curriculumUnits.flatMap(u => u.questions.filter(q => !q.options.length).map(q => q.learningItemId)));
@@ -312,18 +318,14 @@ export const allQuestions: PracticeQuestion[] = [
     sentenceEn:i.originalExample!.sentenceEn, sentenceZh:i.originalExample!.sentenceZh,
   })),
 ];
-export const normalizeAnswer = (text: string) => text.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
-// Spelling variants (catalog／catalogue) count as correct for fill-in questions; choice answers stay exact.
-export const isCorrectAnswer = (q: PracticeQuestion, value: string) => {
-  const given = normalizeAnswer(value);
-  return given === normalizeAnswer(q.answer) || !q.options.length && (q.answerForms ?? []).some(form => normalizeAnswer(form) === given);
-};
+// Boolean compatibility for existing consumers; saved attempts also retain the three-state outcome.
+export const isCorrectAnswer = (q: PracticeQuestion, value: string) => assessAnswer(q, value) !== 'incorrect';
 export function acceptsChoice(q: PracticeQuestion, value: string | undefined) {
   return typeof value === 'string' && (q.options.length ? q.options.some(o=>o.id===value) : value.trim().length>0 && value.length<=120);
 }
 export interface CustomGroup { id: string; name: string; itemIds: string[]; wordIds?: string[]; templateId: string | null; templateRevision: string | null; updatedAt: number }
 export interface DirectSession { id: string; questionIds: string[]; index: number; choices: Record<string, string>; lookups: Record<string, string[]>; startedAt: number; updatedAt: number; revision: string; title?: string; groupId?: string; scopeQuestionIds?: string[] }
-export interface DirectAttempt { id: string; sessionId: string; questionId: string; revision: string; choice: string; correct: boolean; firstAttempt: boolean; hintUsed: boolean; lookedUpWords: string[]; answeredAt: number; schedulingApplied: false; houseGrowth?: import('../../db/types').HouseGrowthEvidence }
+export interface DirectAttempt { id: string; sessionId: string; questionId: string; revision: string; choice: string; correct: boolean; answerOutcome?: DirectAnswerOutcome; alternativeReviewRef?: string; firstAttempt: boolean; hintUsed: boolean; lookedUpWords: string[]; answeredAt: number; schedulingApplied: false; houseGrowth?: import('../../db/types').HouseGrowthEvidence }
 export function templateGroup(unit: UnitKey = 1, level?: string): CustomGroup {
   const u = findUnit(unit, level);
   if (!u) throw new Error('找不到這個教材單元');
@@ -368,7 +370,7 @@ export const variantQuestions: PracticeQuestion[] = practiceVariants.flatMap((v,
   return [cloze, { ...cloze, questionId: BASIC_PREFIX + v.questionId, learningItemId: undefined,
     sourceType: 'practice_context_choice', options, answer: options.find(o => o.text === v.answer)!.id }];
 });
-export const practiceQuestions = [...originalPracticeQuestions, ...variantQuestions];
+export const practiceQuestions = [...originalPracticeQuestions, ...variantQuestions].map(q => attachAcceptedAlternatives(q));
 const variantBases = new Map(practiceVariants.map(v => [v.questionId, v.baseQuestionId]));
 /** A vocabulary target has multiple contexts; recognition and spelling remain distinct. */
 export function canonicalQuestionId(id: string): string {
