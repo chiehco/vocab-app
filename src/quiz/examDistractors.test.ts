@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
 import { pickExamDistractors } from "./examDistractors";
 
@@ -49,5 +49,127 @@ describe("pickExamDistractors", () => {
     expect(picked).toHaveLength(3);
     expect(picked[0].word).toBe("reward");
     expect(new Set(picked.map((item) => item.word)).size).toBe(3);
+  });
+  it("rejects blank and repeated visible meanings across curated and fallback options", () => {
+    const target = { ...word("W1", "target"), meaningZh: "甲" };
+    const a = { ...word("W2", "alpha"), meaningZh: "乙" };
+    const duplicate = { ...word("W3", "duplicate"), meaningZh: " 乙 " };
+    const same = { ...word("W4", "same"), meaningZh: "甲" };
+    const blank = { ...word("W5", "blank"), meaningZh: "  " };
+    const missing = { ...word("W8", "missing"), meaningZh: null };
+    const b = { ...word("W6", "beta"), meaningZh: "丙" };
+    const c = { ...word("W7", "gamma"), meaningZh: "丁" };
+    const picked = pickExamDistractors(target, [target, a, duplicate, same, blank, missing, b, c], [
+      relation("target", "same"), relation("target", "blank"), relation("target", "missing"),
+      relation("target", "alpha"), relation("target", "duplicate"),
+    ]);
+    expect(picked[0]).toBe(a);
+    expect(new Set(picked.map((item) => item.meaningZh?.trim()))).toEqual(new Set(["乙", "丙", "丁"]));
+    expect(picked).toHaveLength(3);
+  });
+
+  it("filters alias collisions before drawing a fallback", () => {
+    const target = word("W1", "target");
+    const a = { ...word("W2", "alpha"), wordVariants: ["alpha", "alias1", "alias2"] };
+    const words = [target, a, word("W3", "alias1"), word("W4", "alias2"),
+      word("W5", "gamma"), word("W6", "delta")];
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      expect(pickExamDistractors(target, words, [relation("target", "alpha")]).map((item) => item.word))
+        .toEqual(["alpha", "gamma", "delta"]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("rejects an option whose alias overlaps a previously picked or target form", () => {
+    // Keep the relation source unique so this test isolates candidate alias collisions.
+    const target = { ...word("W1", "target"), wordVariants: ["target", "target-unique"] };
+    const a = { ...word("W2", "alpha"), wordVariants: ["alpha", "shared"] };
+    const b = { ...word("W3", "beta"), wordVariants: ["beta", "shared"] };
+    const wrong = { ...word("W4", "wrong"), wordVariants: ["wrong", "target"] };
+    const c = word("W5", "gamma");
+    const d = word("W6", "delta");
+    const picked = pickExamDistractors(target, [target, a, b, wrong, c, d], [
+      relation("target-unique", "wrong"), relation("target-unique", "alpha"), relation("target-unique", "beta"),
+    ]);
+    expect(picked[0]).toBe(a);
+    expect(new Set(picked.map((item) => item.word))).toEqual(new Set(["alpha", "gamma", "delta"]));
+    expect(picked).toHaveLength(3);
+  });
+
+  it("rejects null meanings in fallback even when the target meaning is null", () => {
+    const target = { ...word("W1", "target"), meaningZh: null };
+    const missing = { ...word("W2", "missing"), meaningZh: null };
+    const valid = word("W3", "valid");
+    expect(pickExamDistractors(target, [target, missing, valid], [])).toEqual([valid]);
+    expect(pickExamDistractors(target, [target, missing], [relation("target", "missing")])).toEqual([]);
+  });
+
+  it("returns no items for zero slots and does not fill a genuine shortage with duplicates", () => {
+    const target = word("W1", "target");
+    const a = word("W2", "alpha");
+    const duplicate = { ...word("W3", "duplicate"), meaningZh: a.meaningZh };
+    const words = [target, a, duplicate];
+    const relations = [relation("target", "alpha")];
+    expect(pickExamDistractors(target, words, relations, 0)).toEqual([]);
+    expect(pickExamDistractors(target, words, relations)).toEqual([a]);
+  });
+
+  // Characterize the current greedy policy; not a requirement to prefer shortage.
+  // A caller must not pad a short result with unsafe options.
+  it("characterizes greedy shortage even when a safe triple exists", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha"), wordVariants: ["alpha", "beta", "gamma"] };
+    const b = word("B", "beta"), c = word("C", "gamma"), d = word("D", "delta");
+    const pool = [target, a, b, c, d];
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      expect(pickExamDistractors(target, pool, []).map(x => x.word)).toEqual(["alpha", "delta"]);
+      expect(pickExamDistractors(target, pool, [relation("target", "alpha")]).map(x => x.word)).toEqual(["alpha", "delta"]);
+      expect(pickExamDistractors(target, [target, b, c, d], []).map(x => x.word).sort()).toEqual(["beta", "delta", "gamma"]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("does not resolve a shared related spelling by pool order", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha", "LV6"), wordVariants: ["alpha", "shared"] };
+    const b = { ...word("B", "beta", "LV6"), wordVariants: ["beta", "shared"] };
+    const c = { ...word("C", "gamma", "LV6"), wordVariants: ["gamma", "shared"] };
+    const safe = word("S", "safe");
+    for (const candidates of [[a, b, c], [c, b, a]]) {
+      const pool = [target, ...candidates, safe];
+      expect(pickExamDistractors(target, pool, [relation("target", "shared")], 1)).toEqual([safe]);
+      expect(pickExamDistractors(target, pool, [relation("target", "alpha")], 1)).toEqual([a]);
+    }
+    // Repeated records of the same canonical ID are not distinct word identities.
+    expect(pickExamDistractors(target, [a, { ...a }, safe],
+      [relation("target", "shared")], 1)).toEqual([a]);
+  });
+
+  it("does not apply a curated relation from an ambiguous source spelling", () => {
+    const a = { ...word("A", "alpha"), wordVariants: ["alpha", "shared"] };
+    const b = { ...word("B", "beta"), wordVariants: ["beta", "shared"] };
+    const safe = word("S", "safe");
+    const curated = word("C", "curated", "LV6");
+    for (const target of [a, b]) {
+      for (const pool of [[a, b, safe, curated], [b, a, safe, curated]]) {
+        expect(pickExamDistractors(target, pool, [relation("shared", "curated")], 1)).toEqual([safe]);
+        expect(pickExamDistractors(target, pool, [relation(target.word, "curated")], 1)).toEqual([curated]);
+        const withoutTarget = pool.filter(w => w.wordId !== target.wordId);
+        expect(pickExamDistractors(target, withoutTarget, [relation("shared", "curated")], 1)).toEqual([safe]);
+      }
+    }
+  });
+
+  it("retains unique source relations when the target is absent or repeated by ID", () => {
+    const target = { ...word("T", "target"), wordVariants: ["target", "alias"] };
+    const safe = word("S", "safe");
+    const curated = word("C", "curated", "LV6");
+    const relations = [relation("alias", "curated")];
+    expect(pickExamDistractors(target, [safe, curated], relations, 1)).toEqual([curated]);
+    expect(pickExamDistractors(target, [target, { ...target }, safe, curated], relations, 1)).toEqual([curated]);
   });
 });
