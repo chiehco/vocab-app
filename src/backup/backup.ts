@@ -2,6 +2,7 @@ import { progressDb } from "../db/progressDb";
 import type { VocabProgressDB } from '../db/progressDb';
 import { validDecorationBackup, type OwnedDecoration } from '../features/town/decorations/model';
 import { validGroup } from "../features/direct/model";
+import { validAnswerAssessment } from '../features/direct/answerEvaluation';
 import { validGsatBackup } from "../features/exam/gsatStore";
 import { validWrittenBackup } from "../features/exam/writtenModel";
 import { validRewardBackup } from '../features/rewards/backup';
@@ -106,6 +107,7 @@ export function validateBackup(obj: unknown): string | null {
     if (d.directSessions!.some(s => s.title !== undefined && typeof s.title !== 'string' || s.groupId !== undefined && typeof s.groupId !== 'string' || s.scopeQuestionIds !== undefined && (!strings(s.scopeQuestionIds) || new Set(s.scopeQuestionIds).size !== s.scopeQuestionIds.length || !strings(s.questionIds) || s.questionIds.some(id=>!s.scopeQuestionIds!.includes(id))))) return '備份含無效群組練習範圍';
     if (d.directSessions!.some(s => !strings(s.questionIds) || !s.questionIds.length || new Set(s.questionIds).size !== s.questionIds.length || !Number.isInteger(s.index) || s.index < 0 || s.index > s.questionIds.length || !record(s.choices) || Object.values(s.choices).some(v => typeof v !== 'string') || !record(s.lookups) || Object.values(s.lookups).some(v => !strings(v)) || typeof s.revision !== 'string' || !Number.isFinite(s.startedAt) || !Number.isFinite(s.updatedAt))) return '備份含無效續答資料';
     if (d.directAttempts!.some(a => typeof a.questionId !== 'string' || typeof a.choice !== 'string' || typeof a.revision !== 'string' || typeof a.correct !== 'boolean' || typeof a.firstAttempt !== 'boolean' || typeof a.hintUsed !== 'boolean' || !strings(a.lookedUpWords) || a.hintUsed !== (a.lookedUpWords.length > 0) || a.schedulingApplied !== false || !Number.isFinite(a.answeredAt) || a.id !== `${a.sessionId}:${a.questionId}` || !d.directSessions!.some(s => s.id === a.sessionId && s.questionIds.includes(a.questionId)))) return '備份含無效作答資料';
+    if (d.directAttempts!.some(a => !validAnswerAssessment(a))) return '備份含無效作答判定';
     const first = d.directAttempts!.filter(a => a.firstAttempt).map(a => a.questionId);
     if (new Set(first).size !== first.length) return '備份含重複首答紀錄';
     if (!validGsatBackup(d.directSessions!, d.directAttempts!)) return '備份含不完整的學測題組或作答紀錄';
