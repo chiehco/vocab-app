@@ -35,7 +35,10 @@ it('serves each approved repair by its exact word and keeps its picture and bili
 });
 
 it('continues to resolve the independently approved enormous illustration in its curriculum card', () => {
-  const lesson = approvedCurriculumItem('LI-LV4U04-V040');
+  const lesson = approvedCurriculumItem('LI-LV4U04-V041');
+  expect(lesson?.officialWordId).toBe('W003358');
+  expect(lesson?.displayWord).toBe('enormous');
+  expect(lesson?.imageQuizAllowed).toBe(false);
   expect(lesson?.illustration.path).toContain('U04-40-enormous-fa345f78d910.webp');
   expect(approvedCurriculumIllustration('enormous', '/' + lesson!.illustration.path))
     .toMatchObject({ path: lesson!.illustration.path, captionEn: 'They look up at the enormous tree.' });

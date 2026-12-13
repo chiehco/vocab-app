@@ -53,3 +53,21 @@ it.each([['LV3', 'Unit 01'], ['LV4', 'Unit 17']])('%s: creating, returning and s
   expect(await progressDb.customGroups.count()).toBe(1);
   expect(await progressDb.customGroups.get(group.id)).toEqual(edited);
 });
+
+it('shows the reviewed U21 diary usage in a saved group without rewriting its source', async () => {
+  const id = 'u21-diary-review';
+  await saveGroup({
+    id, name: 'U21 diary review', itemIds: ['LI-LV3U21-G012', 'LI-LV3U20-G023'],
+    templateId: null, templateRevision: null, updatedAt: Date.now(),
+  });
+  const before = await progressDb.customGroups.get(id);
+  await view.render(<MemoryRouter initialEntries={['/groups?group=' + id]}><Screen /></MemoryRouter>);
+  await view.waitFor(() => {
+    const details = [...view.container.querySelectorAll('.direct-items details')];
+    expect(details).toHaveLength(2);
+    expect(details[0].querySelector('summary')?.textContent).toContain('keep a diary（持續記日記）');
+    expect(details[0].querySelector('p')?.textContent).toBe('write a diary 也見於英語。若指寫一則日記，可用 write a diary entry。');
+    expect(details[1].querySelector('p')?.textContent).toBe('教材用法標記；例句與教材題目尚未提供。');
+  });
+  expect(await progressDb.customGroups.get(id)).toEqual(before);
+});

@@ -134,7 +134,7 @@ export default function GroupsScreen() {
       <h2>教材項目</h2>
       <ol className="direct-items">{g.itemIds.map((id,index) => {const item=learningItems.find(i=>i.learningItemId===id);return <li key={id}>
         <details><summary>{learningItemTitle(item) ?? '項目待更新'} <span>{reviewedChapterMeaning(item?.learningItemId) ?? item?.targetMeaningZh}</span></summary>
-          {item?.kind === 'grammar' ? <p>{item.explanationZh}</p> : <><p>{item?.meaningSource==='existing_dictionary'?'既有一般字義':'教材收錄義'}：{reviewedChapterMeaning(item?.learningItemId) ?? item?.chapterMeaningsZh}</p>{item?.originalExample&&<><p>本題練習義：{item.targetMeaningZh}</p><p>{item.originalExample.sentenceEn}</p><p>{item.originalExample.sentenceZh}</p></>}</>}
+          {item?.kind === 'grammar' ? <p>{learningItemExplanation(item)}</p> : <><p>{item?.meaningSource==='existing_dictionary'?'既有一般字義':'教材收錄義'}：{reviewedChapterMeaning(item?.learningItemId) ?? item?.chapterMeaningsZh}</p>{item?.originalExample&&<><p>本題練習義：{item.targetMeaningZh}</p><p>{item.originalExample.sentenceEn}</p><p>{item.originalExample.sentenceZh}</p></>}</>}
         </details>
         {editing && <div className="direct-item-actions"><button disabled={busy || index===0} aria-label={`上移第${index+1}項`} onClick={()=>move(index,-1)}>↑</button><button disabled={busy || index===g.itemIds.length-1} aria-label={`下移第${index+1}項`} onClick={()=>move(index,1)}>↓</button><button disabled={busy} aria-label={`移除第${index+1}項`} onClick={()=>void save({...g,itemIds:g.itemIds.filter(x=>x!==id)})}>移除</button></div>}
       </li>;})}</ol>
