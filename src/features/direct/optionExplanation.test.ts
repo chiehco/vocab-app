@@ -39,3 +39,12 @@ it('uses an existing approved catalog/catalogue identity link without guessing o
  expect(optionExplanation(question,option,[record],[]).meaning).toContain('合成目錄義');
  expect(optionExplanation(question,{...option,text:'zzcatalog'},[record],[]).meaning).toBe('字義尚未收錄');
 });
+
+it('does not treat inherited object keys as authored option explanations',()=>{
+ for(const text of ['constructor','__proto__',' ＣＯＮＳＴＲＵＣＴＯＲ ','zzunknown']){
+  const option={id:'X',text,rationaleZh:'synthetic',meaningZh:'測試義'};
+  const q={...question,options:[...options,option]};
+  expect(optionExplanation(q,option,[],[])).toEqual({meaning:'測試義',rationale:'本題句意：渡輪載旅客過河。 此選項尚無逐項語境解析。',source:'question-context'});
+  expect(optionExplanation(q,options[3],words,[])).toEqual(optionExplanation(question,options[3],words,[]));
+ }
+});

@@ -91,7 +91,10 @@ export default function WordDetailScreen({ embeddedWordId }: { embeddedWordId?: 
   const scrollOnPageChange = useRef(false);
   useEffect(() => {
     setPage("card");
-  }, [wordId]);
+    // 從相關詞、群組上一字／下一字換到另一個字時，從頁首開始看，不停在上一個字的捲動位置。
+    // 嵌在小鎮單字抽屜裡時不捲整個視窗，以免帶動外層畫面。
+    if (!embedded) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [wordId, embedded]);
   useEffect(() => {
     if (!scrollOnPageChange.current) return;
     scrollOnPageChange.current = false;
