@@ -1,3 +1,4 @@
+import primaryD194Cards from './decemberPrimaryD194Cards.json';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
@@ -22,7 +23,7 @@ it('registers only the approved U24 pairs and preserves supplemental identities'
     // approved primary cards may fill their original blank slots.
     expect(cards.find(card=>card.learningItemId===item.learningItemId)).toBeUndefined();
     expect(approvedCurriculumItem(item.learningItemId)).toEqual(
-      primaryDecemberCards.find(card=>card.learningItemId===item.learningItemId),
+      [...primaryDecemberCards,...primaryD194Cards].find(card=>card.learningItemId===item.learningItemId),
     );
   }
 });

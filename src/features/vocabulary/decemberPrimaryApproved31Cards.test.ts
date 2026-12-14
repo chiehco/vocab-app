@@ -6,7 +6,7 @@ import proof from '../../../docs/primary-releases-20261214/approved31.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforePrimaryDecember31ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforePrimaryD194ResolverSource,beforePrimaryDecember31ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('routes all 31 approved formerly blank primary words to the exact image and bilingual captions',()=>{
@@ -41,7 +41,7 @@ it('retains source rows, dictionary data and original captions outside the new r
  expect(proof.masterIntake.status).toBe('collected_in_mother');
 });
 it('adds only the approved registry and verified time aliases to the existing resolver',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
+ const current=beforePrimaryD194ResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
  expect(beforePrimaryDecember31ResolverSource(proof.path,current)).toBe(proof.beforeText);
 });
 it('uses the approved drip perspective revision and retains other 16 LV3 approvals unchanged',()=>{
