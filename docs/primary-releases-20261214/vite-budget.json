@@ -1,0 +1,12 @@
+{
+  "path": "vite.config.ts",
+  "baseline": "9122bae59e8a7ca02ff6c60d80f2f09b7f4ac8ea",
+  "before": "        // Accepted LV1–LV6 starter union: 9.49 MiB.\n        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,\n",
+  "after": "        // Starter union: 9.49 MiB; the approved-card shell now slightly exceeds 12 MiB.\n        maximumFileSizeToCacheInBytes: 13 * 1024 * 1024,\n",
+  "beforeLfSha256": "0514687015efa279bacfeec303e7d1dd639e0daea70f1a7b55f4ec2bba3665ea",
+  "afterLfSha256": "f8d02cb13398abcb7294c0d9faeb4f8dc75fa97878c162ba955b7cb402ac8bca",
+  "oldLimitBytes": 12582912,
+  "newLimitBytes": 13631488,
+  "scope": "Only the current 12.6 MB app shell cache bound; retained source and existing U21 publication plugin unchanged.",
+  "reference": "https://vite-pwa-org.netlify.app/guide/faq#missing-assets-from-sw-precache-manifest"
+}

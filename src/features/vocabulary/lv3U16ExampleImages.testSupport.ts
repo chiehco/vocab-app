@@ -1,3 +1,4 @@
+import primaryCardShellBudget from '../../../docs/primary-releases-20261214/vite-budget.json';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import proof from '../../../docs/lv3-audit-20261107/U16-example-images-resolver-integration.json';
@@ -12,7 +13,12 @@ const U23_REGISTRY_SHA256='69d46b5feedaf6eb6460a0f765d3733aced81d26cfef270217fb9
 const U24_REGISTRY_SHA256='14e07bfa69ab869576dcf8e3aa6d4080db06b8f999158afada2b2d343bf6435b';
 export function beforeU16ExampleImageSource(path:string,value:string){
  validateU16ImageSourceProof();
- const text=beforeLV4ResolverSource(path,value.replace(/\r\n/g,'\n'));
+ let text=beforeLV4ResolverSource(path,value.replace(/\r\n/g,'\n'));
+ if(path===primaryCardShellBudget.path && hash(text)===primaryCardShellBudget.afterLfSha256){
+  assert.equal(hash(JSON.stringify(primaryCardShellBudget)),'ff6f89482dee7ad9cc42c927a349438b8cd734a4889429782ee625c7fdb58ab1','Primary card shell budget proof drift');
+  text=text.replace(primaryCardShellBudget.after,primaryCardShellBudget.before);
+  assert.equal(hash(text),primaryCardShellBudget.beforeLfSha256,'Primary card shell budget predecessor drift');
+ }
  // Strip only the authenticated U21 publication plugin when tracing the older Vite checkpoint.
  if(path==='vite.config.ts' && hash(text)==='0514687015efa279bacfeec303e7d1dd639e0daea70f1a7b55f4ec2bba3665ea'){
   return text.replace("import { publishReviewedDictionary } from './scripts/publishReviewedDictionary.ts';\n",'')
