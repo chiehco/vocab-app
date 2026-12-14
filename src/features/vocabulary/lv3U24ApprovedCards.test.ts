@@ -5,6 +5,7 @@ import { findUnit } from '../direct/model';
 import { getWordBeastAsset } from '../wordbeast/wordBeastAssets';
 import { approvedCurriculumCards, approvedCurriculumItem } from './approvedCurriculum';
 import cards from './lv3U24ApprovedCards.json';
+import primaryDecemberCards from './decemberPrimaryApproved31Cards.json';
 
 const unit = findUnit(24, 'LV3')!;
 const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
@@ -17,7 +18,12 @@ it('registers only the approved U24 pairs and preserves supplemental identities'
     .toBe('爺爺非常喜歡和孫子女共度時光。');
   for(const word of ['scarf','pearl']) {
     const item=unit.items.find(item=>item.displayWord===word)!;
-    expect(approvedCurriculumItem(item.learningItemId)).toBeUndefined();
+    // These words are outside this historical U24 packet. Later, separately
+    // approved primary cards may fill their original blank slots.
+    expect(cards.find(card=>card.learningItemId===item.learningItemId)).toBeUndefined();
+    expect(approvedCurriculumItem(item.learningItemId)).toEqual(
+      primaryDecemberCards.find(card=>card.learningItemId===item.learningItemId),
+    );
   }
 });
 
