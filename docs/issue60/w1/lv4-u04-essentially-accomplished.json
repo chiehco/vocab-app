@@ -1,0 +1,492 @@
+{
+  "decision": "D-112/D-114/D-115",
+  "unit": 4,
+  "sourceLfSha256": "cdbbb19305c209d4ba77d7290b744e1b78f465598dd2065958bf9debb6dc7137",
+  "links": [
+    {
+      "sourcePage": 33,
+      "learningItemId": "LI-LV4U04-V006",
+      "word": "essentially",
+      "wordId": "W006178"
+    },
+    {
+      "sourcePage": 34,
+      "learningItemId": "LI-LV4U04-V010",
+      "word": "accomplished",
+      "wordId": "W006179"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "b732e7d8c37396885397157d01c0b0c3caacdcbac6d4823d10635aa250b840eb",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6098,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006178",
+            "word": "essentially",
+            "wordVariants": [
+              "essentially"
+            ],
+            "level": "LV4",
+            "pos": "adv.",
+            "posAll": [
+              "adv."
+            ],
+            "meaningZh": "本質上；基本上",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-115；LV4 U04 p33；沿用既有source_checked教材稿；LI-LV4U04-V006；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6099,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006179",
+            "word": "accomplished",
+            "wordVariants": [
+              "accomplished"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "熟練（於某種才藝）的；有造詣的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-115；LV4 U04 p34；沿用既有source_checked教材稿；LI-LV4U04-V010；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "1f0ce0dba401e37959e3c6620db02b452a82e59bb64de4e5ded906901336a302"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "eecb3e01eb118b5278eb52cc60257d2db5ab4a7fb247893af4f4504a941d14f1",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6098,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006178",
+            "word": "essentially",
+            "variants": [
+              "essentially"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6099,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006179",
+            "word": "accomplished",
+            "variants": [
+              "accomplished"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "dd11436a646118637c145ecd0197ff7141385593c1490140d37b8c0be32e1294"
+    },
+    "src/features/direct/curriculumLV4Unit4.json": {
+      "beforeHash": "f9b07696b2c54d45b8036fb70a78ab6158992024c361c6f42faa3c17adfbdb31",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U04-V006"
+          },
+          "field": "lexemeRef",
+          "before": "essentially",
+          "after": "W006178"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U04-V006"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006178"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U04-V010"
+          },
+          "field": "lexemeRef",
+          "before": "accomplished",
+          "after": "W006179"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U04-V010"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006179"
+        }
+      ],
+      "afterHash": "4eec72da6fb087f91bb1300cf0f978d7da3dc898bb2219a6600df972005581f5"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "847a5110e6117b1eaeb232025f24c53a462707a0424956f6f67ea3b395761425",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T21:22:51Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6132,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "b732e7d8c37396885397157d01c0b0c3caacdcbac6d4823d10635aa250b840eb",
+        "contentHash": "907ed4d03439f3ae14d4f0e06740b643e78d60915c8392d5c16b992f4d5d0754",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "dec62ea4cea414917b563c92440fe10b121c4ee74edc7a4234c362af46d0b078"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "58926fe5dba8ff7d7bbe215cd2c1f903be8dfe719304012672c8beb87542bd65",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5808,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006178",
+            "word": "essentially",
+            "wordVariants": [
+              "essentially"
+            ],
+            "level": "LV4",
+            "pos": "adv.",
+            "posAll": [
+              "adv."
+            ],
+            "meaningZh": "本質上；基本上",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-115；LV4 U04 p33；沿用既有source_checked教材稿；LI-LV4U04-V006；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5809,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006179",
+            "word": "accomplished",
+            "wordVariants": [
+              "accomplished"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "熟練（於某種才藝）的；有造詣的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-115；LV4 U04 p34；沿用既有source_checked教材稿；LI-LV4U04-V010；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T21:22:51Z",
+        "counts": {
+          "words": 5842,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:5f178739bb4e2dffac1981828c6fc2319a696c7831fb118b25c6a1b37dfa0646",
+        "contentHash": "sa:8e4a6d8fc577d240d43fe02294d21a0e16f09d6aae1b0864078c1a194fbe4a75"
+      },
+      "afterHash": "9b5004994d7dc2254283463da3fefb1fd6cfaf4f52b3a7ef6b3e9f234148e265"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003286",
+      "W006177",
+      "W003045",
+      "W003044",
+      "W003365",
+      "W003992",
+      "W005850",
+      "W003017",
+      "W006054",
+      "W003553",
+      "W003557",
+      "W003348",
+      "W003686",
+      "W003406",
+      "W003407",
+      "W003739",
+      "W003737",
+      "W003738",
+      "W003214",
+      "W003213",
+      "W003016",
+      "W003170",
+      "W003070",
+      "W006058",
+      "W003767",
+      "W003766",
+      "W003309",
+      "W003310",
+      "W003308",
+      "W003375",
+      "W003165",
+      "W003523",
+      "W003570",
+      "W003542",
+      "W003830",
+      "W003984",
+      "W003451",
+      "W003972",
+      "W003358",
+      "W003979",
+      "W003980",
+      "W003646",
+      "W003647",
+      "W003759",
+      "W004291",
+      "W004270",
+      "W003390",
+      "W003611",
+      "W001326",
+      "W003369",
+      "W004052",
+      "W005052",
+      "W004353",
+      "W001572",
+      "W005986",
+      "W000733",
+      "W002462",
+      "W002009",
+      "W005075",
+      "W002807",
+      "W004842",
+      "W004490",
+      "W000041",
+      "W001402",
+      "W001888",
+      "W001022",
+      "W005885",
+      "W004064",
+      "W004979",
+      "W001088",
+      "W001125",
+      "W003952",
+      "W004707",
+      "W001182",
+      "W001889",
+      "W002547",
+      "W006057",
+      "W002728",
+      "W005192",
+      "W004789",
+      "W000293",
+      "W003705",
+      "W005764",
+      "W004312",
+      "W004311",
+      "W004674",
+      "W002769",
+      "W004362",
+      "W004168",
+      "W004169",
+      "W001463",
+      "W001018",
+      "W001296",
+      "W002448",
+      "W004496",
+      "W002442",
+      "W002443",
+      "W001718",
+      "W003824",
+      "W000092",
+      "W000469",
+      "W001439",
+      "W004454",
+      "W002236",
+      "W005961",
+      "W000153"
+    ],
+    "afterWordIds": [
+      "W003286",
+      "W006177",
+      "W003045",
+      "W003044",
+      "W003365",
+      "W006178",
+      "W003992",
+      "W005850",
+      "W003017",
+      "W006179",
+      "W006054",
+      "W003553",
+      "W003557",
+      "W003348",
+      "W003686",
+      "W003406",
+      "W003407",
+      "W003739",
+      "W003737",
+      "W003738",
+      "W003214",
+      "W003213",
+      "W003016",
+      "W003170",
+      "W003070",
+      "W006058",
+      "W003767",
+      "W003766",
+      "W003309",
+      "W003310",
+      "W003308",
+      "W003375",
+      "W003165",
+      "W003523",
+      "W003570",
+      "W003542",
+      "W003830",
+      "W003984",
+      "W003451",
+      "W003972",
+      "W003358",
+      "W003979",
+      "W003980",
+      "W003646",
+      "W003647",
+      "W003759",
+      "W004291",
+      "W004270",
+      "W003390",
+      "W003611",
+      "W001326",
+      "W003369",
+      "W004052",
+      "W005052",
+      "W004353",
+      "W001572",
+      "W005986",
+      "W000733",
+      "W002462",
+      "W002009",
+      "W005075",
+      "W002807",
+      "W004842",
+      "W004490",
+      "W000041",
+      "W001402",
+      "W001888",
+      "W001022",
+      "W005885",
+      "W004064",
+      "W004979",
+      "W001088",
+      "W001125",
+      "W003952",
+      "W004707",
+      "W001182",
+      "W001889",
+      "W002547",
+      "W006057",
+      "W002728",
+      "W005192",
+      "W004789",
+      "W000293",
+      "W003705",
+      "W005764",
+      "W004312",
+      "W004311",
+      "W004674",
+      "W002769",
+      "W004362",
+      "W004168",
+      "W004169",
+      "W001463",
+      "W001018",
+      "W001296",
+      "W002448",
+      "W004496",
+      "W002442",
+      "W002443",
+      "W001718",
+      "W003824",
+      "W000092",
+      "W000469",
+      "W001439",
+      "W004454",
+      "W002236",
+      "W005961",
+      "W000153"
+    ]
+  }
+}
