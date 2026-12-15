@@ -1,3 +1,4 @@
+import headwordsU23 from '../../../docs/issue60/w1/lv4-u23-cyclone-stocking.json';
 import disgustingU22 from '../../../docs/issue60/w1/lv4-u22-disgusting.json';
 import page228 from '../../../docs/issue60/w1/lv4-u21-page228.json';
 import avengeU23 from '../../../docs/issue60/w1/lv4-u23-avenge.json';
@@ -93,7 +94,9 @@ const sharedU21Pin='2bd8a35d757e2b14e5b7caca1da54c764b545e151a9b1f5b67142fa08bbf
 const avengeU23Pin='2f2f8541452d3951f384ef9e0899334e5448b0828ae59dfdd0f9ed10384943cc';
 const page228Pin='eb202f1adae57c72baa6ec9d7547f37bc7dccae2febe03c7434bfea23868a9a7';
 const disgustingU22Pin='9e6167385e9d2a0cb728a80ba7d68fc5b068e3efb4512d61acae25d9ec2b6486';
-const layers=[{unit:31,manifest:disgustingU22,pin:disgustingU22Pin},
+const headwordsU23Pin='72ed072d2b0251c89436b1bf3a147916ee7ac7ecfbb0c17a6915912dce47cfe5';
+const layers=[{unit:32,manifest:headwordsU23,pin:headwordsU23Pin},
+ {unit:31,manifest:disgustingU22,pin:disgustingU22Pin},
  {unit:30,manifest:page228,pin:page228Pin},
  {unit:29,manifest:avengeU23,pin:avengeU23Pin},
  {unit:28,manifest:sharedU21,pin:sharedU21Pin},
@@ -254,22 +257,35 @@ export function beforeDecemberTailPracticeIds(unit:number,ids:readonly string[])
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'tail mapping inverse drift');return [...p.beforeWordIds];
 }
+function beforeIncrement(path:string,text:string,checkpoint:number):string{
+ if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
+ return beforeLV4LaterUnitsText(path,text,checkpoint);
+}
+export function beforeHeadwordsU23Text(path:string,text:string):string{
+ return beforeIncrement(path,text,31);
+}
 export function beforeDisgustingU22Text(path:string,text:string):string{
- if(!Object.hasOwn(disgustingU22.files,path))return text;
- return beforeLV4LaterUnitsText(path,text,30);
+ return beforeIncrement(path,text,30);
 }
 export function beforePage228Text(path:string,text:string):string{
- if(!Object.hasOwn(page228.files,path)&&!Object.hasOwn(disgustingU22.files,path))return text;
- return beforeLV4LaterUnitsText(path,text,29);
+ return beforeIncrement(path,text,29);
 }
 export function beforeAvengeU23Text(path:string,text:string):string{
- if(![avengeU23,page228,disgustingU22].some(proof=>Object.hasOwn(proof.files,path)))return text;
- return beforeLV4LaterUnitsText(path,text,28);
+ return beforeIncrement(path,text,28);
 }
 // Restore the dictionary checkpoint before the D-122 increments and their successors.
 export function beforeSharedU21Text(path:string,text:string):string{
- if(![sharedU21,avengeU23,disgustingU22].some(proof=>Object.hasOwn(proof.files,path)))return text;
- return beforeLV4LaterUnitsText(path,text,27);
+ return beforeIncrement(path,text,27);
+}
+export function beforeHeadwordsU23PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(headwordsU23)),headwordsU23Pin,'U23 headwords proof drift');
+ const {beforeWordIds,afterWordIds}=headwordsU23.practiceProjection;
+ assert.deepEqual(beforeWordIds,avengeU23.practiceProjection.afterWordIds,'U23 predecessor drift');
+ if(JSON.stringify(ids)===JSON.stringify(beforeWordIds))return [...ids];
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ const added=new Set(headwordsU23.links.map(link=>link.wordId));
+ assert.deepEqual(afterWordIds.filter(id=>!added.has(id)),beforeWordIds,'U23 membership inverse drift');
+ return [...beforeWordIds];
 }
 export function beforePage228PracticeIds(ids:readonly string[]):string[]{
  assert.equal(hash(JSON.stringify(page228)),page228Pin,'U21 page 228 proof drift');
@@ -291,6 +307,7 @@ export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):st
  const {beforeWordIds,afterWordIds}=layer.practiceProjection;
  if(JSON.stringify(ids)===JSON.stringify(beforeWordIds))return [...ids];
  if(unit===21)ids=beforePage228PracticeIds(ids);
+ if(unit===23)ids=beforeHeadwordsU23PracticeIds(ids);
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  const added=new Set('links' in layer?layer.links.map(link=>link.wordId):[layer.wordId]);
  assert.deepEqual(afterWordIds.filter(id=>!added.has(id)),beforeWordIds,'LV4 membership inverse drift');
@@ -595,12 +612,24 @@ function decemberMappingExpectedSourceRows<T extends {word:string;sourcePage:num
  const matches=result.filter(row=>row.word==='avenge'&&row.sourcePage===248);
  assert.equal(matches.length,1,'U23 source identity drift');
  assert.equal(matches[0].officialWordId,null,'U23 source mapping drift');
- return result.map(row=>row===matches[0]?{...row,officialWordId:avengeU23.wordId}:row);
+ const prior=result.map(row=>row===matches[0]?{...row,officialWordId:avengeU23.wordId}:row);
+ assert.equal(hash(JSON.stringify(headwordsU23)),headwordsU23Pin,'U23 headwords proof drift');
+ return applyHeadwordLinks(prior,headwordsU23.links);
+}
+function applyHeadwordLinks<T extends {word:string;sourcePage:number;officialWordId:string|null}>(
+ rows:T[],links:readonly {word:string;sourcePage:number;wordId:string}[]
+):T[]{
+ return links.reduce((current,link)=>{
+  const matches=current.filter(row=>row.word===link.word&&row.sourcePage===link.sourcePage);
+  assert.equal(matches.length,1,'headword identity drift');
+  assert.equal(matches[0].officialWordId,null,'headword source mapping drift');
+  return current.map(row=>row===matches[0]?{...row,officialWordId:link.wordId}:row);
+ },rows);
 }
 function decemberMappingExpectedPracticeCount(unit:number,baseline:number):number{
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
- const latest=unit===21?page228:unit===22?disgustingU22:unit===23?avengeU23:undefined;
+ const latest=unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:undefined;
  if(!latest)return p.afterWordIds.length;
  const ids=latest.practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'LV4 practice baseline drift');
