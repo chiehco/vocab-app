@@ -24,11 +24,17 @@ function optionKey(value: string): string {
     .replace(/\s+/gu, " ").trim().toLowerCase().replace(/[‘’]/g, "'");
 }
 
-// LV4 U21 p. 228 gives broke and penniless the same adjective gloss.
-// Compare the two complete labels together without changing what the card displays.
+// Only these complete labels conflict in a choice set. Keep the displayed senses intact.
+const conflictingLabels = new Map([
+  // U21 p. 228 gives broke and penniless the same adjective gloss.
+  [optionKey("一文不名的"), optionKey("身無分文的")],
+  // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
+  [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
+]);
+
 function meaningKey(word: WordRecord): string {
   const label = optionKey(word.meaningZh ?? "");
-  return label === "一文不名的" ? "身無分文的" : label;
+  return conflictingLabels.get(label) ?? label;
 }
 
 function optionForms(word: WordRecord): string[] {
