@@ -21,6 +21,43 @@ class U03HistoricalExtensionTests(unittest.TestCase):
             shutil.copyfile(ROOT / path, target)
         self.manifest = extension.authenticate(self.root)
 
+    def test_liveabc_checkpoint_has_seven_units_without_changing_the_ten_unit_source(self):
+        path = 'src/features/direct/liveabcBasic.json'
+        raw = (ROOT / path).read_bytes()
+        units = json.loads(raw)
+        self.assertEqual([u['unit'] for u in units], list(range(1, 11)))
+        anchor = json.loads((ROOT / 'docs/lv3-audit-20261107/U01-checkpoint.json').read_bytes())
+        with extension.historical_view(ROOT, {extension.UNIT, path}) as view:
+            projected = (view / path).read_bytes()
+            self.assertEqual(extension.digest(projected.replace(b'\r\n', b'\n')), anchor['inputs'][path])
+            self.assertEqual(json.loads(projected), units[:7])
+        self.assertEqual((ROOT / path).read_bytes(), raw)
+
+    def test_liveabc_accepts_only_the_sealed_and_current_snapshots_with_lf_or_crlf(self):
+        current = (ROOT / extension.LIVEABC).read_bytes().replace(b'\r\n', b'\n')
+        sealed = extension.before_liveabc_u08(current)
+        for snapshot in (current, sealed):
+            for newline in (b'\n', b'\r\n'):
+                with self.subTest(size=len(snapshot), newline=newline):
+                    self.assertEqual(extension.before_liveabc_u08(snapshot.replace(b'\n', newline)), sealed)
+
+    def test_liveabc_rejects_edits_in_retained_and_removed_units_and_unknown_layouts(self):
+        units = json.loads((ROOT / extension.LIVEABC).read_bytes())
+
+        def reject(data):
+            raw = json.dumps(data, ensure_ascii=False, indent=2).encode('utf-8') + b'\n'
+            with self.assertRaisesRegex(ValueError, 'LiveABC input drift'):
+                extension.before_liveabc_u08(raw)
+
+        for index in range(len(units)):
+            with self.subTest(unit=index + 1):
+                changed = copy.deepcopy(units)
+                changed[index]['items'][0]['displayWord'] += 'X'
+                reject(changed)
+        reject(units[:-1])
+        reject(units + [units[-1]])
+        reject(units[:7] + units[7:][::-1])
+
     def test_restores_exact_5779_word_pack_without_source_writes(self):
         raw = (ROOT / extension.PACK).read_bytes()
         before = extension.before_pack(raw, self.manifest)
