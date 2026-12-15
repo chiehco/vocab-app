@@ -24,6 +24,8 @@ NYLON_U24=('docs/issue60/w1/lv4-u24-nylon.json','29533cd2308002d93aef057bbb97571
 LAYERS.insert(0,NYLON_U24)
 EMBARRASSING_U03=('docs/issue60/w1/lv4-u03-embarrassing.json','39db2963e3dfd91c2cb5e291a59317010593d84d85b0e3821d7a59169a992e83')
 LAYERS.insert(0,EMBARRASSING_U03)
+HEADWORDS_U04=('docs/issue60/w1/lv4-u04-essentially-accomplished.json','66507d7f406a79e52bd6bfb8da191488f067bbb3f398400731f0c72d9348f94d')
+LAYERS.insert(0,HEADWORDS_U04)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
