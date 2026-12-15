@@ -10,7 +10,7 @@ CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
 CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
 def before_december_mapping(path,raw):
-    for name,pin in (fixture.HEADWORDS_U10,fixture.HEADWORDS_U09,fixture.ISOLATED_U08,fixture.HEADWORDS_U05,fixture.HEADWORDS_U04,fixture.EMBARRASSING_U03,fixture.NYLON_U24,fixture.HEADWORDS_U23,fixture.DISGUSTING_U22,fixture.PAGE228_U21,fixture.AVENGE_U23,fixture.SHARED_U21,(CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)):
+    for name,pin in (fixture.HEADWORDS_U11,fixture.HEADWORDS_U10,fixture.HEADWORDS_U09,fixture.ISOLATED_U08,fixture.HEADWORDS_U05,fixture.HEADWORDS_U04,fixture.EMBARRASSING_U03,fixture.NYLON_U24,fixture.HEADWORDS_U23,fixture.DISGUSTING_U22,fixture.PAGE228_U21,fixture.AVENGE_U23,fixture.SHARED_U21,(CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)):
         raw=fixture.project_layer(ROOT,path,raw,name,pin)
     return raw
 
@@ -23,7 +23,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         cls.successor_pin=hashlib.sha256(fixture.encoded(cls.successor)).hexdigest()
 
     def test_increments_have_exact_current_and_prior_bytes(self):
-        increments=[(fixture.HEADWORDS_U10,10),(fixture.HEADWORDS_U09,9),(fixture.ISOLATED_U08,8),(fixture.HEADWORDS_U05,5),(fixture.HEADWORDS_U04,4),(fixture.EMBARRASSING_U03,3),(fixture.NYLON_U24,24),(fixture.HEADWORDS_U23,23),(fixture.DISGUSTING_U22,22),(fixture.PAGE228_U21,21),(fixture.AVENGE_U23,23)]
+        increments=[(fixture.HEADWORDS_U11,11),(fixture.HEADWORDS_U10,10),(fixture.HEADWORDS_U09,9),(fixture.ISOLATED_U08,8),(fixture.HEADWORDS_U05,5),(fixture.HEADWORDS_U04,4),(fixture.EMBARRASSING_U03,3),(fixture.NYLON_U24,24),(fixture.HEADWORDS_U23,23),(fixture.DISGUSTING_U22,22),(fixture.PAGE228_U21,21),(fixture.AVENGE_U23,23)]
         successors=[]
         for layer,unit in increments:
             self.check_increment(layer,unit,successors)
