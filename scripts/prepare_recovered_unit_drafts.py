@@ -8,6 +8,7 @@ import unicodedata
 from pathlib import Path
 
 from build_text_unit import build
+from lv4_published_fixture import project as before_lv4
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFTS = ROOT / "scripts/drafts/recovered-units"
@@ -83,8 +84,15 @@ def prepare_source(transcript, words):
                                   for p in transcript["pages"] if p.get("notes")]}
 
 
+def recovered_dictionary():
+    # These transcripts predate the LV4 imports. A newly added word such as
+    # dependable must not retroactively assign an ID to an accepted LV3 row.
+    path = "public/data/v1/words.json"
+    return json.loads(before_lv4(ROOT, path, (ROOT / path).read_bytes()))
+
+
 def prepare(check=False):
-    words = json.loads((ROOT / "public/data/v1/words.json").read_text(encoding="utf-8"))
+    words = recovered_dictionary()
     # This is the historical pre-integration plan, even after the starter expands.
     baseline = json.loads((ROOT / "scripts/fixtures/recovered-unit-integration-baseline.json").read_text(encoding="utf-8"))
     additions = set(baseline["additionalWordIds"])
