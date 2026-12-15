@@ -26,6 +26,8 @@ EMBARRASSING_U03=('docs/issue60/w1/lv4-u03-embarrassing.json','39db2963e3dfd91c2
 LAYERS.insert(0,EMBARRASSING_U03)
 HEADWORDS_U04=('docs/issue60/w1/lv4-u04-essentially-accomplished.json','66507d7f406a79e52bd6bfb8da191488f067bbb3f398400731f0c72d9348f94d')
 LAYERS.insert(0,HEADWORDS_U04)
+HEADWORDS_U05=('docs/issue60/w1/lv4-u05-headwords.json','8beedf91ce7e6a8162d9d842930d374c81884e9bf23a42b7d9874de4a7a017d9')
+LAYERS.insert(0,HEADWORDS_U05)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
