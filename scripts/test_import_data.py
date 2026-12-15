@@ -1,7 +1,46 @@
 import tempfile
 import unittest
 from pathlib import Path
-from import_data import content_hash, parse_media, parse_words, parse_examples
+
+from openpyxl import Workbook
+
+from import_data import content_hash, parse_media, parse_words, parse_examples, parse_senses
+
+
+class SenseRequiredFieldsTest(unittest.TestCase):
+    def setUp(self):
+        book = Workbook()
+        self.addCleanup(book.close)
+        self.sheet = book.active
+        self.sheet.append(["sense_id", "word_id", "word", "sense_pos", "meaning_zh"])
+
+    def test_reports_each_incomplete_row_and_all_missing_fields_without_cell_text(self):
+        self.sheet.append(["W000001-1", "W000001", "private example", "  ", "甲"])
+        self.sheet.append([None])
+        self.sheet.append(["W000002-1", "W000002", "two", "n.", "乙"])
+        self.sheet.append(["W000003-1", None, None, "v.", " "])
+        self.sheet.append(["義項唯一鍵（填表說明）"])
+        with self.assertRaises(SystemExit) as error:
+            parse_senses(self.sheet)
+        messages = str(error.exception).splitlines()
+        self.assertEqual(len(messages), 2)
+        self.assertRegex(messages[0], r"第 2 列.*W000001-1.*sense_pos")
+        self.assertRegex(messages[1], r"第 5 列.*W000003-1.*word_id.*word.*meaning_zh")
+        self.assertNotIn("private example", str(error.exception))
+
+    def test_incomplete_row_still_reserves_its_id(self):
+        self.sheet.append(["W000001-1", "W000001", "one", None, "甲"])
+        self.sheet.append(["W000001-1", "W000001", "one", "n.", "甲"])
+        with self.assertRaisesRegex(SystemExit, "sense_id 重複"):
+            parse_senses(self.sheet)
+
+    def test_complete_senses_keep_order_and_default_draft_status(self):
+        self.sheet.append(["W000001-10", "W000001", "one", "n.", "甲"])
+        self.sheet.append(["W000001-2", "W000001", "one", "adj.", "乙"])
+        self.sheet.append(["義項唯一鍵（填表說明）"])
+        result = parse_senses(self.sheet)
+        self.assertEqual([(r["senseOrder"], r["sensePos"], r["status"]) for r in result],
+                         [(2, "adj.", "draft"), (10, "n.", "draft")])
 
 
 class ContentHashTest(unittest.TestCase):
