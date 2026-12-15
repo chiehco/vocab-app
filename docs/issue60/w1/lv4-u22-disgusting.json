@@ -1,0 +1,362 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 22,
+  "sourcePage": 237,
+  "sourceLfSha256": "825a5aa0389bf1fdb52fafd3b33e246bf5c1ed5b8ae7b0d729d61c03f3f9aa5e",
+  "links": [
+    {
+      "learningItemId": "LI-LV4U22-V011",
+      "word": "disgusting",
+      "wordId": "W006547"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "75df8e851f66654ab39ea057882b819e6a410ec3dabeb1429f54e72763c2bbf0",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6125,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006547",
+            "word": "disgusting",
+            "wordVariants": [
+              "disgusting"
+            ],
+            "level": "LV4",
+            "pos": "a.",
+            "posAll": [
+              "a."
+            ],
+            "meaningZh": "令人厭惡的（修飾事物）",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U22 p237；沿用既有source_checked教材稿；LI-LV4U22-V011；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "862a62307893b2d106d3d0db1c77192e8af80abad5fb8171f47e0347252f6871"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "21cf58b288078089c1e15054a435db6ade248ec8d49e3f0b497eec98b96daa55",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6125,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006547",
+            "word": "disgusting",
+            "variants": [
+              "disgusting"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "d7dc758f2245bc4caa619a5108abfb3664f6895c905f894ecf591352d51b501a"
+    },
+    "src/features/direct/curriculumLV4Unit22.json": {
+      "beforeHash": "4214621ffe933831dcb2b7777b6ac6791a9f3afa588fc5d0576ab487dc38a863",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U22-V011"
+          },
+          "field": "lexemeRef",
+          "before": "disgusting",
+          "after": "W006547"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U22-V011"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006547"
+        }
+      ],
+      "afterHash": "b05b994ec2da0e6eea8f9111d63896e7a7e67b98b21d8fe3cdd1e1ba17de820c"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "59565d05d98e17b2f1bc6cb1cfbfa8264b3ab700fef137223574b1e6d731ebdc",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T20:05:46Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6128,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "75df8e851f66654ab39ea057882b819e6a410ec3dabeb1429f54e72763c2bbf0",
+        "contentHash": "f97898bb5938a53efb07323c285418d130bde875ccea19dc755e5ec8b1c5412e",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "82f81d04cea4a23fe3a166dacd05f03b5eb4358f290aeb21ab3e080bb655bee8"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "22573383c62f69b214c36a65b8372c7e1f83ac05bfb49c07651f3b52ce72f661",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5834,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006547",
+            "word": "disgusting",
+            "wordVariants": [
+              "disgusting"
+            ],
+            "level": "LV4",
+            "pos": "a.",
+            "posAll": [
+              "a."
+            ],
+            "meaningZh": "令人厭惡的（修飾事物）",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U22 p237；沿用既有source_checked教材稿；LI-LV4U22-V011；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T20:05:46Z",
+        "counts": {
+          "words": 5837,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:a16ea99e342e5255318cf8b2ecc41e25ee49040d3f19360f094188bb96e5b236",
+        "contentHash": "sa:c4bbe15efc6b8cd8ba9a35bb30c4604d51d1f57c133ccaa39468cb1d1156dbbb"
+      },
+      "afterHash": "ab80f55376155ff352489817ec2ed3b2253e3eaf2de10dcc1331fa910159018a"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003250",
+      "W003256",
+      "W003258",
+      "W003290",
+      "W003291",
+      "W003294",
+      "W003293",
+      "W003295",
+      "W003304",
+      "W006546",
+      "W003329",
+      "W003353",
+      "W003399",
+      "W003405",
+      "W003408",
+      "W003409",
+      "W003413",
+      "W003922",
+      "W003414",
+      "W003422",
+      "W003444",
+      "W003457",
+      "W003463",
+      "W003464",
+      "W003478",
+      "W003489",
+      "W003494",
+      "W003495",
+      "W003497",
+      "W003509",
+      "W003533",
+      "W003540",
+      "W003549",
+      "W003452",
+      "W003663",
+      "W003745",
+      "W003806",
+      "W003902",
+      "W003881",
+      "W003953",
+      "W003059",
+      "W003493",
+      "W003722",
+      "W003241",
+      "W003155",
+      "W002164",
+      "W002403",
+      "W004813",
+      "W005510",
+      "W004297",
+      "W001462",
+      "W001531",
+      "W004136",
+      "W003296",
+      "W001233",
+      "W004267",
+      "W002251",
+      "W000224",
+      "W004383",
+      "W001226",
+      "W000210",
+      "W005086",
+      "W003554",
+      "W004396",
+      "W000158",
+      "W001397",
+      "W004100",
+      "W004416",
+      "W004415",
+      "W001051",
+      "W000370",
+      "W001717",
+      "W002750",
+      "W000408",
+      "W005942",
+      "W002417",
+      "W002416",
+      "W001755",
+      "W004899",
+      "W002310",
+      "W005717",
+      "W004601",
+      "W000829",
+      "W003693",
+      "W003694",
+      "W002761",
+      "W004366",
+      "W002203"
+    ],
+    "afterWordIds": [
+      "W003250",
+      "W003256",
+      "W003258",
+      "W003290",
+      "W003291",
+      "W003294",
+      "W003293",
+      "W003295",
+      "W003304",
+      "W006546",
+      "W006547",
+      "W003329",
+      "W003353",
+      "W003399",
+      "W003405",
+      "W003408",
+      "W003409",
+      "W003413",
+      "W003922",
+      "W003414",
+      "W003422",
+      "W003444",
+      "W003457",
+      "W003463",
+      "W003464",
+      "W003478",
+      "W003489",
+      "W003494",
+      "W003495",
+      "W003497",
+      "W003509",
+      "W003533",
+      "W003540",
+      "W003549",
+      "W003452",
+      "W003663",
+      "W003745",
+      "W003806",
+      "W003902",
+      "W003881",
+      "W003953",
+      "W003059",
+      "W003493",
+      "W003722",
+      "W003241",
+      "W003155",
+      "W002164",
+      "W002403",
+      "W004813",
+      "W005510",
+      "W004297",
+      "W001462",
+      "W001531",
+      "W004136",
+      "W003296",
+      "W001233",
+      "W004267",
+      "W002251",
+      "W000224",
+      "W004383",
+      "W001226",
+      "W000210",
+      "W005086",
+      "W003554",
+      "W004396",
+      "W000158",
+      "W001397",
+      "W004100",
+      "W004416",
+      "W004415",
+      "W001051",
+      "W000370",
+      "W001717",
+      "W002750",
+      "W000408",
+      "W005942",
+      "W002417",
+      "W002416",
+      "W001755",
+      "W004899",
+      "W002310",
+      "W005717",
+      "W004601",
+      "W000829",
+      "W003693",
+      "W003694",
+      "W002761",
+      "W004366",
+      "W002203"
+    ]
+  }
+}
