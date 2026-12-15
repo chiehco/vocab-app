@@ -3,6 +3,7 @@ import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
+import unit10 from "../../scripts/sources/LV4Unit10.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
@@ -153,6 +154,44 @@ describe("LV4 U05 ambiguous dictionary choices", () => {
     expect(selected).not.toContain(second);
     const other = { ...first, meaningZh: "終於" };
     expect(pickDistractors(second, [other])).toEqual([other]);
+  });
+});
+
+describe("LV4 U10 adjective choices", () => {
+  const pairs = [
+    ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的"],
+    ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的"],
+  ];
+
+  it("distinguishes the printed related adjectives from the full dictionary labels", () => {
+    expect(unit10.related.filter(r => ["complicated", "dependable"].includes(r.parentWord))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [106, "complicated", "complex", "複雜的"],
+      [107, "dependable", "reliable", "可依賴的"],
+    ]);
+  });
+
+  it.each(pairs)("keeps %s (%s) apart from %s (%s) in both directions", (a, first, b, second) => {
+    const left = { ...word("L", a), meaningZh: first };
+    const right = { ...word("R", b), meaningZh: second };
+    const others = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
+    for (const [target, peer] of [[left, right], [right, left]]) {
+      const preferred = [relation(target.word, peer.word)];
+      const short = [peer, ...others.slice(0, 2)];
+      expect(buildChoiceQuestion(target, short)).toBeNull();
+      expect(buildChoiceQuestion(target, short, preferred)).toBeNull();
+      expect(pickExamDistractors(target, [peer, ...others], preferred)).toEqual(expect.arrayContaining(others));
+      const extra = word("X", "exam");
+      const chosen = pickExamDistractors(extra, [target, peer, ...others], [
+        relation(extra.word, target.word), relation(extra.word, peer.word),
+      ]);
+      expect(chosen[0]).toBe(target);
+      expect(chosen).not.toContain(peer);
+    }
+    expect(left.meaningZh).toBe(first);
+    expect(right.meaningZh).toBe(second);
+    const other = { ...right, meaningZh: b === "complex" ? "綜合體" : "確實的" };
+    expect(pickDistractors(left, [other])).toEqual([other]);
   });
 });
 
