@@ -7,10 +7,10 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU05Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU05Text, beforeIsolatedU08Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
-const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const text = (path: string) => beforeIsolatedU08Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
 const full = 'public/data/v1/words.json';
 const starter = 'public/data/v1/sa-pack.json';

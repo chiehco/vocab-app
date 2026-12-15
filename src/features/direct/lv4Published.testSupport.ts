@@ -1,3 +1,4 @@
+import isolatedU08 from '../../../docs/issue60/w1/lv4-u08-isolated.json';
 import headwordsU05 from '../../../docs/issue60/w1/lv4-u05-headwords.json';
 import headwordsU04 from '../../../docs/issue60/w1/lv4-u04-essentially-accomplished.json';
 import embarrassingU03 from '../../../docs/issue60/w1/lv4-u03-embarrassing.json';
@@ -103,7 +104,9 @@ const nylonU24Pin='29533cd2308002d93aef057bbb97571fdd1daebfc1980c23001b25a243b8e
 const embarrassingU03Pin='39db2963e3dfd91c2cb5e291a59317010593d84d85b0e3821d7a59169a992e83';
 const headwordsU04Pin='66507d7f406a79e52bd6bfb8da191488f067bbb3f398400731f0c72d9348f94d';
 const headwordsU05Pin='8beedf91ce7e6a8162d9d842930d374c81884e9bf23a42b7d9874de4a7a017d9';
-const layers=[{unit:36,manifest:headwordsU05,pin:headwordsU05Pin},
+const isolatedU08Pin='e40b6a731a22a7b1f64d293e459dfc1624bc6f99833ed429c0ab9fd3ebf654a6';
+const layers=[{unit:37,manifest:isolatedU08,pin:isolatedU08Pin},
+ {unit:36,manifest:headwordsU05,pin:headwordsU05Pin},
  {unit:35,manifest:headwordsU04,pin:headwordsU04Pin},
  {unit:34,manifest:embarrassingU03,pin:embarrassingU03Pin},
  {unit:33,manifest:nylonU24,pin:nylonU24Pin},
@@ -273,6 +276,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeIsolatedU08Text(path:string,text:string):string{
+ return beforeIncrement(path,text,36);
+}
 export function beforeHeadwordsU05Text(path:string,text:string):string{
  return beforeIncrement(path,text,35);
 }
@@ -327,6 +333,7 @@ const singleHeadwordLayers = [
  [embarrassingU03,embarrassingU03Pin],
  [headwordsU04,headwordsU04Pin],
  [headwordsU05,headwordsU05Pin],
+ [isolatedU08,isolatedU08Pin],
  [nylonU24,nylonU24Pin],
 ] as const;
 function singleHeadwordLayer(unit:number){
