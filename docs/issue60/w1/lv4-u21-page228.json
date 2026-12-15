@@ -1,0 +1,433 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 21,
+  "sourcePage": 228,
+  "sourceLfSha256": "c19f305206b50a2f6e6d8714f98cdff93e24850b861cc580d9ed98ad33eb1a33",
+  "links": [
+    {
+      "learningItemId": "LI-LV4U21-V017",
+      "word": "bankruptcy",
+      "wordId": "W006521"
+    },
+    {
+      "learningItemId": "LI-LV4U21-V019",
+      "word": "penniless",
+      "wordId": "W006522"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "1b9bbf5aea7104483a74b90f7f325b30106b62a8b46e77ce34b9135a0cb86308",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6122,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006521",
+            "word": "bankruptcy",
+            "wordVariants": [
+              "bankruptcy"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "破產",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U21 p228；沿用既有source_checked教材稿；LI-LV4U21-V017；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6123,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006522",
+            "word": "penniless",
+            "wordVariants": [
+              "penniless"
+            ],
+            "level": "LV4",
+            "pos": "a.",
+            "posAll": [
+              "a."
+            ],
+            "meaningZh": "身無分文的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U21 p228；沿用既有source_checked教材稿；LI-LV4U21-V019；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "75df8e851f66654ab39ea057882b819e6a410ec3dabeb1429f54e72763c2bbf0"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "0840cfda979fa7d2e7b8be9a7b7574ed0c3801d8e34056f87d3b45f0ede02a64",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6122,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006521",
+            "word": "bankruptcy",
+            "variants": [
+              "bankruptcy"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6123,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006522",
+            "word": "penniless",
+            "variants": [
+              "penniless"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "21cf58b288078089c1e15054a435db6ade248ec8d49e3f0b497eec98b96daa55"
+    },
+    "src/features/direct/curriculumLV4Unit21.json": {
+      "beforeHash": "1fc988885fad4944d728c0449eb0ab65fa83e3e94dd6d5e8debbc1c13a96cbbb",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U21-V017"
+          },
+          "field": "lexemeRef",
+          "before": "bankruptcy",
+          "after": "W006521"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U21-V017"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006521"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U21-V019"
+          },
+          "field": "lexemeRef",
+          "before": "penniless",
+          "after": "W006522"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U21-V019"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006522"
+        }
+      ],
+      "afterHash": "8d514cc61a6a8e69980c1ee3c0d5e4299e02fc3af4df9f7a3a2bae92ecb0acb4"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "da45a761eb5d254be282eb874daa81a81ff4c4f229ae85f91f5d2fe07a35378d",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T19:09:28Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6126,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "1b9bbf5aea7104483a74b90f7f325b30106b62a8b46e77ce34b9135a0cb86308",
+        "contentHash": "f375ac32d97c27a74a49da39aad2b4558440e416c4cf3f6b9fa52003f2af61ad",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "59565d05d98e17b2f1bc6cb1cfbfa8264b3ab700fef137223574b1e6d731ebdc"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "4468d3b6435e200f21a2ae573489df196c06737d0603d01e295045fcde750c28",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5831,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006521",
+            "word": "bankruptcy",
+            "wordVariants": [
+              "bankruptcy"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "破產",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U21 p228；沿用既有source_checked教材稿；LI-LV4U21-V017；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5832,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006522",
+            "word": "penniless",
+            "wordVariants": [
+              "penniless"
+            ],
+            "level": "LV4",
+            "pos": "a.",
+            "posAll": [
+              "a."
+            ],
+            "meaningZh": "身無分文的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U21 p228；沿用既有source_checked教材稿；LI-LV4U21-V019；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T19:09:28Z",
+        "counts": {
+          "words": 5835,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:b06a191e4fee18487c77ea81e5838ba27d37e2b3b1ad298ba03abdc9ac14b15d",
+        "contentHash": "sa:76a5f4771355e99b88e73e4b70ddb2761b8c432e653fcf3cabb5ac829aac9e29"
+      },
+      "afterHash": "22573383c62f69b214c36a65b8372c7e1f83ac05bfb49c07651f3b52ce72f661"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W004006",
+      "W003471",
+      "W003898",
+      "W004001",
+      "W003576",
+      "W003018",
+      "W003028",
+      "W003029",
+      "W003051",
+      "W003062",
+      "W003157",
+      "W003449",
+      "W003990",
+      "W003088",
+      "W003091",
+      "W003113",
+      "W003094",
+      "W003100",
+      "W003102",
+      "W003104",
+      "W003999",
+      "W003121",
+      "W003129",
+      "W003156",
+      "W003188",
+      "W003190",
+      "W003228",
+      "W003235",
+      "W003975",
+      "W003897",
+      "W003982",
+      "W003724",
+      "W003633",
+      "W003319",
+      "W003041",
+      "W003124",
+      "W003117",
+      "W003158",
+      "W003577",
+      "W003803",
+      "W003565",
+      "W003458",
+      "W003410",
+      "W002238",
+      "W003872",
+      "W004425",
+      "W002544",
+      "W002801",
+      "W000817",
+      "W001007",
+      "W004021",
+      "W002011",
+      "W002034",
+      "W000044",
+      "W002058",
+      "W002089",
+      "W004999",
+      "W002802",
+      "W002776",
+      "W004096",
+      "W001555",
+      "W004646",
+      "W005190",
+      "W004142",
+      "W004247",
+      "W002954",
+      "W001120",
+      "W003603",
+      "W004961",
+      "W001902",
+      "W003869",
+      "W002435",
+      "W001891",
+      "W000789",
+      "W003546",
+      "W005086",
+      "W003411"
+    ],
+    "afterWordIds": [
+      "W004006",
+      "W003471",
+      "W003898",
+      "W004001",
+      "W003576",
+      "W003018",
+      "W003028",
+      "W003029",
+      "W003051",
+      "W003062",
+      "W003157",
+      "W003449",
+      "W003990",
+      "W003088",
+      "W003091",
+      "W006521",
+      "W003113",
+      "W006522",
+      "W003094",
+      "W003100",
+      "W003102",
+      "W003104",
+      "W003999",
+      "W003121",
+      "W003129",
+      "W003156",
+      "W003188",
+      "W003190",
+      "W003228",
+      "W003235",
+      "W003975",
+      "W003897",
+      "W003982",
+      "W003724",
+      "W003633",
+      "W003319",
+      "W003041",
+      "W003124",
+      "W003117",
+      "W003158",
+      "W003577",
+      "W003803",
+      "W003565",
+      "W003458",
+      "W003410",
+      "W002238",
+      "W003872",
+      "W004425",
+      "W002544",
+      "W002801",
+      "W000817",
+      "W001007",
+      "W004021",
+      "W002011",
+      "W002034",
+      "W000044",
+      "W002058",
+      "W002089",
+      "W004999",
+      "W002802",
+      "W002776",
+      "W004096",
+      "W001555",
+      "W004646",
+      "W005190",
+      "W004142",
+      "W004247",
+      "W002954",
+      "W001120",
+      "W003603",
+      "W004961",
+      "W001902",
+      "W003869",
+      "W002435",
+      "W001891",
+      "W000789",
+      "W003546",
+      "W005086",
+      "W003411"
+    ]
+  }
+}

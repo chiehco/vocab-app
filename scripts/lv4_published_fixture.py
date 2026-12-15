@@ -14,6 +14,8 @@ SHARED_U21=('docs/issue60/w1/lv4-u21-shared-word.json','2bd8a35d757e2b14e5b7caca
 LAYERS.insert(0,SHARED_U21)
 AVENGE_U23=('docs/issue60/w1/lv4-u23-avenge.json','2f2f8541452d3951f384ef9e0899334e5448b0828ae59dfdd0f9ed10384943cc')
 LAYERS.insert(0,AVENGE_U23)
+PAGE228_U21=('docs/issue60/w1/lv4-u21-page228.json','eb202f1adae57c72baa6ec9d7547f37bc7dccae2febe03c7434bfea23868a9a7')
+LAYERS.insert(0,PAGE228_U21)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
