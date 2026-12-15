@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import proof from '../../../docs/issue60/w1/lv4-u23-avenge.json';
-import { beforeAvengeU23Text, beforePage228Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeAvengeU23Text, beforeHeadwordsU23PracticeIds, beforePage228Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
 import { templateGroup, unitItems } from './model';
@@ -33,13 +33,14 @@ it('links only the unnumbered page 248 headword and keeps it read-only', () => {
 });
 
 it('retains revenge and inserts avenge between the same two existing cards', () => {
-  const ids = groupWordIds(templateGroup(23, 'LV4'));
+  const ids = beforeHeadwordsU23PracticeIds(groupWordIds(templateGroup(23, 'LV4')));
   const { beforeWordIds, afterWordIds } = proof.practiceProjection;
   expect(beforeWordIds).toHaveLength(94);
   expect(ids).toEqual([...beforeWordIds.slice(0, 7), wordId, ...beforeWordIds.slice(7)]);
   expect(ids.slice(6, 9)).toEqual(['W003860', wordId, 'W003895']);
   expect(ids).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 23)!.wordIds).toEqual(ids);
+  const live = unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 23)!.wordIds;
+  expect(beforeHeadwordsU23PracticeIds(live)).toEqual(ids);
   expect(beforeSharedU21PracticeIds(23, ids)).toEqual(beforeWordIds);
   expect(() => beforeSharedU21PracticeIds(23, ids.filter(id => id !== 'W003860'))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(23, [...ids, wordId])).toThrow('unrecorded');

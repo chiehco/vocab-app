@@ -1,0 +1,429 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 23,
+  "sourceLfSha256": "03c1203910cde4b369f91904d8ff7eebc1592d972d7d5951dd40818a9bc54181",
+  "links": [
+    {
+      "sourcePage": 252,
+      "learningItemId": "LI-LV4U23-V024",
+      "word": "cyclone",
+      "wordId": "W006578"
+    },
+    {
+      "sourcePage": 253,
+      "learningItemId": "LI-LV4U23-V032",
+      "word": "stocking",
+      "wordId": "W003923"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "862a62307893b2d106d3d0db1c77192e8af80abad5fb8171f47e0347252f6871",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6128,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006578",
+            "word": "cyclone",
+            "wordVariants": [
+              "cyclone"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "旋風；氣旋",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U23 p252；沿用既有source_checked教材稿；LI-LV4U23-V024；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "a0d31f0b4703190ad94013d28e6a6a42e19e5f7de6a8d9eec8bf245c1e838ffa"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "d7dc758f2245bc4caa619a5108abfb3664f6895c905f894ecf591352d51b501a",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6128,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006578",
+            "word": "cyclone",
+            "variants": [
+              "cyclone"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "26a7b2725a09f4c53cd12d4ba73bb82e2be89981768c724698f42be2bfb2dee3"
+    },
+    "src/features/direct/curriculumLV4Unit23.json": {
+      "beforeHash": "d60ac89d0fdc8e7b6190a8738bdd78c984682f639e9514939d1b9037da92bfdc",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U23-V024"
+          },
+          "field": "lexemeRef",
+          "before": "cyclone",
+          "after": "W006578"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U23-V024"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006578"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U23-V032"
+          },
+          "field": "lexemeRef",
+          "before": "stocking",
+          "after": "W003923"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U23-V032"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W003923"
+        }
+      ],
+      "afterHash": "6e2ff71c4b47769a239020b34d7d322e80c2d94e63d9e410b2b8e100eb373530"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "82f81d04cea4a23fe3a166dacd05f03b5eb4358f290aeb21ab3e080bb655bee8",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T20:25:05Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6129,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "862a62307893b2d106d3d0db1c77192e8af80abad5fb8171f47e0347252f6871",
+        "contentHash": "a86ab084b0c8bcc4b8fb49b2ddeec929c942aadada7cb57b0a7293fb01591e07",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "ec6d048c422801bd7ddd9cccc41995ccf0f8a9009b5b696f21a6e909c5aed7a4"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "ab80f55376155ff352489817ec2ed3b2253e3eaf2de10dcc1331fa910159018a",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5837,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006578",
+            "word": "cyclone",
+            "wordVariants": [
+              "cyclone"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "旋風；氣旋",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U23 p252；沿用既有source_checked教材稿；LI-LV4U23-V024；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 3768,
+          "key": "wordId",
+          "row": {
+            "wordId": "W003923",
+            "word": "stocking(s)",
+            "wordVariants": [
+              "stocking",
+              "stockings"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "長襪；馬足水腫；絲襪；球襪",
+            "meaningEn": "close-fitting hosiery to cover the foot and leg; come in matched pairs (usually used in the plural); the activity of supplying a stock of something",
+            "usagePattern": "a/the stocking; stocking of N",
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": "stocking(s)",
+            "isCore": true,
+            "sourceNote": "高中英文參考詞彙表（111學年度起適用，大考中心）",
+            "status": "draft",
+            "usagePatternZh": "一隻長襪；……的長襪"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T20:25:05Z",
+        "counts": {
+          "words": 5838,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:00f562d1c8b2dde2e74f6d2dc6a9b9f3aa908d7fdb5d7b90c5b074bbd74934d2",
+        "contentHash": "sa:2adca213b90c2d7d576d28fb88cac4649bfec32269dc3cb81ce3315461f4a14e"
+      },
+      "afterHash": "2d5a386eab43df4bafb14ad2a8887013a08b15315d1c31734ee02632cb2970cb"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003618",
+      "W003622",
+      "W003639",
+      "W003945",
+      "W003670",
+      "W003815",
+      "W003860",
+      "W006576",
+      "W003895",
+      "W003896",
+      "W003904",
+      "W003932",
+      "W003933",
+      "W003638",
+      "W003983",
+      "W003985",
+      "W003137",
+      "W003995",
+      "W003220",
+      "W003811",
+      "W006577",
+      "W003251",
+      "W003503",
+      "W003323",
+      "W003402",
+      "W003976",
+      "W003888",
+      "W003892",
+      "W003341",
+      "W003090",
+      "W003749",
+      "W003504",
+      "W003578",
+      "W003925",
+      "W003231",
+      "W003606",
+      "W003823",
+      "W003921",
+      "W003977",
+      "W003643",
+      "W003488",
+      "W003125",
+      "W003941",
+      "W003287",
+      "W003492",
+      "W005206",
+      "W005680",
+      "W004767",
+      "W001567",
+      "W000570",
+      "W005595",
+      "W000776",
+      "W000777",
+      "W003086",
+      "W004398",
+      "W004703",
+      "W003742",
+      "W001238",
+      "W005902",
+      "W002589",
+      "W002538",
+      "W000891",
+      "W002174",
+      "W000936",
+      "W002138",
+      "W001927",
+      "W002461",
+      "W001200",
+      "W002591",
+      "W005441",
+      "W005834",
+      "W003755",
+      "W001937",
+      "W005931",
+      "W004324",
+      "W001347",
+      "W005353",
+      "W005352",
+      "W004086",
+      "W003764",
+      "W004115",
+      "W004820",
+      "W005739",
+      "W005814",
+      "W004077",
+      "W001796",
+      "W000460",
+      "W005981",
+      "W002859",
+      "W001441",
+      "W002793",
+      "W003155",
+      "W001552",
+      "W005653",
+      "W005623"
+    ],
+    "afterWordIds": [
+      "W003618",
+      "W003622",
+      "W003639",
+      "W003945",
+      "W003670",
+      "W003815",
+      "W003860",
+      "W006576",
+      "W003895",
+      "W003896",
+      "W003904",
+      "W003932",
+      "W003933",
+      "W003638",
+      "W003983",
+      "W003985",
+      "W003137",
+      "W003995",
+      "W003220",
+      "W003811",
+      "W006577",
+      "W003251",
+      "W003503",
+      "W006578",
+      "W003323",
+      "W003402",
+      "W003976",
+      "W003888",
+      "W003892",
+      "W003341",
+      "W003090",
+      "W003923",
+      "W003749",
+      "W003504",
+      "W003578",
+      "W003925",
+      "W003231",
+      "W003606",
+      "W003823",
+      "W003921",
+      "W003977",
+      "W003643",
+      "W003488",
+      "W003125",
+      "W003941",
+      "W003287",
+      "W003492",
+      "W005206",
+      "W005680",
+      "W004767",
+      "W001567",
+      "W000570",
+      "W005595",
+      "W000776",
+      "W000777",
+      "W003086",
+      "W004398",
+      "W004703",
+      "W003742",
+      "W001238",
+      "W005902",
+      "W002589",
+      "W002538",
+      "W000891",
+      "W002174",
+      "W000936",
+      "W002138",
+      "W001927",
+      "W002461",
+      "W001200",
+      "W002591",
+      "W005441",
+      "W005834",
+      "W003755",
+      "W001937",
+      "W005931",
+      "W004324",
+      "W001347",
+      "W005353",
+      "W005352",
+      "W004086",
+      "W003764",
+      "W004115",
+      "W004820",
+      "W005739",
+      "W005814",
+      "W004077",
+      "W001796",
+      "W000460",
+      "W005981",
+      "W002859",
+      "W001441",
+      "W002793",
+      "W003155",
+      "W001552",
+      "W005653",
+      "W005623"
+    ]
+  }
+}
