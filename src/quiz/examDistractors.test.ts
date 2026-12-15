@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
+import { pickDistractors } from "./distractors";
 import { pickExamDistractors } from "./examDistractors";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
@@ -35,6 +36,51 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
     status: "draft",
   };
 }
+
+describe("distinct quiz options", () => {
+  it("excludes shared spellings in either direction even without exam relations", () => {
+    const single = word("W001062", "backward");
+    const combined = { ...word("W001063", "backward/backwards"), wordVariants: ["backward", "backwards"] };
+    const safe = word("S", "safe", "LV6");
+    for (const target of [single, combined]) {
+      expect(pickDistractors(target, [single, combined, safe])).toEqual([safe]);
+    }
+  });
+
+  it("rejects a collision with an earlier choice in the same tier, then fills from later tiers", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha"), wordVariants: ["shared"] };
+    const b = { ...word("B", "beta"), wordVariants: ["ＳＨＡＲＥＤ"] };
+    const c = word("C", "gamma", "LV4");
+    const d = word("D", "delta", "LV6");
+    const choices = pickDistractors(target, [a, b, c, d]);
+    expect([a, b]).toContain(choices[0]);
+    expect(choices.slice(1)).toEqual([c, d]);
+  });
+
+  it("rejects blank or equivalent labels and repeated IDs for both pickers", () => {
+    const target = { ...word("T", "target"), meaningZh: "向前" };
+    const invalid = [
+      word("T", "renamed"), word("A", "ＴＡＲＧＥＴ"), word("B", "\u200b"),
+      { ...word("C", "blank"), meaningZh: "\u200d " },
+      { ...word("D", "same"), meaningZh: " 向\u200b前 " },
+    ];
+    const safe = word("S", "safe");
+    const pool = [...invalid, safe];
+    expect(pickDistractors(target, pool)).toEqual([safe]);
+    expect(pickExamDistractors(target, pool, invalid.map(w => relation("target", w.word)))).toEqual([safe]);
+  });
+
+  it("keeps the original curated label while excluding an equivalent fallback", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha", "LV6"), meaningZh: " 甲　乙 " };
+    const b = { ...word("B", "beta"), meaningZh: "甲  乙" };
+    const safe = word("S", "safe");
+    const result = pickExamDistractors(target, [a, b, safe], [relation("target", "alpha")]);
+    expect(result).toEqual([a, safe]);
+    expect(result[0].meaningZh).toBe(" 甲　乙 ");
+  });
+});
 
 describe("pickExamDistractors", () => {
   it("puts curated exam distractors first", () => {

@@ -29,37 +29,15 @@ export function pickExamDistractors(
   // Include the target even when the caller supplies only distractor candidates.
   const lookup = wordLookup([target, ...allWords]);
   const targetForms = new Set(normalizedForms(target));
-  const picked: WordRecord[] = [];
-  const used = new Set<string>(targetForms);
-  const meanings = new Set([(target.meaningZh ?? "").trim()]);
-
-  const eligible = (w: WordRecord): boolean => {
-    const meaning = w.meaningZh?.trim();
-    return !!w.word.trim() && !!meaning && !meanings.has(meaning)
-      && !normalizedForms(w).some((form) => !!form && used.has(form));
-  };
-  const add = (w: WordRecord): void => {
-    const meaning = w.meaningZh?.trim();
-    if (!meaning) return;
-    picked.push(w);
-    for (const form of normalizedForms(w)) used.add(form);
-    meanings.add(meaning);
-  };
+  const preferred: WordRecord[] = [];
 
   for (const relation of relations) {
     if (relation.relationType !== "exam_distractor") continue;
     const sourceForm = relation.word.trim().toLowerCase();
     if (!targetForms.has(sourceForm) || lookup.get(sourceForm)?.wordId !== target.wordId) continue;
     const related = lookup.get(relation.relatedWord.trim().toLowerCase());
-    if (!related || !eligible(related)) continue;
-    add(related);
-    if (picked.length >= count) return picked;
+    if (related) preferred.push(related);
   }
 
-  while (picked.length < count) {
-    const fallback = pickDistractors(target, allWords.filter(eligible), 1)[0];
-    if (!fallback) break;
-    add(fallback);
-  }
-  return picked;
+  return pickDistractors(target, allWords, count, preferred);
 }
