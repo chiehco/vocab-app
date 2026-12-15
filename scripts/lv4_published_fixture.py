@@ -22,6 +22,8 @@ HEADWORDS_U23=('docs/issue60/w1/lv4-u23-cyclone-stocking.json','72ed072d2b0251c8
 LAYERS.insert(0,HEADWORDS_U23)
 NYLON_U24=('docs/issue60/w1/lv4-u24-nylon.json','29533cd2308002d93aef057bbb97571fdd1daebfc1980c23001b25a243b8ecf9')
 LAYERS.insert(0,NYLON_U24)
+EMBARRASSING_U03=('docs/issue60/w1/lv4-u03-embarrassing.json','39db2963e3dfd91c2cb5e291a59317010593d84d85b0e3821d7a59169a992e83')
+LAYERS.insert(0,EMBARRASSING_U03)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

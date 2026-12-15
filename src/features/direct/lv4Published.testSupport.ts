@@ -1,3 +1,4 @@
+import embarrassingU03 from '../../../docs/issue60/w1/lv4-u03-embarrassing.json';
 import nylonU24 from '../../../docs/issue60/w1/lv4-u24-nylon.json';
 import headwordsU23 from '../../../docs/issue60/w1/lv4-u23-cyclone-stocking.json';
 import disgustingU22 from '../../../docs/issue60/w1/lv4-u22-disgusting.json';
@@ -97,7 +98,9 @@ const page228Pin='eb202f1adae57c72baa6ec9d7547f37bc7dccae2febe03c7434bfea23868a9
 const disgustingU22Pin='9e6167385e9d2a0cb728a80ba7d68fc5b068e3efb4512d61acae25d9ec2b6486';
 const headwordsU23Pin='72ed072d2b0251c89436b1bf3a147916ee7ac7ecfbb0c17a6915912dce47cfe5';
 const nylonU24Pin='29533cd2308002d93aef057bbb97571fdd1daebfc1980c23001b25a243b8ecf9';
-const layers=[{unit:33,manifest:nylonU24,pin:nylonU24Pin},
+const embarrassingU03Pin='39db2963e3dfd91c2cb5e291a59317010593d84d85b0e3821d7a59169a992e83';
+const layers=[{unit:34,manifest:embarrassingU03,pin:embarrassingU03Pin},
+ {unit:33,manifest:nylonU24,pin:nylonU24Pin},
  {unit:32,manifest:headwordsU23,pin:headwordsU23Pin},
  {unit:31,manifest:disgustingU22,pin:disgustingU22Pin},
  {unit:30,manifest:page228,pin:page228Pin},
@@ -264,6 +267,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeEmbarrassingU03Text(path:string,text:string):string{
+ return beforeIncrement(path,text,33);
+}
 export function beforeNylonU24Text(path:string,text:string):string{
  return beforeIncrement(path,text,32);
 }
@@ -304,7 +310,8 @@ export function beforePage228PracticeIds(ids:readonly string[]):string[]{
  return [...beforeWordIds];
 }
 export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):string[]{
- const checkpoint=unit===21?[sharedU21,sharedU21Pin] as const
+ const checkpoint=unit===3?[embarrassingU03,embarrassingU03Pin] as const
+  :unit===21?[sharedU21,sharedU21Pin] as const
   :unit===22?[disgustingU22,disgustingU22Pin] as const
   :unit===23?[avengeU23,avengeU23Pin] as const
   :unit===24?[nylonU24,nylonU24Pin] as const:undefined;
@@ -614,6 +621,10 @@ function decemberMappingExpectedSourceRows<T extends {word:string;sourcePage:num
  const mappings=decemberMapping.mappedItems.filter(m=>m.path===`src/features/direct/curriculumLV4Unit${unit}.json`);let used=0;
  const result=rows.map(row=>{const matches=mappings.filter(m=>m.before.displayWord===row.word&&m.before.sourcePage===row.sourcePage);assert.ok(matches.length<=1,'ambiguous mapping');if(!matches.length)return row;const m=matches[0];assert.equal(row.officialWordId,m.before.officialWordId,'mapping source baseline drift');used++;return {...row,officialWordId:m.after.officialWordId};});
  assert.equal(used,mappings.length,'mapping source coverage drift');
+ if(unit===3){
+  assert.equal(hash(JSON.stringify(embarrassingU03)),embarrassingU03Pin,'U03 embarrassing proof drift');
+  return applyHeadwordLinks(result,embarrassingU03.links);
+ }
  if(unit===24){
   assert.equal(hash(JSON.stringify(nylonU24)),nylonU24Pin,'U24 nylon proof drift');
   return applyHeadwordLinks(result,nylonU24.links);
@@ -640,7 +651,7 @@ function applyHeadwordLinks<T extends {word:string;sourcePage:number;officialWor
 function decemberMappingExpectedPracticeCount(unit:number,baseline:number):number{
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
- const latest=unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:unit===24?nylonU24:undefined;
+ const latest=unit===3?embarrassingU03:unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:unit===24?nylonU24:undefined;
  if(!latest)return p.afterWordIds.length;
  const ids=latest.practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'LV4 practice baseline drift');
