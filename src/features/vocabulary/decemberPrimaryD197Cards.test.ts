@@ -6,7 +6,7 @@ import proof from '../../../docs/primary-releases-20261215/approved-D197.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforePrimaryD197ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforePrimaryD198ResolverSource,beforePrimaryD197ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('routes exactly the 76 user-approved D197 pairs to both textbook and general cards',()=>{
@@ -42,7 +42,7 @@ it('retains the source textbooks, dictionary, previous registrations and caption
  for(const [p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(p))).toBe(sha);
 });
 it('authenticates the exact predecessor resolver and previously blank primary defaults',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
+ const current=beforePrimaryD198ResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
  expect(beforePrimaryD197ResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(proof.runtimeBefore).toHaveLength(76);expect(proof.runtimeBefore.every(r=>r.primary===null&&r.existingApprovedItem===null)).toBe(true);
 });
