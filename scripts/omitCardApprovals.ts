@@ -23,5 +23,14 @@ export function omitCardApprovals() {
       }
       return { code: JSON.stringify(cards), map: null };
     },
+    // Also inspect emitted chunks. A renamed or moved registry bypasses the
+    // filename filter above. Leave curriculum approvalSource records intact.
+    generateBundle(_options, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type === 'chunk' && /\bpairApproved(?:\\?["'])?\s*:/.test(file.code)) {
+          this.error('Unexpected pairApproved field in ' + file.fileName);
+        }
+      }
+    },
   } satisfies Plugin;
 }

@@ -62,3 +62,40 @@ it('removes evidence before Vite compiles JSON and preserves the source for audi
   expect(compiled).toEqual(original);
   expect(read(file)).toBe(source);
 });
+
+// Use real Vite output, including a lazy import, without creating source files.
+function compileRegistry(name: string, lazy: boolean, rows: unknown[]) {
+  const entry = resolve(directory, 'probe.ts').replaceAll('\\', '/');
+  const data = resolve(directory, name).replaceAll('\\', '/');
+  return build({
+    configFile: false, publicDir: false, logLevel: 'silent',
+    plugins: [omitCardApprovals(), {
+      name: 'fixture-registry', enforce: 'pre',
+      resolveId(id) {
+        const path = id.replaceAll('\\', '/');
+        if (path === entry || path === data) return path;
+      },
+      load(id) {
+        if (id === data) return JSON.stringify(rows);
+        if (id === entry) return lazy
+          ? `export const load = () => import(${JSON.stringify(data)})`
+          : `export { default } from ${JSON.stringify(data)}`;
+      },
+    }],
+    build: { write: false, lib: { entry, formats: ['es'] } },
+  });
+}
+
+it('rejects card evidence in a renamed registry or lazy subdirectory import', async () => {
+  const rows = [{ approval: { pairApproved: true, reply: 'synthetic' } }];
+  await expect(compileRegistry('renamed.json', false, rows)).rejects.toThrow(/pairApproved/);
+  await expect(compileRegistry('nested/newCards.json', true, rows)).rejects.toThrow(/pairApproved/);
+});
+
+it('detects large serialized payloads but permits unrelated curriculum metadata', async () => {
+  const rows = [{ approval: { pairApproved: false, reply: 'x'.repeat(15000) } }];
+  await expect(compileRegistry('renamed.json', false, rows)).rejects.toThrow(/pairApproved/);
+  await expect(compileRegistry('curriculum.json', true, [
+    { approval: { approvalSource: 'source', reviewId: 'R1' }, word: 'pairApproved' },
+  ])).resolves.toBeDefined();
+});
