@@ -1,5 +1,5 @@
 import type { RelationRecord, WordRecord } from "../db/types";
-import { pickDistractors } from "./distractors";
+import { hasChoiceLabels, pickDistractors, shuffle } from "./distractors";
 
 function normalizedForms(word: WordRecord): string[] {
   return [word.word, ...(word.wordVariants ?? [])].map((value) => value.trim().toLowerCase());
@@ -40,4 +40,23 @@ export function pickExamDistractors(
   }
 
   return pickDistractors(target, allWords, count, preferred);
+}
+
+export interface ChoiceQuestion {
+  target: WordRecord;
+  options: WordRecord[];
+}
+
+/** A scored four-choice question must have a visible answer and three distinct alternatives. */
+export function buildChoiceQuestion(
+  target: WordRecord,
+  pool: WordRecord[],
+  relations: RelationRecord[] = [],
+): ChoiceQuestion | null {
+  if (!hasChoiceLabels(target)) return null;
+  const alternatives = relations.length
+    ? pickExamDistractors(target, pool, relations)
+    : pickDistractors(target, pool);
+  if (alternatives.length !== 3) return null;
+  return { target, options: shuffle([target, ...alternatives]) };
 }

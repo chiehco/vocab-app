@@ -28,6 +28,10 @@ function optionForms(word: WordRecord): string[] {
   return [word.word, ...(word.wordVariants ?? [])].map(optionKey);
 }
 
+export function hasChoiceLabels(word: WordRecord): boolean {
+  return !!optionKey(word.word) && !!optionKey(word.meaningZh ?? "");
+}
+
 /**
  * 干擾項生成：同等級 + 詞性有交集 + 意思不同，優先排除同字族
  * （避免 unite/unity 同題）。池不足時逐步放寬：先放掉詞性，再等級 ±1。
