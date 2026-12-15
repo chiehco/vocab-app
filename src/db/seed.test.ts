@@ -13,9 +13,12 @@ import type { ExampleRecord } from './types';
 function bundle(hash: string, caption: string): Record<string, unknown> {
   return {
     "meta.json": { schemaVersion: 2, generatedAt: "2026-08-30", wordsHash: "same-words",
-      contentHash: hash, counts: { words: 0, senses: 0, examples: 0, relations: 0,
+      contentHash: hash, counts: { words: 1, senses: 0, examples: 0, relations: 0,
         morphemes: 0, notes: 0, examPriority: 0, media: 1 } },
-    "words.json": [], "senses.json": [], "examples.json": [], "relations.json": [],
+    "words.json": [{ wordId: "test-apple", word: "apple", level: "LV1", pos: "n.", posAll: ["n."],
+      meaningZh: "蘋果", meaningEn: null, usagePattern: null, syllables: null, stressPattern: null,
+      phoneticUs: null, familyKey: null, isCore: true, sourceNote: null, status: "approved" } satisfies WordRecord],
+    "senses.json": [], "examples.json": [], "relations.json": [],
     "morphemes.json": [], "notes.json": [], "exam_priority.json": [],
     "media.json": [{ assetId: "test-image", targetType: "word", targetWord: "apple", targetHint: "蘋果",
       mediaType: "image", imageType: "scene", promptEn: null, captionZh: caption, status: "approved", licenseNote: null }],
@@ -27,7 +30,6 @@ function renamedBundle(hash: string, name: string) {
     meaningZh: "享受", meaningEn: null, usagePattern: null, syllables: null, stressPattern: null,
     phoneticUs: null, familyKey: null, isCore: true, sourceNote: null, status: "approved" };
   data["words.json"] = [record];
-  (data["meta.json"] as { counts: Record<string, number> }).counts.words = 1;
   return data;
 }
 function bootstrapPack(data: Record<string, unknown>) {
@@ -63,12 +65,15 @@ it("相同字表、相同圖片筆數但說明更新時重匯內容，完整保�
   serve(bundle("new", "新說明"));
   await seedContentIfNeeded();
   expect((await contentDb.media.get("test-image"))?.captionZh).toBe("新說明");
+  expect(await contentDb.words.count()).toBe(1);
   expect(await Promise.all(progressDb.tables.map((table) => table.toArray()))).toEqual(before);
 });
 
 it("已宣告的圖片表下載失敗時，保留上一版內容與 meta，允許重試", async () => {
   serve(bundle("old", "原說明"));
   await seedContentIfNeeded();
+  // Keep this case on the error path for an incomplete local dictionary.
+  await contentDb.words.clear();
   serve(bundle("new", "新說明"), "media.json");
   await expect(seedContentIfNeeded()).rejects.toThrow("503");
   expect((await contentDb.meta.get("current"))?.contentHash).toBe("old");
@@ -114,6 +119,22 @@ it("已有完整本機內容時，完整資料下載失敗沿用舊版且下次�
 it("首次啟動沒有完整本機內容時，meta 下載失敗仍回報錯誤", async () => {
   serve(renamedBundle("new", "enjoy"), "meta.json");
   await expect(seedContentIfNeeded()).rejects.toThrow("503");
+});
+
+it("空的啟動包改用完整詞典，兩者都空時不寫入版本", async () => {
+  const empty = renamedBundle("sa:empty", "enjoy");
+  empty["words.json"] = [];
+  (empty["meta.json"] as { counts: Record<string, number> }).counts.words = 0;
+  const starter = bootstrapPack(empty);
+  serve({ ...empty, "sa-pack.json": starter });
+  await expect(ensureContentAvailable()).rejects.toThrow("資料筆數不符：words");
+  expect(await contentDb.meta.count()).toBe(0);
+  expect(await contentDb.media.count()).toBe(0);
+
+  serve({ ...renamedBundle("full", "enjoy"), "sa-pack.json": starter });
+  await ensureContentAvailable();
+  expect((await contentDb.meta.get("current"))?.contentHash).toBe("full");
+  expect(await contentDb.words.count()).toBe(1);
 });
 
 it("空庫優先用單檔 S+A 啟動包，不等待八份完整資料", async () => {
