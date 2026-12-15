@@ -81,7 +81,9 @@ it('restores the two p45 convinced phrases without reassigning any legacy usage 
   const index=grammar.findIndex(i=>i.learningItemId==='LI-LV4U05-G013');
   expect(grammar.slice(index,index+4).map(i=>i.learningItemId))
     .toEqual(['LI-LV4U05-G013','LI-LV4U05-G044','LI-LV4U05-G045','LI-LV4U05-G014']);
+  expect(source5.headwords.find(row=>row.word==='convinced'))
+    .toMatchObject({sourcePage:45,officialWordId:null});
   expect(unit.items.find(i=>i.learningItemId==='LI-LV4U05-V013'))
-    .toMatchObject({displayWord:'convinced',sourcePage:45,officialWordId:null,officialSenseId:null,practiceMode:'read_only'});
+    .toMatchObject({displayWord:'convinced',sourcePage:45,lexemeRef:'W006197',officialWordId:'W006197',officialSenseId:null,practiceMode:'read_only'});
   expect(templateGroup(unit.templateId).itemIds).toHaveLength(179);
 });
