@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
+import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
@@ -106,6 +107,52 @@ describe("LV4 U23 page 252 wind terms", () => {
     expect(picked[0]).toBe(tornado);
     expect(picked[0].meaningZh).toBe("旋風；龍捲風；大雷雨");
     expect(picked).not.toContain(cyclone);
+  });
+});
+
+describe("LV4 U05 ambiguous dictionary choices", () => {
+  const pairs = [
+    ["inadequate", "不適當的", "inappropriate", "不適當的；不妥當的"],
+    ["eventually", "最後", "finally", "最後；終於"],
+    ["consequently", "因此；所以", "hence", "因此；從此"],
+    ["consequently", "因此；所以", "thereby", "因此"],
+  ];
+  const alternatives = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
+
+  it("pins the textbook readings independently of the dictionary display labels", () => {
+    const terms = [...unit5.headwords, ...unit5.related].filter(r =>
+      ["consequently", "eventually", "inadequate", "inappropriate", "therefore", "finally"].includes(r.word));
+    expect(terms.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [45, "consequently", "因此；所以"], [47, "eventually", "終究；到頭來"],
+      [48, "inadequate", "不適當的"], [50, "inappropriate", "不適當的；不妥當的"],
+      [45, "therefore", "因此"], [47, "finally", "最後"],
+    ]);
+  });
+
+  it.each(pairs)("excludes %s (%s) and %s (%s) in either direction", (a, first, b, second) => {
+    const left = { ...word("L", a), meaningZh: first };
+    const right = { ...word("R", b), meaningZh: second };
+    for (const [target, peer] of [[left, right], [right, left]]) {
+      const preferred = [relation(target.word, peer.word)];
+      const short = [peer, ...alternatives.slice(0, 2)];
+      expect(buildChoiceQuestion(target, short)).toBeNull();
+      expect(buildChoiceQuestion(target, short, preferred)).toBeNull();
+      expect(pickExamDistractors(target, [peer, ...alternatives], preferred)).toEqual(expect.arrayContaining(alternatives));
+    }
+  });
+
+  it("keeps the preferred wording and still allows a different reading", () => {
+    const target = word("T", "eventual");
+    const first = { ...word("F", "finally"), meaningZh: "最後；終於" };
+    const second = { ...word("E", "eventually"), meaningZh: "最後" };
+    const selected = pickExamDistractors(target, [first, second, ...alternatives], [
+      relation("eventual", "finally"), relation("eventual", "eventually"),
+    ]);
+    expect(selected[0]).toBe(first);
+    expect(selected[0].meaningZh).toBe("最後；終於");
+    expect(selected).not.toContain(second);
+    const other = { ...first, meaningZh: "終於" };
+    expect(pickDistractors(second, [other])).toEqual([other]);
   });
 });
 
