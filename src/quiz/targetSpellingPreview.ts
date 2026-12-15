@@ -12,6 +12,16 @@ function text(v: unknown): v is string {
     v.replace(/[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '').length > 0;
 }
 
+function validStem(stem: string, answer: string) {
+  // Keep the literal placeholder and original display text. Normalize only for inspection.
+  const blank = /^[^_]*_____[^_]*$/;
+  if (!blank.test(stem) || !text(stem.replace('_____', ''))) return false;
+  const visible = stem.normalize('NFKC')
+    .replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, char => /\s/u.test(char) ? char : '')
+    .toLowerCase();
+  return blank.test(visible) && !visible.match(/[a-z]+/g)?.includes(answer);
+}
+
 /** Author preview only. The caller supplies an independently pinned draft JSON,
  * the actual source blob and the target-match grader. Byte equality is deliberate;
  * reformatting needs a new pin. Never grants practice eligibility or approval.
@@ -31,10 +41,9 @@ export function openTargetSpellingPreview(candidateJson: string, pinnedJson: str
     const q = row(entry);
     if (!q) return null;
     const { id, stem, clueZh, posHint, initial, final, length, answer, feedbackZh } = q;
-    if (!text(id) || !text(stem) || !/^[^_]*_____[^_]*$/.test(stem) ||
-        !text(stem.replace('_____', '')) ||
+    if (!text(id) || !text(stem) ||
         !text(clueZh) || !text(posHint) || !text(initial) || !text(final) ||
-        !text(answer) || !/^[a-z]+$/.test(answer) || !text(feedbackZh) ||
+        !text(answer) || !/^[a-z]+$/.test(answer) || !validStem(stem, answer) || !text(feedbackZh) ||
         length !== answer.length || initial !== answer[0] || final !== answer.slice(-1)) return null;
     qs.push({ id, stem, clueZh, posHint, initial, final, length, answer, feedbackZh });
   }

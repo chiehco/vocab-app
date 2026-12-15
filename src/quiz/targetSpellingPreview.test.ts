@@ -13,6 +13,33 @@ const pin = JSON.stringify(draft());
 const open = () => openTargetSpellingPreview(pin, pin, 'test-blob', grade);
 
 describe('target spelling draft preview', () => {
+  function withStem(stem: string) {
+    const candidate = draft();
+    candidate.questions[0].stem = stem;
+    const raw = JSON.stringify(candidate);
+    return openTargetSpellingPreview(raw, raw, 'test-blob', grade);
+  }
+
+  it('requires a single literal blank even after compatibility normalization', () => {
+    for (const stem of ['＿＿＿＿＿ Test _____.', 'Test _____＿.', 'Test ＿＿＿＿＿.', 'Test _＿_＿_.']) {
+      expect(withStem(stem), stem).toBeNull();
+    }
+  });
+
+  it('rejects the target word in the prompt before it can reveal the answer', () => {
+    for (const stem of [
+      'Pay tuition _____.', '_____ (TUITION).', 'Pay ｔｕｉｔｉｏｎ _____.',
+      'Pay tui\u200btion _____.', '_____tuition.', 'Pay tuition-based _____.',
+    ]) {
+      expect(withStem(stem), stem).toBeNull();
+    }
+  });
+
+  it('accepts longer words and displays the original prompt unchanged', () => {
+    const stem = 'Ｔrust your intuition about _____.';
+    expect(withStem(stem)?.view()[0].stem).toBe(stem);
+  });
+
   it('reveals only the first nonblank submission and isolates sessions', () => {
     const a = open();
     if (!a) throw Error('expected preview');
