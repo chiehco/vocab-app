@@ -4,10 +4,68 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import build_liveabc_runtime as liveabc_build
 import lv3_u03_extension as extension
+import verify_liveabc_runtime as liveabc_verify
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+class LiveABCRuntimeScopeTests(unittest.TestCase):
+    def test_liveabc_seven_unit_build_preserves_a_newer_runtime_arriving_mid_build(self):
+        original = liveabc_build.DEST.read_bytes()
+        seven = json.loads(original)[:7]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            dest = root / 'runtime.json'
+            for unit in seven:
+                template = {**unit, 'title': unit['name'], 'pdfSubstitutionUsed': False,
+                            'textAcceptanceSource': 'original_local_photographs_only'}
+                pack = {'template': template, 'learningItems': unit['items'], 'questions': []}
+                (root / f"LiveABCBasicUnit{unit['unit']:02}.json").write_text(
+                    json.dumps(pack), encoding='utf-8')
+            with patch.object(liveabc_build, 'ROOT', root), patch.object(liveabc_build, 'DEST', dest), \
+                    patch.object(liveabc_build, 'SOURCE', root):
+                self.assertEqual(liveabc_build.build()['items'], 106)
+                self.assertEqual(json.loads(dest.read_bytes()), seven)
+                self.assertEqual(liveabc_build.build()['units'], 7)
+                validate = liveabc_build.require_seven_units
+
+                def replace_after_check(units):
+                    validate(units)
+                    dest.write_bytes(original)
+
+                with patch.object(liveabc_build, 'require_seven_units', replace_after_check):
+                    with self.assertRaisesRegex(ValueError, 'changed during build'):
+                        liveabc_build.build()
+                self.assertEqual(dest.read_bytes(), original)
+
+    def test_liveabc_legacy_commands_refuse_to_replace_or_validate_later_units(self):
+        raw = liveabc_build.DEST.read_bytes()
+        units = json.loads(raw)
+        self.assertEqual(len(units), 10)
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / 'runtime.json'
+            missing = Path(folder) / 'no-private-sources'
+            for data in (raw, json.dumps(units[:8]).encode(), json.dumps(units[1:8]).encode()):
+                dest.write_bytes(data)
+                for module, run in ((liveabc_build, liveabc_build.build),
+                                    (liveabc_verify, liveabc_verify.verify)):
+                    with self.subTest(command=run.__name__, size=len(data)), \
+                            patch.object(module, 'DEST', dest), patch.object(module, 'SOURCE', missing):
+                        with self.assertRaisesRegex(ValueError, 'U01-U07'):
+                            run()
+                        self.assertEqual(dest.read_bytes(), data)
+
+    def test_liveabc_legacy_scope_accepts_the_checkpoint_and_rejects_unknown_layouts(self):
+        seven = json.loads(liveabc_build.DEST.read_bytes())[:7]
+        liveabc_build.require_seven_units(seven)
+        for changed in (None, {}, [], seven[::-1], [None] + seven[1:],
+                        [{'unit': True}] + seven[1:], seven[:6] + seven[:1]):
+            with self.assertRaisesRegex(ValueError, 'U01-U07'):
+                liveabc_build.require_seven_units(changed)
 
 
 class U03HistoricalExtensionTests(unittest.TestCase):

@@ -53,7 +53,7 @@ it('preserves the former Ivy identities, adds three accepted units and retains a
   }
 });
 
-it('includes exactly ten photo units, 159 stable items, 146 existing mappings and eight notes', () => {
+it('includes exactly ten units, 159 stable items, 146 existing mappings and thirteen notes', () => {
   expect(live.map(u => u.unit)).toEqual([1,2,3,4,5,6,7,8,9,10]);
   expect(live.map(u => u.items.length)).toEqual([14,13,18,13,15,20,13,15,20,18]);
   expect(rows).toHaveLength(159);
@@ -132,7 +132,7 @@ it('restores the exact LiveABC supplemental card after backup and offline reopen
   expect(await progressDb.cardStates.count()).toBe(0); expect(await progressDb.customGroups.count()).toBe(0);
 });
 
-it('normal word practice excludes the eight notes and returns to the same book', async () => {
+it('normal word practice uses mapped Unit 02 words and returns to the same book', async () => {
   await contentDb.words.bulkPut(pack.words as unknown as WordRecord[]);
   const u=textbookUnits.find(u=>u.publisher==='liveabc'&&u.unit===2)!;
   const words=await contentDb.words.bulkGet(u.wordIds);
