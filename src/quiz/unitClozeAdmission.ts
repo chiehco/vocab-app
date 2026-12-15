@@ -23,14 +23,21 @@ async function sha256(text: string) {
  * using these same immutable strings. A match identifies the recorded revision
  * only. It does not publish content, change its status or expose an answer key.
  */
-export async function verifyUnitClozeRevision(candidateJson: string, curriculumJson: string) {
-  if (typeof candidateJson !== 'string' || !candidateJson ||
-      typeof curriculumJson !== 'string' || !curriculumJson) return null;
+export async function checkUnitClozeRevision(candidateJson: string, curriculumJson: string) {
+  const candidateMismatch = { ok: false, reason: 'candidate-mismatch' } as const;
+  const curriculumMismatch = { ok: false, reason: 'curriculum-mismatch' } as const;
+  if (typeof candidateJson !== 'string' || !candidateJson) return candidateMismatch;
+  if (typeof curriculumJson !== 'string' || !curriculumJson) return curriculumMismatch;
   try {
-    if (await sha256(candidateJson) !== artExhibition.reviewedSha256) return null;
-    if (await sha256(curriculumJson) !== curriculumSha256) return null;
-    return artExhibition;
+    if (await sha256(candidateJson) !== artExhibition.reviewedSha256) return candidateMismatch;
+    if (await sha256(curriculumJson) !== curriculumSha256) return curriculumMismatch;
+    return { ok: true, evidence: artExhibition } as const;
   } catch {
-    return null;
+    return { ok: false, reason: 'verification-unavailable' } as const;
   }
+}
+
+export async function verifyUnitClozeRevision(candidateJson: string, curriculumJson: string) {
+  const result = await checkUnitClozeRevision(candidateJson, curriculumJson);
+  return result.ok ? result.evidence : null;
 }

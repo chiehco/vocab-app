@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import fixture from '../../docs/issue60/w2/lv4u19-art-cloze.fixture.json';
 import curriculum from '../features/direct/curriculumLV4Unit19.json';
-import { openVerifiedUnitClozePreview } from './verifiedUnitClozePreview';
+import { openVerifiedUnitClozePreview, tryOpenVerifiedUnitClozePreview } from './verifiedUnitClozePreview';
 
 const snapshot = JSON.stringify(fixture);
 
@@ -71,6 +71,9 @@ describe('verified LV4 U19 cloze preview', () => {
     try {
       const changed = await import('./verifiedUnitClozePreview');
       expect(await changed.openVerifiedUnitClozePreview(snapshot)).toBeNull();
+      expect(await changed.tryOpenVerifiedUnitClozePreview(snapshot)).toEqual({
+        ok: false, reason: 'curriculum-mismatch', message: expect.stringContaining('教材'),
+      });
     } finally {
       vi.doUnmock('../features/direct/curriculumLV4Unit19.json');
       vi.resetModules();
@@ -81,8 +84,58 @@ describe('verified LV4 U19 cloze preview', () => {
     vi.stubGlobal('crypto', undefined);
     try {
       expect(await openVerifiedUnitClozePreview(snapshot)).toBeNull();
+      expect(await tryOpenVerifiedUnitClozePreview(snapshot)).toEqual({
+        ok: false, reason: 'verification-unavailable', message: expect.stringContaining('HTTPS'),
+      });
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('rejects changed or incomplete candidates without returning an attempt', async () => {
+    for (const input of ['', '{', snapshot + ' ', JSON.stringify({ ...fixture, status: 'approved' })]) {
+      expect(await tryOpenVerifiedUnitClozePreview(input)).toEqual({
+        ok: false, reason: 'candidate-mismatch', message: expect.stringContaining('短文'),
+      });
+    }
+  });
+
+  it('rejects a preview for a different ID even after both digests match', async () => {
+    vi.resetModules();
+    vi.doMock('./unitClozePreview', () => ({
+      openUnitClozePreview: () => ({ view: () => ({ id: 'unrelated' }) }),
+    }));
+    try {
+      const preview = await import('./verifiedUnitClozePreview');
+      expect(await preview.tryOpenVerifiedUnitClozePreview(snapshot)).toEqual({
+        ok: false, reason: 'invalid-preview', message: expect.stringContaining('題目'),
+      });
+      expect(await preview.openVerifiedUnitClozePreview(snapshot)).toBeNull();
+    } finally {
+      vi.doUnmock('./unitClozePreview');
+      vi.resetModules();
+    }
+  });
+
+  it('distinguishes failure on the second digest from a changed curriculum and allows a fresh retry', async () => {
+    const subtle = globalThis.crypto.subtle;
+    const digest = vi.fn()
+      .mockImplementationOnce(subtle.digest.bind(subtle))
+      .mockRejectedValueOnce(new Error('internal error'));
+    vi.stubGlobal('crypto', { subtle: { digest } });
+    try {
+      const result = await tryOpenVerifiedUnitClozePreview(snapshot);
+      expect(digest).toHaveBeenCalledTimes(2);
+      expect(result).toEqual({
+        ok: false, reason: 'verification-unavailable', message: expect.stringContaining('HTTPS'),
+      });
+      expect(JSON.stringify(result)).not.toContain('internal error');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const retry = await tryOpenVerifiedUnitClozePreview(snapshot);
+    if (!retry.ok) throw new Error(retry.message);
+    expect(retry.attempt.view().answered).toBe(0);
+    expect(retry.attempt.result()).toBeNull();
   });
 });
