@@ -1,3 +1,10 @@
+// The Vite config is type-checked in Node. Only the generated worker uses Cache Storage.
+declare const caches: {
+  open(name: string): Promise<{
+    keys(request: Request, options: { ignoreSearch: boolean }): Promise<readonly Request[]>;
+  }>;
+};
+
 // Workbox serializes this callback into sw.js. Keep it self-contained.
 export async function wordBeastCacheKey({ request, mode }: { request: Request; mode: string }) {
   if (mode !== 'read') return request;
