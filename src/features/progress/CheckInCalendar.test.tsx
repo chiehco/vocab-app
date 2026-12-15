@@ -67,6 +67,30 @@ it('handles an empty database, blank days and future days without creating recor
   expect(await snapshot()).toEqual(before);
 });
 
+it('keeps a past month pinned but resumes following today after returning to this month', async () => {
+  clock.today = '2026-01-31';
+  await progressDb.checkIns.add({ date: '2025-12-31', reviewCount: 1, newWordsCount: 0, sessionsCount: 1 });
+  await view.render(<CheckInCalendar />);
+  await view.waitFor(() => expect(button('上個月')?.disabled).toBe(false));
+  await view.click(button('上個月'));
+  expect(title()).toBe('2025 年 12 月');
+  clock.today = '2026-02-01';
+  await view.render(<CheckInCalendar />);
+  expect(title()).toBe('2025 年 12 月');
+  await view.click(button('下個月'));
+  expect(title()).toBe('2026 年 1 月');
+  await view.click(button('下個月'));
+  expect(title()).toBe('2026 年 2 月');
+  await view.click(button('2026 年 2 月 1 日，今天'));
+  expect(button('2026 年 2 月 1 日，今天')?.getAttribute('aria-pressed')).toBe('true');
+  clock.today = '2026-03-01';
+  await view.render(<CheckInCalendar />);
+  expect(title()).toBe('2026 年 3 月');
+  expect(button('下個月')?.disabled).toBe(true);
+  expect(view.container.querySelector('[aria-pressed="true"]')).toBeNull();
+  expect(view.container.querySelector('.checkin-calendar-detail')?.textContent).toBe('點日期看當天學了什麼。');
+});
+
 it('reacts to new check-ins and follows the current month across a year boundary', async () => {
   clock.today = '2025-12-31';
   await view.render(<CheckInCalendar />);

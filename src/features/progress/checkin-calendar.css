@@ -14,5 +14,5 @@
 .checkin-day.stamped { background: var(--ui-accent); color: var(--ui-on-accent); font-weight: 700; }
 .checkin-day.today { border-color: var(--ui-warm); }
 /* 選取用 box-shadow，不佔用 outline，鍵盤焦點框才不會被蓋掉 */
-.checkin-day[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ui-accent-soft); }
+.checkin-day[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--ui-surface), 0 0 0 3px var(--ui-accent); }
 .checkin-calendar-detail { margin: var(--ui-sp-3) 0 0; color: var(--ui-muted); font-size: var(--ui-fs-secondary); text-align: center; }

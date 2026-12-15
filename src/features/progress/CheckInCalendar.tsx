@@ -27,7 +27,11 @@ export default function CheckInCalendar() {
   const visibleSelected = selected?.slice(0, 7) === shown ? selected : null;
   const record = visibleSelected ? byDate.get(visibleSelected) : undefined;
 
-  function go(delta: number) { setMonth(shiftMonth(shown, delta)); setSelected(null); }
+  function go(delta: number) {
+    const next = shiftMonth(shown, delta);
+    setMonth(next === current ? null : next);
+    setSelected(null);
+  }
 
   return (
     <div className="checkin-calendar">
