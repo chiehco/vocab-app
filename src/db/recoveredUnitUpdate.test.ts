@@ -16,7 +16,7 @@ import { WRITTEN_REVISION } from '../features/exam/writtenModel';
 import { exportProgress, validateBackup } from '../backup/backup';
 import { claimDailyCheckIn, presentRewardRound, awardAnswer } from '../features/rewards/store';
 import { purchaseAndPlace } from '../features/town/decorations/store';
-import {beforeUnitAudit} from './unitAudit.testSupport';
+import {beforeStarterRowAudit} from './unitAudit.testSupport';
 import assert from 'node:assert/strict';
 import {lv3AfterUnitPublishedText} from '../features/direct/lv3Audit.testSupport';
 
@@ -66,14 +66,17 @@ it('adds exactly the 51 existing IDs while retaining every original starter payl
   expect(oldPack.words).toHaveLength(5728);
   expect(pack.words).toHaveLength(5779);
   expect(pack.words.filter(w => !oldIds.has(w.wordId)).map(w => w.wordId).sort()).toEqual(baseline.additionalWordIds);
+  const {meta: oldMeta, ...datasets} = oldPack;
+  expect(Object.keys(datasets).sort()).toEqual(baseline.datasets.map(dataset => dataset.name).sort());
+  const restored = beforeStarterRowAudit(datasets);
   for (const dataset of baseline.datasets) {
-    const rows = oldPack[dataset.name as keyof typeof oldPack] as unknown as Record<string, unknown>[];
+    const rows = datasets[dataset.name as keyof typeof datasets] as unknown as Record<string, unknown>[];
     expect(rows).toHaveLength(dataset.count);
     expect(rows.every(row => typeof row[dataset.key] === 'string')).toBe(true);
     expect(new Set(rows.map(row => row[dataset.key])).size).toBe(rows.length);
-    expect(createHash('sha256').update(JSON.stringify(stable(beforeUnitAudit(dataset.name,rows)))).digest('hex')).toBe(dataset.payloadHash);
+    expect(createHash('sha256').update(JSON.stringify(stable(restored[dataset.name]))).digest('hex')).toBe(dataset.payloadHash);
   }
-  expect(pack.meta.contentHash).not.toBe(oldPack.meta.contentHash);
+  expect(pack.meta.contentHash).not.toBe(oldMeta.contentHash);
 });
 
 async function populateProgress() {
