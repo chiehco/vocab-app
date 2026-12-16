@@ -1,6 +1,7 @@
 import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
 import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
 import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
+import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
 import cardsU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
 import cardsU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
 import cardsU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
@@ -171,7 +172,9 @@ const cardsU14Pin='9c74d28cdaa5fbe64ff4c80e88d7f1b3e99434c1d05209ef5ed37db838d9c
 const aliasesU14Pin='3da809bf61e7159b72acb55d0176a072e6b70f0635d580bb6ea51edd446e5cb7';
 const cardsU15Pin='7be28fec4de27fdb8bc3e137ecef2eab0f283576e2f56b3767c91c36ece46a75';
 const cardsU16Pin='745cbd5de6343dc6604dbf3fb9d81479f5dc121c419b549a12910a9e414b3a55';
-const layers=[{unit:70,manifest:cardsU16,pin:cardsU16Pin},
+const reuseU16Pin='0fece9b0cd176018ef6a14703986a2127fb8bdd2fe05372d12365003c770f4d5';
+const layers=[{unit:71,manifest:reuseU16,pin:reuseU16Pin},
+ {unit:70,manifest:cardsU16,pin:cardsU16Pin},
  {unit:69,manifest:cardsU15,pin:cardsU15Pin},
  {unit:68,manifest:aliasesU14,pin:aliasesU14Pin},
  {unit:67,manifest:cardsU14,pin:cardsU14Pin},
@@ -399,6 +402,9 @@ export function beforeBritishU13Text(path:string,text:string):string{
 export function beforeAliasesU14Text(path:string,text:string):string{
  return beforeIncrement(path,text,67);
 }
+export function beforeReuseU16Text(path:string,text:string):string{
+ return beforeIncrement(path,text,70);
+}
 export function beforeCardsU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,69);
 }
@@ -584,6 +590,7 @@ const relatedCards = [
  [aliasesU14,aliasesU14Pin],
  [cardsU15,cardsU15Pin],
  [cardsU16,cardsU16Pin],
+ [reuseU16,reuseU16Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -642,6 +649,12 @@ export function beforePluralU12PracticeIds(unit:number,ids:readonly string[]):st
  if(unit!==12)return [...ids];
  assert.equal(hash(JSON.stringify(pluralU12)),pluralU12Pin,'U12 plural proof drift');
  const {beforeWordIds,afterWordIds}=pluralU12.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeReuseU16PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(reuseU16)),reuseU16Pin,'U16 reuse proof drift');
+ const {beforeWordIds,afterWordIds}=reuseU16.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
 }
