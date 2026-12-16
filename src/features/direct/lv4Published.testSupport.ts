@@ -7,6 +7,7 @@ import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
 import adjectiveU05 from '../../../docs/issue60/w1/lv4-u05-shared-adjective.json';
 import adjectiveU12 from '../../../docs/issue60/w1/lv4-u12-shared-adjective.json';
 import adjectiveU13 from '../../../docs/issue60/w1/lv4-u13-shared-adjective.json';
+import endlessU09 from '../../../docs/issue60/w1/lv4-u09-endless.json';
 import notwithstandingU05 from '../../../docs/issue60/w1/lv4-u05-notwithstanding.json';
 import reuseU23 from '../../../docs/issue60/w1/lv4-u23-reuse.json';
 import cardsU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
@@ -195,7 +196,9 @@ const adjectiveU05Pin='999d1c2809091dfbf58cac50922eab4a0bc60168284ca17a4102974c2
 const adjectiveU12Pin='ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb4bee26f';
 const adjectiveU13Pin='e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2';
 const notwithstandingU05Pin='7c4c911d8eba963afc6dbbb77427f852c1113039f343072712d9ad5b946210e3';
+const endlessU09Pin='0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173';
 const layers=[
+ {unit:83,manifest:endlessU09,pin:endlessU09Pin},
  {unit:82,manifest:notwithstandingU05,pin:notwithstandingU05Pin},
  {unit:81,manifest:adjectiveU13,pin:adjectiveU13Pin},
  {unit:80,manifest:adjectiveU12,pin:adjectiveU12Pin},
@@ -689,6 +692,7 @@ const relatedCards = [
  [reuseU23,reuseU23Pin],
  ...sharedAdjectives,
  [notwithstandingU05,notwithstandingU05Pin],
+ [endlessU09,endlessU09Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -698,6 +702,13 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
+  if(layer===endlessU09){
+   assert.deepEqual(endlessU09.links,[{sourcePage:97,learningItemId:'LI-LV4U09-V091',word:'endless',wordId:'W006290'}]);
+   assert.equal(beforeWordIds.filter(id=>id==='W006290').length,1,'missing U09 endless card');
+   assert.deepEqual(afterWordIds,beforeWordIds,'U09 endless membership drift');
+   previous=afterWordIds;
+   continue;
+  }
   if(layer===aliasesU14){
    assert.deepEqual(aliasesU14.links,[
     {sourcePage:150,learningItemId:'LI-LV4U14-V057',word:'sun stroke',wordId:'W006433'},
@@ -748,6 +759,9 @@ export function beforeNotwithstandingPracticeIds(unit:number,ids:readonly string
  const {beforeWordIds,afterWordIds}=notwithstandingU05.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
+}
+export function beforeEndlessU09Text(path:string,text:string):string{
+ return beforeIncrement(path,text,82);
 }
 export function beforeNotwithstandingText(path:string,text:string):string{
  return beforeIncrement(path,text,81);
