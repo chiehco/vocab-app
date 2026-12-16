@@ -17,6 +17,7 @@ import unit14 from "../../scripts/sources/LV4Unit14.json";
 import unit15 from "../../scripts/sources/LV4Unit15.json";
 import unit16 from "../../scripts/sources/LV4Unit16.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
+import unit22 from "../../scripts/sources/LV4Unit22.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
@@ -177,6 +178,40 @@ describe("LV4 U21 page 228 equivalent translations", () => {
     expect(picked).not.toContain(penniless);
     const distinct = { ...broke, meaningZh: "打破（break 的過去式）" };
     expect(pickDistractors(penniless, [distinct])).toEqual([distinct]);
+  });
+});
+
+describe("LV4 U21 and U22 dictionary choices for troublesome and disgusting", () => {
+  const troublesome = { ...word("W003975", "troublesome", "LV4"), meaningZh: "麻煩的；令人討厭的", pos: "adj.", posAll: ["adj."] };
+  const disgusting = { ...word("W006547", "disgusting", "LV4"), meaningZh: "令人厭惡的（修飾事物）", pos: "a.", posAll: ["a."] };
+  const safe = [word("A", "blind"), word("B", "bright"), word("C", "brave")];
+
+  it("keeps the narrower textbook gloss and the adjective for a person available", () => {
+    const source = unit21.headwords.find(w => w.word === "troublesome" && w.sourcePage === 231);
+    expect(source?.chapterMeaningsZh).toBe("棘手的；麻煩的");
+    expect(unit22.headwords.find(w => w.word === "disgusting" && w.sourcePage === 237)?.chapterMeaningsZh)
+      .toBe(disgusting.meaningZh);
+    const narrower = { ...troublesome, meaningZh: source!.chapterMeaningsZh };
+    const disgusted = { ...word("W006546", "disgusted", "LV4"), meaningZh: "感到厭惡的（修飾人）" };
+    expect(pickDistractors(disgusting, [narrower, disgusted])).toHaveLength(2);
+  });
+
+  it.each([[disgusting, troublesome], [troublesome, disgusting]])("avoids overlapping labels even with relation priority (%#)", (target, peer) => {
+    const preferred = [relation(target.word, peer.word)];
+    const limited = [peer, ...safe.slice(0, 2)];
+    expect(buildChoiceQuestion(target, limited)).toBeNull();
+    expect(buildChoiceQuestion(target, limited, preferred)).toBeNull();
+    expect(pickExamDistractors(target, [peer, ...safe], preferred)).toEqual(expect.arrayContaining(safe));
+    expect(pickDistractors(target, [peer, ...safe])).toEqual(expect.arrayContaining(safe));
+  });
+
+  it("replaces the second overlapping distractor for another target", () => {
+    const target = word("T", "busy");
+    const preferred = [troublesome, disgusting].map(w => relation(target.word, w.word));
+    const picked = pickExamDistractors(target, [troublesome, disgusting, ...safe], preferred);
+    expect(picked).toHaveLength(3);
+    expect(picked[0]).toBe(troublesome);
+    expect(picked).not.toContain(disgusting);
   });
 });
 
