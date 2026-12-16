@@ -4,6 +4,7 @@ import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
 import reuseU21 from '../../../docs/issue60/w1/lv4-u21-reuse.json';
 import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
+import cardsU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
 import cardsU23 from '../../../docs/issue60/w1/lv4-u23-related-cards.json';
 import cardsU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
 import cardsU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
@@ -183,7 +184,9 @@ const reuseU21Pin='b526612bd673c984c77e4ef6a0702cebcdc9688b2164e42571f05e2880217
 const cardsU22Pin='8c41c151244933b92060bb05fa1f257c5ad44fc1162eff49f8ac3db621967ce6';
 const reuseU22Pin='caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9';
 const cardsU23Pin='0c1ae146d1de0c9f5253ae2435600c3470a4300863b6441b5bd90eab74fe7bdc';
-const layers=[{unit:76,manifest:cardsU23,pin:cardsU23Pin},
+const cardsU24Pin='146ed4b583f91000dd73807d87f6c257428f56603a8b17c163d8d2891a6cf2e7';
+const layers=[{unit:77,manifest:cardsU24,pin:cardsU24Pin},
+ {unit:76,manifest:cardsU23,pin:cardsU23Pin},
  {unit:75,manifest:reuseU22,pin:reuseU22Pin},
  {unit:74,manifest:cardsU22,pin:cardsU22Pin},
  {unit:73,manifest:reuseU21,pin:reuseU21Pin},
@@ -420,6 +423,9 @@ export function beforeAliasesU14Text(path:string,text:string):string{
 export function beforeReuseU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,70);
 }
+export function beforeCardsU24Text(path:string,text:string):string{
+ return beforeIncrement(path,text,76);
+}
 export function beforeCardsU23Text(path:string,text:string):string{
  return beforeIncrement(path,text,75);
 }
@@ -626,6 +632,7 @@ const relatedCards = [
  [cardsU22,cardsU22Pin],
  [reuseU22,reuseU22Pin],
  [cardsU23,cardsU23Pin],
+ [cardsU24,cardsU24Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
