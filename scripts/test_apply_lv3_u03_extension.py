@@ -34,6 +34,19 @@ class U03HistoricalExtensionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing'):
             extension.historical_domain(self.root, {extension.PACK})
 
+    def test_u03_links_restore_the_exact_recovered_lesson(self):
+        path = self.root / extension.UNIT
+        lesson = json.loads(path.read_bytes())
+        for word, word_id in [('notwithstanding', 'W006096'), ('eventually', 'W006099')]:
+            row, = [r for r in lesson['learningItems'] if r['learningItemId'] == 'LI-LV3U03-' + word]
+            self.assertEqual((row['lexemeRef'], row['officialWordId']), (word_id, word_id))
+            row.update(lexemeRef=word, officialWordId=None)
+        prior = (json.dumps(lesson, ensure_ascii=False, indent=2) + '\n').encode()
+        self.assertEqual(extension.digest(prior), 'c7bbf7549fe0ee8377a87a6a6def39c8b0c6f64f96c46110de8865d8f906b3dc')
+        path.write_bytes(prior)
+        with self.assertRaisesRegex(ValueError, 'source drift'):
+            extension.authenticate(self.root)
+
     def test_rejects_changed_source_and_manifest(self):
         source = self.root / extension.SOURCE
         source.write_bytes(source.read_bytes() + b' ')

@@ -22,14 +22,47 @@ it('makes all 24 LV3 units available and retains the recovered 35 main words and
   expect(pack.learningItems.every(i=>!('illustration' in i)&&!('originalExample' in i)&&i.practiceMode==='read_only')).toBe(true);
 });
 
-it('provides every one of the 96 existing mappings on a fresh starter installation',()=>{
+it('links only two existing LV3 cards and restores the recovered lesson byte for byte',()=>{
+  const original=structuredClone(pack);
   const ids=groupWordIds(templateGroup(3,'LV3'));
-  expect(ids).toHaveLength(96);
+  for(const [word,id,page,pos,meaning,index,photo] of [
+    ['notwithstanding','W006096',26,'prep.','儘管',47,'ac2d4b7b71be6d03e238a878ac0a56f2b0a58eeeadabe59d2c25697431bfc31c'],
+    ['eventually','W006099',27,'adv.','最後',54,'128fcb3879ba6eb75e7e0cfcf29cf80cfcb814ae3e72d7f49b31a511edaaeb29'],
+  ] as const){
+    const learningItemId='LI-LV3U03-'+word;
+    expect(source.photos.filter(p=>p.page===page).map(p=>p.sha256.toLowerCase())).toEqual([photo]);
+    expect(source.related.filter(r=>r.word===word)).toMatchObject([{
+      learningItemId,sourcePage:page,sourcePos:pos,chapterMeaningsZh:meaning,officialWordId:null,
+    }]);
+    const rows=original.learningItems.filter(r=>r.learningItemId===learningItemId);
+    expect(rows).toMatchObject([{
+      displayWord:word,sourcePage:page,sourceRole:'related',sensePos:pos,targetMeaningZh:meaning,
+      chapterMeaningsZh:meaning,lexemeRef:id,officialWordId:id,officialSenseId:null,
+      review:'source_checked_text_only',practiceMode:'read_only',
+    }]);
+    expect(ids[index]).toBe(id);
+    for(const cards of [words,starter.words]){
+      expect(cards.filter(w=>w.wordId===id||w.wordVariants.includes(word))).toMatchObject([{
+        wordId:id,word,pos,meaningZh:meaning,level:'LV3',status:'reviewed',
+      }]);
+    }
+    Object.assign(rows[0],{lexemeRef:word,officialWordId:null});
+  }
+  const prior=original.learningItems.flatMap(r=>r.officialWordId?[r.officialWordId]:[]);
+  expect(prior).toHaveLength(96);
+  expect(ids.filter(id=>id!=='W006096'&&id!=='W006099')).toEqual(prior);
+  expect(createHash('sha256').update(JSON.stringify(original,null,2)+'\n').digest('hex'))
+    .toBe('c7bbf7549fe0ee8377a87a6a6def39c8b0c6f64f96c46110de8865d8f906b3dc');
+});
+
+it('provides all 98 mappings on a fresh starter installation',()=>{
+  const ids=groupWordIds(templateGroup(3,'LV3'));
+  expect(ids).toHaveLength(98);
   expect(ids.every(id=>starter.words.some(w=>w.wordId===id))).toBe(true);
   for(const id of ids)expect(starter.words.find(w=>w.wordId===id)).toEqual(words.find(w=>w.wordId===id));
   expect(JSON.parse(beforeNextPartialDataText('public/data/v1/sa-pack.json',readFileSync('public/data/v1/sa-pack.json','utf8').replace(/\r\n/g,'\n'))).words).toHaveLength(5798);
   expect(extension.addedRows.words).toHaveLength(19);
-  expect(pack.learningItems.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(20);
+  expect(pack.learningItems.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(18);
 });
 
 it('restores the exact preceding starter without altering the current pack',()=>{
