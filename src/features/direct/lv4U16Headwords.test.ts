@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeHeadwordsU16Text, beforeRelatedU14Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeHeadwordsU16Text, beforeRelatedU14Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeCardsU01Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -50,14 +50,15 @@ it('keeps the U14 dictionary origin independent of the broader U16 reading', () 
 });
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {
-  const group = groupWordIds(templateGroup(16, 'LV4'));
+  const latest = groupWordIds(templateGroup(16, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(16, latest);
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(95);
   const expected = [...prior];
   [25, 38].forEach((index, i) => expected.splice(index, 0, ids[i]));
   expect(group).toEqual(expected);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 16)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 16)!.wordIds).toEqual(latest);
   expect(beforeSharedU21PracticeIds(16, group)).toEqual(prior);
   for (const id of ids) expect(() => beforeSharedU21PracticeIds(16, group.filter(x => x !== id))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(16, [...group, ids[0]])).toThrow('unrecorded');
