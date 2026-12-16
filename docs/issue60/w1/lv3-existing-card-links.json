@@ -38,6 +38,45 @@
       "photoSha256": "b3ab559d1a7f551ef410309dd6024ebcbe09c3e690cbb8a13bcce83d14cba4cc",
       "lv4Unit": 16,
       "lv4Page": 179
+    },
+    {
+      "unit": 9,
+      "page": 87,
+      "word": "prolific",
+      "wordId": "W006133",
+      "item": "LI-LV3U09-V073",
+      "pos": "adj.",
+      "meaning": "多產的",
+      "sourceSha256": "894b803dfc0b193b84f9df923a0d3b8cbb814a8012e6eb657b4a53a762491103",
+      "photoSha256": "cbca4d018904deb326bcc2e6350bc319dfc0f05b21c056ba788cfa637a9379cc",
+      "lv4Unit": 1,
+      "lv4Page": 8
+    },
+    {
+      "unit": 9,
+      "page": 91,
+      "word": "convincing",
+      "wordId": "W006136",
+      "item": "LI-LV3U09-V090",
+      "pos": "adj.",
+      "meaning": "使人信服的",
+      "sourceSha256": "894b803dfc0b193b84f9df923a0d3b8cbb814a8012e6eb657b4a53a762491103",
+      "photoSha256": "17340c9fc6d28e098e591ec9f030eab760fc29806613935d898ae1accf36695d",
+      "lv4Unit": 1,
+      "lv4Page": 9
+    },
+    {
+      "unit": 10,
+      "page": 100,
+      "word": "automated",
+      "wordId": "W006251",
+      "item": "LI-LV3U10-V093",
+      "pos": "adj.",
+      "meaning": "自動化的",
+      "sourceSha256": "daac8d94a2e5c5ba2032a7f4641c2c0090cde488b6c54065bdaab8788a0153d0",
+      "photoSha256": "53991a6969a6fb8e71bd55aa528fc137ec35fcd4f6243a29c87e8d543c5f48a7",
+      "lv4Unit": 7,
+      "lv4Page": 70
     }
   ],
   "files": {
@@ -110,6 +149,70 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006506"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit9.json": {
+      "beforeHash": "f753d88cdf09515c31ce2ac670819e61a1250d09c65faaf9b5efe3fcbf08816e",
+      "afterHash": "9e5ad893ada50fc0434fc96e81e9e505c8eda6e0b26342d0cfee422007822241",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U09-V073"
+          },
+          "field": "lexemeRef",
+          "before": "prolific",
+          "after": "W006133"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U09-V073"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006133"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U09-V090"
+          },
+          "field": "lexemeRef",
+          "before": "convincing",
+          "after": "W006136"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U09-V090"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006136"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit10.json": {
+      "beforeHash": "d82871e4f9729409082e06506d0bf39ff3f7fdd325a72d1cf59bf88921b0ffa3",
+      "afterHash": "d353c354e2ad2a5420e4271d4e1edfeffe13df845713d555a78f7c3243bf97bb",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U10-V093"
+          },
+          "field": "lexemeRef",
+          "before": "automated",
+          "after": "W006251"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U10-V093"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006251"
         }
       ]
     }

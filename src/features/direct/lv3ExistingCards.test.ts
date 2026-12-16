@@ -12,27 +12,11 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const full: WordRecord[] = JSON.parse(text('public/data/v1/words.json'));
 const starter: WordRecord[] = JSON.parse(text('public/data/v1/sa-pack.json')).words;
 
-for (const { unit, page, item, word, wordId, pos, meaning, sourceSha256, photoSha256, lv4Unit, lv4Page } of proof.links) {
-  it('LV3 U' + unit + ' uses the existing ' + word + ' card without changing either source reading', () => {
-    const raw = text('scripts/sources/LV3Unit' + unit + '.json');
-    expect(sha(raw)).toBe(sourceSha256);
-    const source = JSON.parse(raw);
-    expect(source.photos).toContainEqual(expect.objectContaining({ sourcePage: page, sha256: photoSha256 }));
-    expect([...source.headwords, ...source.related].filter(r => r.word === word)).toMatchObject([{
-      word, sourcePage: page, officialWordId: null,
-    }]);
-    const origin = JSON.parse(text('scripts/sources/LV4Unit' + lv4Unit + '.json'));
-    expect(origin.related).toContainEqual(expect.objectContaining({
-      word, sourcePage: lv4Page, sourcePos: pos, chapterMeaningsZh: meaning,
-    }));
-    expect(unitItems(lv4Unit, 'LV4').filter(r => r.displayWord === word)).toMatchObject([{
-      sourcePage: lv4Page, officialWordId: wordId,
-    }]);
-    for (const pool of [full, starter]) {
-      expect(pool.filter(w => w.wordId === wordId || w.wordVariants?.includes(word))).toMatchObject([{
-        wordId, word, level: 'LV4', pos, meaningZh: meaning, status: 'draft',
-      }]);
-    }
+for (const unit of new Set(proof.links.map(link => link.unit))) {
+  it('LV3 U' + unit + ' uses existing cards without changing either source reading', () => {
+    const links = proof.links.filter(link => link.unit === unit);
+    const added = new Set(links.map(link => link.wordId));
+    expect(added.size).toBe(links.length);
     const path = 'src/features/direct/curriculumLV3Unit' + unit + '.json';
     const current = text(path);
     const prior = beforeLV4PublishedText(path, current);
@@ -42,20 +26,41 @@ for (const { unit, page, item, word, wordId, pos, meaning, sourceSha256, photoSh
     expect(beforeLV4PublishedText(path, prior)).toBe(prior);
     expect(() => beforeLV4PublishedText(path, current + ' ')).toThrow('complete file drift');
     const previous = JSON.parse(prior);
-    const rows = previous.learningItems.filter((r: { learningItemId: string }) => r.learningItemId === item);
-    expect(rows).toMatchObject([{
-      displayWord: word, sourcePage: page, sensePos: pos, chapterMeaningsZh: meaning, targetMeaningZh: meaning,
-      lexemeRef: word, officialWordId: null, officialSenseId: null,
-      practiceMode: 'read_only', review: 'source_checked_text_only',
-    }]);
     const priorIds = new Set<string>(previous.learningItems.map((r: { officialWordId: string | null }) => r.officialWordId).filter(Boolean));
-    expect(priorIds.has(wordId)).toBe(false);
-    Object.assign(rows[0], { lexemeRef: wordId, officialWordId: wordId });
+    const ids = groupWordIds(templateGroup(unit, 'LV3'));
+    for (const { page, item, word, wordId, pos, meaning, sourceSha256, photoSha256, lv4Unit, lv4Page } of links) {
+      const raw = text('scripts/sources/LV3Unit' + unit + '.json');
+      expect(sha(raw)).toBe(sourceSha256);
+      const source = JSON.parse(raw);
+      expect(source.photos).toContainEqual(expect.objectContaining({ sourcePage: page, sha256: photoSha256 }));
+      expect([...source.headwords, ...source.related].filter(r => r.word === word)).toMatchObject([{
+        word, sourcePage: page, officialWordId: null,
+      }]);
+      const origin = JSON.parse(text('scripts/sources/LV4Unit' + lv4Unit + '.json'));
+      expect(origin.related).toContainEqual(expect.objectContaining({
+        word, sourcePage: lv4Page, sourcePos: pos, chapterMeaningsZh: meaning,
+      }));
+      expect(unitItems(lv4Unit, 'LV4').filter(r => r.displayWord === word)).toMatchObject([{
+        sourcePage: lv4Page, officialWordId: wordId,
+      }]);
+      for (const pool of [full, starter]) {
+        expect(pool.filter(w => w.wordId === wordId || w.wordVariants?.includes(word))).toMatchObject([{
+          wordId, word, level: 'LV4', pos, meaningZh: meaning, status: 'draft',
+        }]);
+      }
+      const rows = previous.learningItems.filter((r: { learningItemId: string }) => r.learningItemId === item);
+      expect(rows).toMatchObject([{
+        displayWord: word, sourcePage: page, sensePos: pos, chapterMeaningsZh: meaning, targetMeaningZh: meaning,
+        lexemeRef: word, officialWordId: null, officialSenseId: null,
+        practiceMode: 'read_only', review: 'source_checked_text_only',
+      }]);
+      expect(priorIds.has(wordId)).toBe(false);
+      Object.assign(rows[0], { lexemeRef: wordId, officialWordId: wordId });
+      expect(groupWordIds({ itemIds: [item] })).toEqual([wordId]);
+      expect(ids.filter(id => id === wordId)).toHaveLength(1);
+    }
     expect(JSON.stringify(previous, null, 2) + '\n').toBe(current);
     expect(unitItems(unit, 'LV3')).toEqual(previous.learningItems);
-    expect(groupWordIds({ itemIds: [item] })).toEqual([wordId]);
-    const ids = groupWordIds(templateGroup(unit, 'LV3'));
-    expect(ids.filter(id => id === wordId)).toHaveLength(1);
-    expect(ids.filter(id => id !== wordId)).toEqual([...priorIds]);
+    expect(ids.filter(id => !added.has(id))).toEqual([...priorIds]);
   });
 }
