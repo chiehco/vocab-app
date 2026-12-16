@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU08 from '../../../docs/issue60/w1/lv4-u08-related-cards.json';
 import proofU07 from '../../../docs/issue60/w1/lv4-u07-related-cards.json';
 import proofU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
 import proofU05 from '../../../docs/issue60/w1/lv4-u05-related-cards.json';
@@ -13,7 +14,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -160,6 +161,27 @@ const entriesU07 = [
   ['W006263', 'renewal', 'n.', '更新', 'LI-LV4U07-V117', 77, 'renew'],
 ] as const;
 
+const entriesU08 = [
+  ['W006267', 'prominence', 'n.', '傑出', 'LI-LV4U08-V047', 79, 'prominent'],
+  ['W006268', 'eminent', 'adj.', '重要的；有影響力的', 'LI-LV4U08-V048', 79, 'prominent'],
+  ['W006269', 'incidental', 'adj.', '附帶的', 'LI-LV4U08-V054', 80, 'incident'],
+  ['W006270', 'incidentally', 'adv.', '對了；附帶地；順帶一提', 'LI-LV4U08-V055', 80, 'incident'],
+  ['W006272', 'euthanasia', 'n.', '安樂死', 'LI-LV4U08-V068', 81, 'convention'],
+  ['W006273', 'sympathetically', 'adv.', '同情地', 'LI-LV4U08-V075', 83, 'sympathetic'],
+  ['W006274', 'attached', 'adj.', '喜歡的；依戀的', 'LI-LV4U08-V076', 84, 'attach'],
+  ['W006275', 'maternal', 'adj.', '母親的', 'LI-LV4U08-V080', 84, 'attachment'],
+  ['W006276', 'spiritually', 'adv.', '精神上', 'LI-LV4U08-V083', 84, 'spiritual'],
+  ['W006277', 'indefinite', 'adj.', '不確定的', 'LI-LV4U08-V091', 85, 'definite'],
+  ['W006279', 'certainly', 'adv.', '必定地', 'LI-LV4U08-V093', 85, 'definitely'],
+  ['W002017', 'advisor', 'n.', '顧問', 'LI-LV4U08-V103', 87, 'consultant'],
+  ['W002017', 'adviser', 'n.', '顧問（advisor 的另一拼法）', 'LI-LV4U08-V104', 87, 'consultant'],
+  ['W006280', 'installment', 'n.', '分期付款；一回；一集', 'LI-LV4U08-V110', 88, 'install'],
+  ['W006281', 'secluded', 'adj.', '與世隔絕的', 'LI-LV4U08-V112', 89, 'isolated'],
+  ['W006282', 'lumberjack', 'n.', '伐木工人', 'LI-LV4U08-V113', 89, 'isolated'],
+  ['W006283', 'well-being', 'n.', '福祉', 'LI-LV4U08-V116', 89, 'welfare'],
+  ['W006284', 'appreciative', 'adj.', '有欣賞能力的；感激的', 'LI-LV4U08-V118', 89, 'appreciation'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -192,9 +214,14 @@ const cases = [
     offsets: [58, 58, 61, 72, 73, 74, 75, 75, 78, 78, 84, 84, 88, 89, 92, 92, 92, 93],
   },
   {
-    unit: 7, entries: entriesU07, proof: proofU07, restore: beforeCardsU07Text, current: (_: string, raw: string) => raw,
+    unit: 7, entries: entriesU07, proof: proofU07, restore: beforeCardsU07Text, current: beforeCardsU08Text,
     prior: 99, fullCount: 6291, starterCount: 6002,
     offsets: [53, 60, 60, 61, 67, 67, 68, 71, 74, 76, 85, 86, 88, 96, 96, 98],
+  },
+  {
+    unit: 8, entries: entriesU08, proof: proofU08, restore: beforeCardsU08Text, current: (_: string, raw: string) => raw,
+    prior: 103, fullCount: 6307, starterCount: 6018,
+    offsets: [46, 46, 51, 51, 63, 69, 69, 72, 74, 81, 82, 91, 96, 97, 97, 99, 100],
   },
 ] as const;
 
@@ -206,7 +233,8 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
   };
   const words: WordRecord[] = JSON.parse(text(full));
   const pack = JSON.parse(text(starter));
-  const ids: string[] = entries.map(([id]) => id);
+  const linkIds: string[] = entries.map(([id]) => id);
+  const ids = [...new Set(linkIds)];
 
   it(`links the exact U${unit} related entries without changing the textbook readings`, () => {
     const source = text(`scripts/sources/LV4Unit${unit}.json`);
@@ -244,7 +272,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     offsets.forEach((offset, i) => expected.splice(offset + i, 0, ids[i]));
     expect(group).toEqual(expected);
     expect(group).toEqual(afterWordIds);
-    expect(new Set(group).size).toBe(prior + entries.length);
+    expect(new Set(group).size).toBe(prior + ids.length);
     expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(latest);
     expect(beforeRelatedCardsPracticeIds(unit, latest)).toEqual(beforeWordIds);
     expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeSharedU21PracticeIds(unit, beforeWordIds));
@@ -255,10 +283,20 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
   it(`U${unit} keeps one card per source link in both dictionaries and resolves each import`, () => {
     const input = entries.map(([, word], i) => ({ word, meaning: '', row: i + 2 }));
     const old = JSON.parse(restore(starter, text(starter)));
-    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(ids.map(id => id === 'W001179' ? 'matched' : 'pending'));
+    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => id === 'W001179' || id === 'W002017' ? 'matched' : 'pending'));
     for (const list of [words, pack.words] as WordRecord[][]) {
-      expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: 0 });
+      expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: unit === 8 ? 1 : 0 });
       for (const [wordId, word, pos, meaningZh, key] of entries) {
+        if (wordId === 'W002017') {
+          expect(unit).toBe(8);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'adviser/advisor', pos, level: 'LV3', wordVariants: ['adviser', 'advisor'],
+            meaningZh: '顧問；勸告者；指導教師', status: 'draft',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          continue;
+        }
         if (wordId === 'W001179') {
           expect([unit, word, pos, key]).toEqual([7, 'comic', 'adj./n.', 'LI-LV4U07-V098']);
           const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
