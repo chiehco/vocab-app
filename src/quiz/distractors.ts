@@ -26,6 +26,12 @@ function optionKey(value: string): string {
 
 // Only these complete labels conflict in a choice set. Keep the displayed senses intact.
 const conflictingLabels = new Map([
+  // U01 pp. 1–2 and 8–9 pair these meanings, including info and information.
+  [optionKey("能生產的；有生產價值的；多產的；產出性的；富有成效的"), optionKey("多產的")],
+  [optionKey("有說服力的；勸誘的；勸導性的"), optionKey("使人信服的")],
+  [optionKey("節儉的；經濟的；合算的；節約的"), optionKey("節省的")],
+  [optionKey("經濟；理財；節約；整體"), optionKey("節儉")],
+  [optionKey("消息；知識；通知；情報"), optionKey("information 的縮寫：消息；資料")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
