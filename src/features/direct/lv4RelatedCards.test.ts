@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
 import proofU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
 import proofU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
 import proofU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
@@ -21,7 +22,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -379,6 +380,31 @@ const entriesU15 = [
   ['W006487', 'boyhood', 'n.', '（男性的）童年', 'LI-LV4U15-V114', 171, 'concerning'],
 ] as const;
 
+const entriesU16 = [
+  ['W006489', 'a chest of drawers', 'phr.', '五斗櫃；（有抽屜的）衣櫃', 'LI-LV4U16-V049', 173, 'cabinet'],
+  ['W006490', 'classified', 'adj.', '分類的', 'LI-LV4U16-V051', 173, 'classify'],
+  ['W006491', 'categorization', 'n.', '分類', 'LI-LV4U16-V053', 173, 'classification'],
+  ['W006492', 'caste', 'n.', '（印度）種姓制度', 'LI-LV4U16-V054', 173, 'classification'],
+  ['W006493', 'infatuated', 'adj.', '迷戀的', 'LI-LV4U16-V055', 174, 'crush'],
+  ['W006494', 'cymbal', 'n.', '銅鈸', 'LI-LV4U16-V058', 174, 'clash'],
+  ['W006495', 'fall down', 'phr.', '倒塌', 'LI-LV4U16-V061', 174, 'collapse'],
+  ['W006496', 'artifact', 'n.', '手工藝品', 'LI-LV4U16-V063', 175, 'artificial'],
+  ['W006497', 'man-made', 'adj.', '人造的', 'LI-LV4U16-V064', 175, 'artificial'],
+  ['W006498', 'perspiration', 'n.', '流汗；努力', 'LI-LV4U16-V067', 175, 'genius'],
+  ['W006499', 'semiconductor', 'n.', '半導體', 'LI-LV4U16-V070', 176, 'conductor'],
+  ['W006500', 'fatally', 'adv.', '致命地', 'LI-LV4U16-V075', 177, 'fatal'],
+  ['W006501', 'fatality', 'n.', '（意外事故的）死亡者（可數）', 'LI-LV4U16-V076', 177, 'fatal'],
+  ['W006502', 'penalize', 'vt.', '懲罰', 'LI-LV4U16-V080', 177, 'penalty'],
+  ['W006503', 'intimately', 'adv.', '親暱地；詳細地', 'LI-LV4U16-V088', 178, 'intimate'],
+  ['W006504', 'inflexible', 'adj.', '無彈性的；不可彎曲的', 'LI-LV4U16-V091', 178, 'flexible'],
+  ['W006505', 'a rubber band', 'phr.', '橡皮筋', 'LI-LV4U16-V092', 178, 'elastic'],
+  ['W006506', 'charming', 'adj.', '迷人的', 'LI-LV4U16-V099', 179, 'magnetic'],
+  ['W006507', 'charismatic', 'adj.', '有魅力的', 'LI-LV4U16-V100', 179, 'magnetic'],
+  ['W006508', 'unimaginable', 'adj.', '難以想像的', 'LI-LV4U16-V114', 182, 'imaginable'],
+  ['W006509', 'cowardice', 'n.', '膽小；懦弱（不可數）', 'LI-LV4U16-V118', 182, 'coward'],
+  ['W006510', 'suspiciously', 'adv.', '可疑地；鬼鬼祟祟地；懷疑地', 'LI-LV4U16-V120', 182, 'suspicious'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -451,9 +477,14 @@ const cases = [
     offsets: [47, 47, 49, 52, 52, 53, 55, 59, 64, 64, 64, 66, 66, 66, 69, 70, 83, 85, 85, 87, 88, 91, 91, 91, 97],
   },
   {
-    unit: 15, entries: entriesU15, proof: proofU15, restore: beforeCardsU15Text, current: (_: string, raw: string) => raw,
+    unit: 15, entries: entriesU15, proof: proofU15, restore: beforeCardsU15Text, current: beforeCardsU16Text,
     prior: 88, fullCount: 6469, starterCount: 6180,
     offsets: [49, 49, 50, 54, 54, 54, 55, 61, 64, 64, 64, 64, 64, 66, 66, 67, 67, 70, 70, 70, 71, 77, 77, 80, 86, 88],
+  },
+  {
+    unit: 16, entries: entriesU16, proof: proofU16, restore: beforeCardsU16Text, current: (_: string, raw: string) => raw,
+    prior: 97, fullCount: 6491, starterCount: 6202,
+    offsets: [48, 49, 49, 49, 49, 51, 53, 54, 54, 56, 58, 62, 62, 65, 70, 72, 72, 78, 78, 89, 92, 93],
   },
 ] as const;
 
@@ -495,6 +526,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       9: ['endless'],
       12: ['unusual', 'virtuous'],
       13: ['devoted'],
+      16: ['categorize', 'fictional', 'accomplished'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
