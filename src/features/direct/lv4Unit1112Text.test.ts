@@ -33,7 +33,11 @@ for (const [source, count, usage, mapped] of [[source11,103,38,74],[source12,143
     expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&!reviewedExample(i))).toBe(true);
     expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
     for (const row of rows.filter(r=>r.officialWordId)) {
-      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(row.word);
+      const record=pack.words.find(w=>w.wordId===row.officialWordId);
+      if(row.officialWordId==='W001289'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([11,114,'earring']);
+        expect(record).toMatchObject({word:'earring(s)',wordVariants:['earring','earrings']});
+      }else expect(record?.word).toBe(row.word);
     }
   });
   it(`LV4 U${source.unit} resolves every formal card after a one-fetch empty installation`, async () => {
