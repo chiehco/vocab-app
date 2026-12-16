@@ -110,7 +110,10 @@ export function validateStarterMediaMigration(m:StarterMediaMigration,load:Migra
  assert.ok(expected.length,'empty migration');assert.deepEqual(m.delta,expected,'migration exact ordered delta');
  assert.deepEqual(before.meta,m.beforePackMeta);assert.deepEqual(after.meta,m.afterPackMeta);
  const without=(p:Row)=>Object.fromEntries(Object.entries(p).filter(([k])=>k!=='meta'));
- const expectedAfter=structuredClone(before);expectedAfter.media=newRows;expectedAfter.meta=after.meta;assert.deepEqual(after,expectedAfter,'migration nonmedia mutation');
+ // Both packs were parsed independently. Only the two root properties
+ // change in the expectation, so keep the other source rows read-only.
+ const expectedAfter:Row={...before,media:newRows,meta:after.meta};
+ assert.deepEqual(after,expectedAfter,'migration nonmedia mutation');
  const beforeMeta=before.meta as Row,afterMeta=after.meta as Row;
  const expectedMeta=structuredClone(beforeMeta);expectedMeta.counts={...(beforeMeta.counts as Row),media:newRows.length};expectedMeta.contentHash=afterMeta.contentHash;
  assert.deepEqual(afterMeta,expectedMeta,'migration metadata mutation');

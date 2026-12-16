@@ -48,7 +48,7 @@ describe('bounded starter media migration',()=>{
   expect(reverseFileAuditSteps(steps,metaPath,afterMeta,f.load)).toEqual(beforeMeta);
   const drift=structuredClone(after);drift.media[0].status='approved';expect(()=>reverseFileAuditSteps(steps,PACK,drift,f.load)).toThrow(/drift/);
  });
- it('matches Python strict and normalized inverse across all 144 inputs',()=>{
+ it.each(['raw','LF','CRLF'])('matches Python strict and normalized inverse across all 144 inputs (%s)',mode=>{
   const directory=mkdtempSync(join(tmpdir(),'lv3-media-ts-parity-'));
   try{
    const file=join(directory,'parity.json');execFileSync('python',['scripts/test_lv3_starter_media_migration.py','--export',file],{encoding:'utf8'});
@@ -56,17 +56,20 @@ describe('bounded starter media migration',()=>{
    const load=(p:string)=>{const text=data.fixtures[p]??data.before[p];expect(text).toBeDefined();return text;};
    validateStarterMediaMigration(data.manifest,load,data.manifest.beforeInputs);expect(Object.keys(data.after)).toHaveLength(144);
    for(const [path,text] of Object.entries(data.after)){
-    const restored=inverseStarterMediaMigrationRaw(data.manifest,path,text,load);expect(restored,path).toBe(data.pythonInverse[path]);expect(restored,path).toBe(data.before[path]);
-    expect(digest(restored),path).toBe(data.manifest.beforeRawInputs[path]);
-    for(const ending of ['\n','\r\n']){
-     // Checkout conversion may affect every ordinary input, but never the
-     // separately authenticated forensic fixtures.
-     const checkout=(s:string)=>s.replace(/\r\n/g,'\n').replace(/\n/g,ending);
-     const checkoutLoad=(p:string)=>data.fixtures[p]??checkout(data.before[p]);
-     const normalized=inverseStarterMediaMigrationNormalized(data.manifest,path,checkout(text).replace(/\r\n/g,'\n'),checkoutLoad);
-     expect(normalized,path).toBe(data.before[path].replace(/\r\n/g,'\n'));expect(digest(normalized),path).toBe(data.manifest.beforeInputs[path]);
+    if(mode==='raw'){
+     const restored=inverseStarterMediaMigrationRaw(data.manifest,path,text,load);expect(restored,path).toBe(data.pythonInverse[path]);expect(restored,path).toBe(data.before[path]);
+     expect(digest(restored),path).toBe(data.manifest.beforeRawInputs[path]);
+     continue;
     }
+    const ending=mode==='LF'?'\n':'\r\n';
+    // Checkout conversion may affect every ordinary input, but never the
+    // separately authenticated forensic fixtures.
+    const checkout=(s:string)=>s.replace(/\r\n/g,'\n').replace(/\n/g,ending);
+    const checkoutLoad=(p:string)=>data.fixtures[p]??checkout(data.before[p]);
+    const normalized=inverseStarterMediaMigrationNormalized(data.manifest,path,checkout(text).replace(/\r\n/g,'\n'),checkoutLoad);
+    expect(normalized,path).toBe(data.before[path].replace(/\r\n/g,'\n'));expect(digest(normalized),path).toBe(data.manifest.beforeInputs[path]);
    }
+   if(mode!=='raw')return;
    const unchanged='public/data/v1/media.json';expect(()=>inverseStarterMediaMigrationNormalized(data.manifest,unchanged,data.after[unchanged].replace(/\r\n/g,'\n')+' ',load)).toThrow(/drift/);
    const sourceDrift=(p:string)=>p===unchanged?load(p)+' ':load(p);expect(()=>validateStarterMediaMigration(data.manifest,sourceDrift)).toThrow(/source guard/);
   }finally{rmSync(directory,{recursive:true,force:true});}
