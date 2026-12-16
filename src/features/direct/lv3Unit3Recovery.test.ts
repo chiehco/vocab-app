@@ -37,8 +37,13 @@ it('restores the exact preceding starter without altering the current pack',()=>
   const original=JSON.stringify(starter);
   const before=beforeU03StarterText(raw);
   expect(createHash('sha256').update(before).digest('hex')).toBe(extension.beforeByteHash);
-  expect(JSON.parse(before).words).toHaveLength(5779);
-  expect(beforeU03Starter(starter)).toEqual(JSON.parse(before));
+  const prior=JSON.parse(before);
+  expect(prior.words).toHaveLength(5779);
+  const restored=beforeU03Starter(starter);
+  expect(restored).toEqual(prior);
+  restored.words[0].meaningZh='changed in test';
+  restored.meta.counts.words=0;
+  expect(extension.beforeMeta.counts.words).toBe(5779);
   expect(JSON.stringify(starter)).toBe(original);
 });
 
