@@ -137,6 +137,11 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
+  // #134 and #136: keep the existing troublesome/disgusting and dependable/reliable pairs.
+  [optionKey("討厭的；煩人的"), optionKey("麻煩的；令人討厭的")],
+  [optionKey("可靠的；可信的；真正的；被認證的"), optionKey("可靠的；穩定的")],
+  [optionKey("忠實的；詳確的；可靠的；信徒"), optionKey("可靠的；穩定的")],
+  [optionKey("無慮的；安心的；安全的；可靠的；（動詞）獲得"), optionKey("可靠的；穩定的")],
   // U11 pp. 115–116 and 120–121. Compare complete dictionary labels only.
   [optionKey("津貼；零用錢；限額；折扣"), optionKey("零用錢（英）")],
   [optionKey("不幸的；倒楣的"), optionKey("不幸的")],
