@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU05Text, beforeIsolatedU08Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU05Text, beforeIsolatedU08Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeIsolatedU08Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -52,14 +52,15 @@ it('preserves the LV3 dictionary gloss and leaves the LV3 textbook mapping untou
 });
 
 it('inserts all five cards without dropping, moving or duplicating prior members', () => {
-  const group = groupWordIds(templateGroup(5, 'LV4'));
+  const latest = groupWordIds(templateGroup(5, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(5, latest);
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(102);
   const expected = [...prior];
   [10, 12, 21, 26, 31].forEach((index, i) => expected.splice(index, 0, ids[i]));
   expect(group).toEqual(expected);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 5)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 5)!.wordIds).toEqual(latest);
   expect(beforeSharedU21PracticeIds(5, group)).toEqual(prior);
   for (const id of ids) expect(() => beforeSharedU21PracticeIds(5, group.filter(x => x !== id))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(5, [...group, ids[2]])).toThrow('unrecorded');

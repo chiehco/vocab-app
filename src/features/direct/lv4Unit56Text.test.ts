@@ -60,8 +60,17 @@ it('preserves printed U5/U6 boundaries, replacement page and distinct repeated s
   expect(source6.photos.find(p=>p.page===61)?.path).toContain('補拍_P.61.jpg');
   const u5=findUnit(5,'LV4')!.items,u6=findUnit(6,'LV4')!.items;
   expect(u5.find(i=>i.displayWord==='demonstration')).toMatchObject({sourcePage:48,sourceRole:'unnumbered_headword'});
-  expect(u5.find(i=>i.displayWord==='occupied')).toMatchObject({sourcePage:43,sourceRole:'related',officialWordId:null});
-  expect(u5.find(i=>i.displayWord==='demo')).toMatchObject({sourcePage:48,sourceRole:'related',officialWordId:null});
+  for(const [word,sourcePage,parentWord,wordId] of [
+    ['occupied',43,'occupy','W006200'],['demo',48,'demonstration','W006211'],
+  ] as const){
+    expect(source5.related.filter(r=>r.word===word)).toMatchObject([
+      {sourcePage,parentWord,officialWordId:null},
+    ]);
+    expect(u5.find(i=>i.displayWord===word)).toMatchObject({
+      sourcePage,sourceRole:'related',officialWordId:wordId,lexemeRef:wordId,
+      officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+    });
+  }
   expect(u6.find(i=>i.displayWord==='approve')?.chapterMeaningsZh).toContain('of');
   const intensive=u6.filter(i=>i.displayWord==='intensive');
   expect(intensive.map(i=>[i.sourcePage,i.sourceRole])).toEqual([[56,'unnumbered_headword'],[55,'related']]);

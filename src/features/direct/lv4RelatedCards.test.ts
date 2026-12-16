@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU05 from '../../../docs/issue60/w1/lv4-u05-related-cards.json';
 import proofU04 from '../../../docs/issue60/w1/lv4-u04-related-cards.json';
 import proofU03 from '../../../docs/issue60/w1/lv4-u03-related-cards.json';
 import proofU02 from '../../../docs/issue60/w1/lv4-u02-related-cards.json';
@@ -10,7 +11,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -90,6 +91,33 @@ const entriesU04 = [
   ['W006194', 'potentially', 'adv.', '潛在地', 'LI-LV4U04-V122', 42, 'potential'],
 ] as const;
 
+const entriesU05 = [
+  ['W006200', 'occupied', 'adj.', '忙碌的', 'LI-LV4U05-V047', 43, 'occupy'],
+  ['W006201', 'occupational', 'adj.', '職業的', 'LI-LV4U05-V049', 43, 'occupation'],
+  ['W006202', 'estimation', 'n.', '評價；預算', 'LI-LV4U05-V054', 44, 'estimate'],
+  ['W006203', 'tardiness', 'n.', '遲到', 'LI-LV4U05-V061', 45, 'consequence'],
+  ['W006205', 'elimination', 'n.', '殲滅；淘汰', 'LI-LV4U05-V071', 46, 'eliminate'],
+  ['W006206', 'eradicate', 'vt.', '連根拔除；剷除', 'LI-LV4U05-V072', 46, 'eliminate'],
+  ['W006207', 'annihilate', 'vt.', '殲滅', 'LI-LV4U05-V073', 46, 'eliminate'],
+  ['W006208', 'formulation', 'n.', '構想；規畫', 'LI-LV4U05-V075', 47, 'formula'],
+  ['W006209', 'instructive', 'adj.', '有教育性的；有益的', 'LI-LV4U05-V077', 47, 'instruct'],
+  ['W006210', 'lastly', 'adv.', '最後', 'LI-LV4U05-V082', 47, 'eventually'],
+  ['W006211', 'demo', 'n.', '試聽帶；示範（是 demonstration 的簡寫）', 'LI-LV4U05-V084', 48, 'demonstration'],
+  ['W006212', 'adequately', 'adv.', '充分地；適當地', 'LI-LV4U05-V087', 48, 'adequate'],
+  ['W006213', 'insufficient', 'adj.', '不充分的；不勝任的', 'LI-LV4U05-V089', 48, 'inadequate'],
+  ['W006214', 'slightly', 'adv.', '輕微地；稍微；好些', 'LI-LV4U05-V090', 48, 'slight'],
+  ['W006215', 'contender', 'n.', '競爭者', 'LI-LV4U05-V095', 49, 'candidate'],
+  ['W006216', 'unsuitable', 'adj.', '不合適的', 'LI-LV4U05-V102', 50, 'inappropriate'],
+  ['W006217', 'emphatic', 'adj.', '強調的', 'LI-LV4U05-V110', 50, 'emphasis'],
+  ['W006218', 'insecure', 'adj.', '不安全的', 'LI-LV4U05-V116', 51, 'secure'],
+  ['W006219', 'poacher', 'n.', '盜獵者', 'LI-LV4U05-V117', 51, 'secure'],
+  ['W006220', 'incredibly', 'adv.', '難以置信地；極為', 'LI-LV4U05-V128', 52, 'incredible'],
+  ['W006221', 'unbelievable', 'adj.', '難以置信的', 'LI-LV4U05-V129', 52, 'incredible'],
+  ['W006222', 'relevance', 'n.', '相關性（不可數，亦與介詞 to 並用）', 'LI-LV4U05-V131', 53, 'relevant'],
+  ['W006223', 'irrelevant', 'adj.', '無關的（亦與介詞 to 並用）', 'LI-LV4U05-V132', 53, 'relevant'],
+  ['W006224', 'tug-of-war', 'n.', '拔河比賽', 'LI-LV4U05-V134', 53, 'despite'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -107,9 +135,14 @@ const cases = [
     offsets: [58, 58, 69, 71, 72, 73, 77, 86, 86, 89, 89, 89, 89],
   },
   {
-    unit: 4, entries: entriesU04, proof: proofU04, restore: beforeCardsU04Text, current: (_: string, raw: string) => raw,
+    unit: 4, entries: entriesU04, proof: proofU04, restore: beforeCardsU04Text, current: beforeCardsU05Text,
     prior: 108, fullCount: 6234, starterCount: 5945,
     offsets: [56, 56, 62, 62, 64, 65, 72, 75, 75, 76, 79, 81, 82, 107, 107],
+  },
+  {
+    unit: 5, entries: entriesU05, proof: proofU05, restore: beforeCardsU05Text, current: (_: string, raw: string) => raw,
+    prior: 107, fullCount: 6258, starterCount: 5969,
+    offsets: [46, 47, 51, 57, 64, 64, 64, 65, 66, 70, 71, 73, 74, 74, 78, 84, 91, 96, 96, 106, 106, 107, 107, 107],
   },
 ] as const;
 
@@ -143,7 +176,8 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     }
     expect(JSON.parse(text(path))).toEqual(original);
     const items = unitItems(unit, 'LV4');
-    expect(items.filter(r => r.sourceRole === 'related' && !r.officialWordId)).toHaveLength(0);
+    const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
+    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'circumstances', 'notwithstanding'] : []);
     expect(practiceIds(items)).toEqual([]);
     expect(proof.links).toEqual(entries.map(([wordId, word, , , learningItemId, sourcePage]) =>
       ({ wordId, word, learningItemId, sourcePage })));
