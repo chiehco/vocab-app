@@ -300,6 +300,19 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("富有魅力的；迷人的"), optionKey("迷人的")],
   [optionKey("吸引人的；有魅力的；有吸引力的；有迷惑力的"), optionKey("迷人的")],
   [optionKey("有魅力的"), optionKey("迷人的")],
+  // U21 pp. 225–233: keep 禮貌 separate from 方式, and 下流的 separate from 不適當的.
+  [optionKey("失事；殘骸；破壞；使失事"), optionKey("殘骸")],
+  [optionKey("禮貌"), optionKey("樣子；禮貌；風格；方式")],
+  [optionKey("笨拙的；棘手的；不熟練的；令人尷尬的"), optionKey("棘手的")],
+  [optionKey("頑固的；不聽話的；執拗的；棘手的"), optionKey("棘手的")],
+  [optionKey("狡猾的；機敏的；棘手的；難處理的"), optionKey("棘手的")],
+  [optionKey("慣用語；詞組；成語；措詞；（動詞）以言語表達；措辭"), optionKey("措詞")],
+  [optionKey("盜竊；失竊；盜竊罪；贓物"), optionKey("盜竊")],
+  [optionKey("粗糙的；下等的；粗俗的；粗略的"), optionKey("粗俗的；下流的")],
+  [optionKey("粗俗的；下流的"), optionKey("頑皮的；沒規矩的；不適當的；下流的")],
+  [optionKey("污穢的；下流的；險惡的"), optionKey("頑皮的；沒規矩的；不適當的；下流的")],
+  [optionKey("香的；多香料的；辛辣的；下流的"), optionKey("頑皮的；沒規矩的；不適當的；下流的")],
+  [optionKey("本能的；天生的；直覺的"), optionKey("直覺的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.

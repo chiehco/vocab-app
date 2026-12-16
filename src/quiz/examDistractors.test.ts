@@ -577,6 +577,18 @@ describe("LV4 related choices", () => {
     ["charming", "迷人的", "glamorous", "富有魅力的；迷人的", "富有魅力的"],
     ["charming", "迷人的", "attractive", "吸引人的；有魅力的；有吸引力的；有迷惑力的", "吸引人的"],
     ["charming", "迷人的", "charismatic", "有魅力的", "具領袖氣質的"],
+    ["wreckage", "殘骸", "wreck", "失事；殘骸；破壞；使失事", "失事"],
+    ["manner", "樣子；禮貌；風格；方式", "politeness", "禮貌", "有禮的行為"],
+    ["thorny", "棘手的", "awkward", "笨拙的；棘手的；不熟練的；令人尷尬的", "笨拙的"],
+    ["thorny", "棘手的", "stubborn", "頑固的；不聽話的；執拗的；棘手的", "頑固的"],
+    ["thorny", "棘手的", "tricky", "狡猾的；機敏的；棘手的；難處理的", "狡猾的"],
+    ["wording", "措詞", "phrase", "慣用語；詞組；成語；措詞；（動詞）以言語表達；措辭", "詞組"],
+    ["burglary", "盜竊", "theft", "盜竊；失竊；盜竊罪；贓物", "贓物"],
+    ["vulgar", "粗俗的；下流的", "coarse", "粗糙的；下等的；粗俗的；粗略的", "粗糙的"],
+    ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "vulgar", "粗俗的；下流的", "粗俗的"],
+    ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "nasty", "污穢的；下流的；險惡的", "險惡的"],
+    ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "spicy", "香的；多香料的；辛辣的；下流的", "辛辣的"],
+    ["intuitive", "直覺的", "instinctive", "本能的；天生的；直覺的", "本能的"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -1021,6 +1033,27 @@ describe("LV4 related choices", () => {
       [179, "attractive", "迷人的"],
       [179, "charming", "迷人的"],
       [179, "charismatic", "有魅力的"],
+    ]);
+  });
+
+  it("preserves the U21 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "wreck", "courtesy", "coarse", "wreckage", "awkward", "politeness",
+      "thorny", "wording", "burglary", "vulgar", "intuitive",
+    ]);
+    const readings = [...unit21.headwords, ...unit21.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [225, "wreck", "毀壞；船難；失事的船隻／汽車／飛機（的殘骸）；車禍（事故）"],
+      [231, "courtesy", "禮貌"],
+      [233, "coarse", "粗劣的；粗鄙的"],
+      [225, "wreckage", "殘骸"],
+      [227, "awkward", "笨拙的"],
+      [231, "politeness", "禮貌"],
+      [231, "thorny", "棘手的"],
+      [232, "wording", "措詞"],
+      [233, "burglary", "盜竊"],
+      [233, "vulgar", "粗俗的；下流的"],
+      [233, "intuitive", "直覺的"],
     ]);
   });
 
