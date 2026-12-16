@@ -85,6 +85,10 @@ function validateBundle(meta: DataMeta, bundle: ContentBundle): void {
       throw new Error(`資料筆數不符：${key}；保留既有內容，請重新載入。`);
     }
   }
+  // IndexedDB stores one row per wordId. Offline startup rechecks this count.
+  if (new Set(bundle.words.map(word => word.wordId)).size !== meta.counts.words) {
+    throw new Error("資料筆數不符：words；保留既有內容，請重新載入。");
+  }
 }
 
 function sameContentValue(left:unknown,right:unknown):boolean {
