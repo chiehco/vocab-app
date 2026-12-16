@@ -7,6 +7,7 @@ import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
 import adjectiveU05 from '../../../docs/issue60/w1/lv4-u05-shared-adjective.json';
 import adjectiveU12 from '../../../docs/issue60/w1/lv4-u12-shared-adjective.json';
 import adjectiveU13 from '../../../docs/issue60/w1/lv4-u13-shared-adjective.json';
+import supplementsU19 from '../../../docs/issue60/w1/lv4-u19-supplements.json';
 import endlessU09 from '../../../docs/issue60/w1/lv4-u09-endless.json';
 import notwithstandingU05 from '../../../docs/issue60/w1/lv4-u05-notwithstanding.json';
 import reuseU23 from '../../../docs/issue60/w1/lv4-u23-reuse.json';
@@ -197,7 +198,9 @@ const adjectiveU12Pin='ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb
 const adjectiveU13Pin='e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2';
 const notwithstandingU05Pin='7c4c911d8eba963afc6dbbb77427f852c1113039f343072712d9ad5b946210e3';
 const endlessU09Pin='0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173';
+const supplementsU19Pin='ba5e9bb382377901f1bbbd22be0ee264e0dba5485594b81eac74f94aaadbe064';
 const layers=[
+ {unit:84,manifest:supplementsU19,pin:supplementsU19Pin},
  {unit:83,manifest:endlessU09,pin:endlessU09Pin},
  {unit:82,manifest:notwithstandingU05,pin:notwithstandingU05Pin},
  {unit:81,manifest:adjectiveU13,pin:adjectiveU13Pin},
@@ -693,6 +696,7 @@ const relatedCards = [
  ...sharedAdjectives,
  [notwithstandingU05,notwithstandingU05Pin],
  [endlessU09,endlessU09Pin],
+ [supplementsU19,supplementsU19Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -759,6 +763,9 @@ export function beforeNotwithstandingPracticeIds(unit:number,ids:readonly string
  const {beforeWordIds,afterWordIds}=notwithstandingU05.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
+}
+export function beforeSupplementsU19Text(path:string,text:string):string{
+ return beforeIncrement(path,text,83);
 }
 export function beforeEndlessU09Text(path:string,text:string):string{
  return beforeIncrement(path,text,82);
