@@ -86,6 +86,12 @@ const conflictingLabels = new Map([
   [optionKey("提議；計劃；求婚；提案"), optionKey("（尤指商業上的）提議／案")],
   // U07 pp. 67–68 explicitly pairs contented with satisfied.
   [optionKey("感到滿足的"), optionKey("滿足的")],
+  // U07 pp. 74 and 76–77. The dictionary also uses the cooperate label for cooperation.
+  [optionKey("合作；協力；配合"), optionKey("合作")],
+  [optionKey("合作；勾結；通敵賣國者；奸細"), optionKey("合作")],
+  [optionKey("（名詞）手冊；指南；（形容詞）手的；手動的；體力的"), optionKey("手冊；指南")],
+  [optionKey("吵架；反目；怨言；方頭鑿"), optionKey("爭吵；口角")],
+  [optionKey("使更新；使恢復；復興；修補"), optionKey("更新")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
   [optionKey("絕對；非常"), optionKey("絕對地")],
   // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
