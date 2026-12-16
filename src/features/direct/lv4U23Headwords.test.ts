@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU23PracticeIds, beforeHeadwordsU23Text, beforeNylonU24Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU23PracticeIds, beforeHeadwordsU23Text, beforeNylonU24Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeNylonU24Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -38,13 +38,14 @@ it('keeps the two U23 headwords in their original roles without unlocking textbo
 });
 
 it('adds two distinct cards in source order and retains avenge', () => {
-  const group = groupWordIds(templateGroup(23, 'LV4'));
+  const latest = groupWordIds(templateGroup(23, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(23, latest);
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(95);
   expect(prior[7]).toBe('W006576');
   expect(group).toEqual([...prior.slice(0, 23), ids[0], ...prior.slice(23, 30), ids[1], ...prior.slice(30)]);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 23)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 23)!.wordIds).toEqual(latest);
   expect(beforeHeadwordsU23PracticeIds(group)).toEqual(prior);
   expect(beforeSharedU21PracticeIds(23, group)).toEqual(prior.filter(id => id !== 'W006576'));
   for (const id of ids) expect(() => beforeSharedU21PracticeIds(23, group.filter(x => x !== id))).toThrow('unrecorded');
