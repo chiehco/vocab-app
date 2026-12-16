@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
 import proofU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
 import proofU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import proofU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
@@ -20,7 +21,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -349,6 +350,35 @@ const entriesU14 = [
   ['W006455', 'courageously', 'adv.', '勇敢地', 'LI-LV4U14-V126', 159, 'courageous'],
 ] as const;
 
+const entriesU15 = [
+  ['W006462', 'unlimited', 'adj.', '無限制的', 'LI-LV4U15-V050', 162, 'endless'],
+  ['W006463', 'boundless', 'adj.', '無窮的', 'LI-LV4U15-V051', 162, 'endless'],
+  ['W006464', 'limitless', 'adj.', '無限制的', 'LI-LV4U15-V053', 162, 'endless'],
+  ['W006465', 'restlessly', 'adv.', '不安地；不停地', 'LI-LV4U15-V058', 162, 'restless'],
+  ['W006466', 'edgy', 'adj.', '坐立不安的；急躁的', 'LI-LV4U15-V059', 162, 'restless'],
+  ['W006467', 'hopelessly', 'adv.', '絕望地', 'LI-LV4U15-V060', 162, 'hopeless'],
+  ['W006468', 'unpromising', 'adj.', '沒希望的', 'LI-LV4U15-V062', 163, 'hopeless'],
+  ['W006469', 'kimono', 'n.', '（日本女性穿的）和服', 'LI-LV4U15-V069', 164, 'costume'],
+  ['W006470', 'correction', 'n.', '改正', 'LI-LV4U15-V073', 164, 'revision'],
+  ['W006471', 'modification', 'n.', '修改', 'LI-LV4U15-V074', 164, 'revision'],
+  ['W006472', 'amendment', 'n.', '修正', 'LI-LV4U15-V075', 164, 'revision'],
+  ['W006473', 'gravestone', 'n.', '墓碑', 'LI-LV4U15-V076', 165, 'grave'],
+  ['W006474', 'graveyard', 'n.', '墓地', 'LI-LV4U15-V077', 165, 'grave'],
+  ['W006475', 'triumphant', 'adj.', '勝利的', 'LI-LV4U15-V080', 166, 'triumph'],
+  ['W006476', 'triumphantly', 'adv.', '成功地', 'LI-LV4U15-V081', 166, 'triumph'],
+  ['W006477', 'mutually', 'adv.', '互相地', 'LI-LV4U15-V083', 167, 'mutual'],
+  ['W006478', 'reciprocal', 'adj.', '互相的', 'LI-LV4U15-V084', 167, 'mutual'],
+  ['W006479', 'blockbuster', 'n.', '極為成功的影片／書', 'LI-LV4U15-V088', 167, 'adapt'],
+  ['W006480', 'adoption', 'n.', '採用；採納；收養', 'LI-LV4U15-V089', 167, 'adopt'],
+  ['W006481', 'adopted', 'adj.', '被領養的', 'LI-LV4U15-V090', 167, 'adopt'],
+  ['W006482', 'adoptive', 'adj.', '（主動）領養的', 'LI-LV4U15-V092', 168, 'adopt'],
+  ['W006483', 'divorcee', 'n.', '離婚者', 'LI-LV4U15-V099', 168, 'divorce'],
+  ['W006484', 'rewarding', 'adj.', '有報酬的；值得的', 'LI-LV4U15-V100', 169, 'reward'],
+  ['W006485', 'belligerent', 'adj.', '好鬥的', 'LI-LV4U15-V104', 170, 'aggressive'],
+  ['W006486', 'inconvenience', 'n.', '不便', 'LI-LV4U15-V111', 171, 'convenience'],
+  ['W006487', 'boyhood', 'n.', '（男性的）童年', 'LI-LV4U15-V114', 171, 'concerning'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -419,6 +449,11 @@ const cases = [
     unit: 14, entries: entriesU14, proof: proofU14, restore: beforeCardsU14Text, current: beforeAliasesU14Text,
     prior: 98, fullCount: 6443, starterCount: 6154,
     offsets: [47, 47, 49, 52, 52, 53, 55, 59, 64, 64, 64, 66, 66, 66, 69, 70, 83, 85, 85, 87, 88, 91, 91, 91, 97],
+  },
+  {
+    unit: 15, entries: entriesU15, proof: proofU15, restore: beforeCardsU15Text, current: (_: string, raw: string) => raw,
+    prior: 88, fullCount: 6469, starterCount: 6180,
+    offsets: [49, 49, 50, 54, 54, 54, 55, 61, 64, 64, 64, 64, 64, 66, 66, 67, 67, 70, 70, 70, 71, 77, 77, 80, 86, 88],
   },
 ] as const;
 
