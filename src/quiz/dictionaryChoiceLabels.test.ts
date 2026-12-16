@@ -56,11 +56,12 @@ for (const file of ["words", "sa-pack"]) {
       const required = new Set([...conflictingLabels.keys(), ...conflictingLabels.values()]);
       const missing = [...required].filter(label => !labels.has(label));
 
-      // The starter omits these two full-dictionary cards. If either ID is
+      // The starter omits these full-dictionary cards. If any of their IDs is
       // included later, its exact label is required in that pack too.
       const optionalStarterRows = [
         ["W004504", "juvenile", "少年；少年讀物；少年的；不成熟的"],
         ["W001355", "figure", "數字；價格；圖形；形狀"],
+        ["W000351", "glasses", "眼鏡；雙筒望遠鏡；玻璃（glass的複數形式）；格拉斯"],
       ];
       const expectedMissing: string[] = [];
       for (const [id, word, meaning] of optionalStarterRows) {

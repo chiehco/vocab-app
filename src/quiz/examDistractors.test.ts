@@ -607,6 +607,18 @@ describe("LV4 related choices", () => {
     ["fishbowl", "（小型如碗狀的）魚缸", "aquarium", "水族館；水族箱；養魚池；水草缸；培養缸", "水族館"],
     ["motherland", "祖國", "land", "陸地；地面；地界；地產；祖國；降落", "降落"],
     ["motherland", "祖國", "homeland", "本國；故國；祖國；故鄉", "故鄉"],
+    ["binoculars", "雙筒望遠鏡（恆用複數）", "glasses", "眼鏡；雙筒望遠鏡；玻璃（glass的複數形式）；格拉斯", "眼鏡"],
+    ["cruiser", "遊艇", "yacht", "快艇；遊艇；駕遊艇；乘遊艇", "駕遊艇"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "crafty", "奸詐的", "精巧的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "foxy", "狡猾的", "狐狸般的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "cunning", "（形容詞）狡猾的；巧妙的；（美式）可愛的；（名詞）狡猾；狡詐", "巧妙的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "sly", "狡猾的；詭密的；俏皮的；偷偷摸摸的", "偷偷摸摸的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "subtle", "敏銳的；精細的；狡猾的；稀薄的", "稀薄的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "pretty", "漂亮的；優美的；機靈的；狡猾的；（副詞）相當地", "漂亮的"],
+    ["streak", "條紋；痕", "stripe", "斑紋；條紋；紋", "紋"],
+    ["mineworker", "礦工", "miner", "礦工；開礦機；坑道工兵", "開礦機"],
+    ["kayak", "（愛斯基摩人用的）獨木舟", "canoe", "獨木舟；輕舟；乘獨木舟；用獨木舟運", "輕舟"],
+    ["beehive", "蜂巢", "hive", "（名詞）蜂房；蜂巢；鬧區；蜜蜂羣；（動詞）進入蜂房；將蜜蜂收進蜂房；儲藏", "鬧區"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -1104,6 +1116,31 @@ describe("LV4 related choices", () => {
       [244, "fishbowl", "（小型如碗狀的）魚缸"],
       [244, "motherland", "祖國"],
       [244, "fatherland", "祖國"],
+    ]);
+  });
+
+  it("preserves the U23 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "cunning", "stripe", "miner", "canoe", "hive", "binoculars",
+      "cruiser", "sly", "crafty", "foxy", "streak", "mineworker",
+      "kayak", "beehive",
+    ]);
+    const readings = [...unit23.headwords, ...unit23.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [251, "cunning", "狡猾的；狡猾；機靈"],
+      [254, "stripe", "條紋"],
+      [255, "miner", "礦工"],
+      [256, "canoe", "獨木舟"],
+      [256, "hive", "蜂巢"],
+      [247, "binoculars", "雙筒望遠鏡（恆用複數）"],
+      [250, "cruiser", "遊艇"],
+      [251, "sly", "狡猾的"],
+      [251, "crafty", "奸詐的"],
+      [251, "foxy", "狡猾的"],
+      [254, "streak", "條紋；痕"],
+      [255, "mineworker", "礦工"],
+      [256, "kayak", "（愛斯基摩人用的）獨木舟"],
+      [256, "beehive", "蜂巢"],
     ]);
   });
 

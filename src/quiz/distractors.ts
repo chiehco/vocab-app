@@ -332,6 +332,19 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("水族館；水族箱；養魚池；水草缸；培養缸"), optionKey("（小型如碗狀的）魚缸")],
   [optionKey("陸地；地面；地界；地產；祖國；降落"), optionKey("祖國")],
   [optionKey("本國；故國；祖國；故鄉"), optionKey("祖國")],
+  // U23 pp. 247–256: tricky keeps its U21 棘手的 mapping. Its 狡猾的 peers only share the direct label.
+  [optionKey("眼鏡；雙筒望遠鏡；玻璃（glass的複數形式）；格拉斯"), optionKey("雙筒望遠鏡（恆用複數）")],
+  [optionKey("快艇；遊艇；駕遊艇；乘遊艇"), optionKey("遊艇")],
+  [optionKey("奸詐的"), optionKey("狡猾的；機敏的；棘手的；難處理的")],
+  [optionKey("狡猾的"), optionKey("狡猾的；機敏的；棘手的；難處理的")],
+  [optionKey("（形容詞）狡猾的；巧妙的；（美式）可愛的；（名詞）狡猾；狡詐"), optionKey("狡猾的；機敏的；棘手的；難處理的")],
+  [optionKey("狡猾的；詭密的；俏皮的；偷偷摸摸的"), optionKey("狡猾的；機敏的；棘手的；難處理的")],
+  [optionKey("敏銳的；精細的；狡猾的；稀薄的"), optionKey("狡猾的；機敏的；棘手的；難處理的")],
+  [optionKey("漂亮的；優美的；機靈的；狡猾的；（副詞）相當地"), optionKey("狡猾的；機敏的；棘手的；難處理的")],
+  [optionKey("斑紋；條紋；紋"), optionKey("條紋；痕")],
+  [optionKey("礦工；開礦機；坑道工兵"), optionKey("礦工")],
+  [optionKey("獨木舟；輕舟；乘獨木舟；用獨木舟運"), optionKey("（愛斯基摩人用的）獨木舟")],
+  [optionKey("（名詞）蜂房；蜂巢；鬧區；蜜蜂羣；（動詞）進入蜂房；將蜜蜂收進蜂房；儲藏"), optionKey("蜂巢")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.
