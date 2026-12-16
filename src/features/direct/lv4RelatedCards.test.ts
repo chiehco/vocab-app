@@ -11,7 +11,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -140,7 +140,7 @@ const cases = [
     offsets: [56, 56, 62, 62, 64, 65, 72, 75, 75, 76, 79, 81, 82, 107, 107],
   },
   {
-    unit: 5, entries: entriesU05, proof: proofU05, restore: beforeCardsU05Text, current: (_: string, raw: string) => raw,
+    unit: 5, entries: entriesU05, proof: proofU05, restore: beforeCardsU05Text, current: beforePluralU05Text,
     prior: 107, fullCount: 6258, starterCount: 5969,
     offsets: [46, 47, 51, 57, 64, 64, 64, 65, 66, 70, 71, 73, 74, 74, 78, 84, 91, 96, 96, 106, 106, 107, 107, 107],
   },
@@ -177,14 +177,15 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     expect(JSON.parse(text(path))).toEqual(original);
     const items = unitItems(unit, 'LV4');
     const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
-    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'circumstances', 'notwithstanding'] : []);
+    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'notwithstanding'] : []);
     expect(practiceIds(items)).toEqual([]);
     expect(proof.links).toEqual(entries.map(([wordId, word, , , learningItemId, sourcePage]) =>
       ({ wordId, word, learningItemId, sourcePage })));
   });
 
   it(`preserves U${unit} memberships and inserts the additions in textbook order`, () => {
-    const group = groupWordIds(templateGroup(unit, 'LV4'));
+    const latest = groupWordIds(templateGroup(unit, 'LV4'));
+    const group = beforePluralU05PracticeIds(unit, latest);
     const { beforeWordIds, afterWordIds } = proof.practiceProjection;
     expect(beforeWordIds).toHaveLength(prior);
     const expected = [...beforeWordIds];
@@ -192,8 +193,8 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     expect(group).toEqual(expected);
     expect(group).toEqual(afterWordIds);
     expect(new Set(group).size).toBe(prior + entries.length);
-    expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(group);
-    expect(beforeRelatedCardsPracticeIds(unit, group)).toEqual(beforeWordIds);
+    expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(latest);
+    expect(beforeRelatedCardsPracticeIds(unit, latest)).toEqual(beforeWordIds);
     expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeSharedU21PracticeIds(unit, beforeWordIds));
     for (const id of ids) expect(() => beforeSharedU21PracticeIds(unit, group.filter(x => x !== id))).toThrow('unrecorded');
     expect(() => beforeSharedU21PracticeIds(unit, [...group, ids[0]])).toThrow('unrecorded');
