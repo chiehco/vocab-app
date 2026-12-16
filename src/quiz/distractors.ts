@@ -382,6 +382,8 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("熱心的；渴望的；熱望的"), optionKey("渴望的")],
   [optionKey("飢餓的；荒年的；渴望的；不毛的"), optionKey("渴望的")],
   [optionKey("口渴的；渴望的；乾燥的"), optionKey("渴望的")],
+  // LV3 U04 p.33: the full sometimes card includes the same adverb reading.
+  [optionKey("（副詞）有時；偶爾；（另列形容詞用法）以前的；偶爾的；（原摘要其他對應待核）某一時間的"), optionKey("偶爾")],
   // U19 pp. 211–212: only group complete labels sharing 有趣的 or the telegram sense.
   [optionKey("好笑的；有趣的"), optionKey("有趣的")],
   [optionKey("好笑的；有趣的；滑稽的；滑稽人物"), optionKey("有趣的")],
