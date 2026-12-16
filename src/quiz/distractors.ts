@@ -41,6 +41,15 @@ const conflictingLabels = new Map([
   [optionKey("保證；把握；信心；保險"), optionKey("自信")],
   [optionKey("代理商；政府代表；動原；媒介"), optionKey("經紀人；掮客")],
   [optionKey("偶然的；臨時的；特殊場合的"), optionKey("不常的")],
+  // U03 pp. 24, 27–28 and 31. Match the displayed labels, including both printed triples.
+  [optionKey("緊張；不安；拉緊；張力"), optionKey("緊張")],
+  [optionKey("不平常的；值得注意的；顯著的"), optionKey("非凡的")],
+  [optionKey("然而；雖然如此"), optionKey("但是")],
+  [optionKey("然而；無論如何；究竟怎樣；可是"), optionKey("但是")],
+  [optionKey("誤解；誤會"), optionKey("誤會")],
+  [optionKey("每年的；一年一度的；一年一次；每年"), optionKey("每年")],
+  [optionKey("年刊；年報；每年的；一年一次的"), optionKey("每年")],
+  [optionKey("意外的；偶然的；非主要的；附屬的"), optionKey("意料不到的")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],

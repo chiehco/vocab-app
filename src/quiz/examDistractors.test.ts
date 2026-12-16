@@ -4,6 +4,7 @@ import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit1 from "../../scripts/sources/LV4Unit1.json";
 import unit2 from "../../scripts/sources/LV4Unit2.json";
+import unit3 from "../../scripts/sources/LV4Unit3.json";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
@@ -170,6 +171,14 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["nervousness", "緊張", "tension", "緊張；不安；拉緊；張力", "張力"],
+    ["unusual", "非凡的", "remarkable", "不平常的；值得注意的；顯著的", "顯著的"],
+    ["nonetheless", "但是", "nevertheless", "然而；雖然如此", "然而"],
+    ["nonetheless", "但是", "however", "然而；無論如何；究竟怎樣；可是", "無論如何"],
+    ["misunderstanding", "誤會", "misunderstand", "誤解；誤會", "誤解"],
+    ["annually", "每年", "yearly", "每年的；一年一度的；一年一次；每年", "一年一度的"],
+    ["annually", "每年", "annual", "年刊；年報；每年的；一年一次的", "年刊"],
+    ["unexpected", "意料不到的", "accidental", "意外的；偶然的；非主要的；附屬的", "附屬的"],
     ["advertising", "廣告", "publicity", "名聲；宣傳；公開場合；廣告", "名聲"],
     ["advertising", "廣告", "literature", "文學；文藝；著作；廣告", "文學"],
     ["observance", "遵守；慶祝", "observe", "覺察到；遵守；注意到；慶祝", "覺察到"],
@@ -188,6 +197,31 @@ describe("LV4 related choices", () => {
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("checks the printed U03 related terms separately from the dictionary labels", () => {
+    const related = ["nervousness", "unusual", "nonetheless", "however", "misunderstanding", "annually", "yearly", "unexpected"];
+    expect(unit3.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [24, "tension", "nervousness", "緊張"],
+      [27, "remarkable", "unusual", "非凡的"],
+      [28, "nevertheless", "nonetheless", "但是"],
+      [28, "nevertheless", "however", "然而"],
+      [28, "misunderstand", "misunderstanding", "誤會"],
+      [28, "annual", "annually", "每年"],
+      [28, "annual", "yearly", "一年一度的；每年"],
+      [31, "accidental", "unexpected", "意料不到的"],
+    ]);
+    const heads = ["tension", "remarkable", "nevertheless", "misunderstand", "annual", "accidental"];
+    expect(unit3.headwords.filter(r => heads.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [24, "tension", "緊張"],
+      [27, "remarkable", "了不起的；非凡的"],
+      [28, "nevertheless", "然而"],
+      [28, "misunderstand", "誤會；誤解"],
+      [28, "annual", "每年的；年度的；一年的"],
+      [31, "accidental", "意外的；突發的"],
+    ]);
+  });
 
   it("traces the U02 related entries without replacing narrower textbook readings with dictionary labels", () => {
     const related = ["observance", "advertising", "consistency", "self-confidence", "broker", "irregular"];
