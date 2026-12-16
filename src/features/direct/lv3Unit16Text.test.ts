@@ -39,11 +39,15 @@ it('preserves printed supplements, articles, capitalization and use pages',()=>{
 });
 it('uses existing official identities and keeps 33 unmapped supplements pending',()=>{
  for(const [index,row] of [...source.headwords,...source.related].entries()) {
-  expect(vocabulary[index].officialWordId).toBe(row.officialWordId);if(!row.officialWordId)continue;
+  if(vocabulary[index].learningItemId==='LI-LV3U16-V007'){
+   expect(row).toMatchObject({word:'charming',sourcePage:164,officialWordId:null});
+   expect(vocabulary[index].officialWordId).toBe('W006506');
+  }else expect(vocabulary[index].officialWordId).toBe(row.officialWordId);
+  if(!row.officialWordId)continue;
   const word=pack.words.find(w=>w.wordId===row.officialWordId)!;expect(word.word).toBe(row.officialWord);
   expect(word.word===row.word||word.wordVariants.includes(row.word)).toBe(true);
  }
- expect(vocabulary.filter(i=>!i.officialWordId)).toHaveLength(38);
+ expect(vocabulary.filter(i=>!i.officialWordId)).toHaveLength(37);
  const originalVocabulary=originalUnit16Items(unit.items).filter(i=>i.kind==='vocabulary');
  expect(originalVocabulary.filter(i=>i.meaningSource==='unmapped_supplement')).toHaveLength(33);
  expect(originalVocabulary.filter(i=>i.meaningSource==='unmapped_supplement').every(i=>i.targetMeaningZh==='教材補充詞；義項待核對。')).toBe(true);
@@ -54,16 +58,16 @@ it('adopts no pictures, running examples, sense IDs or textbook questions',()=>{
  expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
  expect(unit.items.some(i=>i.kind==='grammar'&&i.pattern?.includes('A stitch in time saves nine'))).toBe(false);
 });
-it('fresh starter resolves all 95 mapped identities in a complete 192-item group',async()=>{
+it('fresh starter resolves all 96 mapped identities in a complete 192-item group',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(pack))));await ensureContentAvailable();
  const group=templateGroup(unit.templateId);const ids=groupWordIds(group);expect(validGroup(group)).toBe(true);
- expect(group.itemIds).toHaveLength(192);expect(ids).toHaveLength(95);expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
- expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(95);expect(fetch).toHaveBeenCalledTimes(1);
+ expect(group.itemIds).toHaveLength(192);expect(ids).toHaveLength(96);expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
+ expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(96);expect(fetch).toHaveBeenCalledTimes(1);
  expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
 });
-it('siege excludes pending clues but retains all five checked unmapped independent boxes',()=>{
+it('siege excludes pending clues but retains all five checked independent boxes after linking charming',()=>{
  const words=siegeUnitWords('LV3',16,[]);expect(words.some(([,m])=>m.includes('義項待核對'))).toBe(false);
- for(const word of ['amazed','amazing','charming','meaningless','living']) {const item=vocabulary.find(i=>i.displayWord===word)!;expect(item.officialWordId).toBeNull();expect(words).toContainEqual([word.toUpperCase(),item.chapterMeaningsZh]);}
+ for(const word of ['amazed','amazing','charming','meaningless','living']) {const item=vocabulary.find(i=>i.displayWord===word)!;expect(item.officialWordId).toBe(word==='charming'?'W006506':null);expect(words).toContainEqual([word.toUpperCase(),item.chapterMeaningsZh]);}
 });
 it('content refresh preserves every progress table and personal group name/order',async()=>{
  const ids=groupWordIds(templateGroup(unit.templateId));const oldWords=pack.words.filter(w=>!ids.includes(w.wordId));
