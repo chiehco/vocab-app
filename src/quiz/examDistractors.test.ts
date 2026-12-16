@@ -316,6 +316,14 @@ describe("LV4 related choices", () => {
     ["consultant", "顧問；徵詢意見者；顧問醫師", "adviser/advisor", "顧問；勸告者；指導教師", "指導教師"],
     ["secluded", "與世隔絕的", "isolated", "隔絕的；孤立的", "孤立的"],
     ["well-being", "福祉", "welfare", "福利；安寧；幸福；福利事業", "福利事業"],
+    ["ceaseless", "不停的", "continuous", "連續的；繼續的；連續不斷的", "繼續的"],
+    ["endlessly", "不停地", "continuously", "持續不斷地", "持續地"],
+    ["eyewitness", "目擊者", "witness", "證人；目擊者；證據；證詞", "證詞"],
+    ["domineering", "跋扈的", "bossy", "跋扈的；頤指氣使的", "頤指氣使的"],
+    ["domination", "統治；支配", "dominate", "支配；佔優勢", "佔優勢"],
+    ["perpetual", "永遠的", "permanent", "永久的；不變的；固定的；持久的", "固定的"],
+    ["fortress", "要塞", "fort", "堡壘；要塞；易貨站；設要塞保衛", "易貨站"],
+    ["primeval", "原始的", "primitive", "（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家", "簡陋的"],
     ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
     ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
     ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
@@ -572,6 +580,38 @@ describe("LV4 related choices", () => {
       [87, "consultant", "adviser", "顧問（advisor 的另一拼法）"],
       [89, "isolated", "secluded", "與世隔絕的"],
       [89, "welfare", "well-being", "福祉"],
+    ]);
+  });
+
+  it("keeps the source readings for the U09 related choices", () => {
+    const heads = ["continuously", "witness", "dominate", "permanent", "fort", "primitive"];
+    expect(unit9.headwords.filter(r => heads.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [91, "continuously", "持續不斷地"],
+      [94, "witness", "證人；目擊"],
+      [95, "dominate", "統治；支配；（山脈或建築物）俯瞰"],
+      [97, "permanent", "永恆的；常設的"],
+      [98, "fort", "要塞"],
+      [99, "primitive", "原始的"],
+    ]);
+    const related = [
+      "endless", "ceaseless", "endlessly", "ceaselessly", "eyewitness", "bossy", "domineering",
+      "domination", "perpetual", "fortress", "primeval",
+    ];
+    expect(unit9.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [91, "continuous", "endless", "不停的"],
+      [91, "continuous", "ceaseless", "不停的"],
+      [91, "continuously", "endlessly", "不停地"],
+      [91, "continuously", "ceaselessly", "不停地"],
+      [95, "witness", "eyewitness", "目擊者"],
+      [95, "dominant", "bossy", "跋扈的；頤指氣使的"],
+      [95, "dominant", "domineering", "跋扈的"],
+      [95, "dominate", "domination", "統治；支配"],
+      [97, "permanent", "endless", "無盡的"],
+      [97, "permanent", "perpetual", "永遠的"],
+      [98, "fort", "fortress", "要塞"],
+      [99, "primitive", "primeval", "原始的"],
     ]);
   });
 
