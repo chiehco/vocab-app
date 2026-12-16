@@ -37,6 +37,9 @@ for (const [source, count, usage, mapped] of [[source9,119,35,85],[source10,115,
       if(row.officialWordId==='W003581'){
         expect([source.unit,row.sourcePage,row.word]).toEqual([9,99,'laboratory']);
         expect(record).toMatchObject({word:'laboratory/lab',wordVariants:['laboratory','lab']});
+      }else if(row.officialWordId==='W001482'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([10,108,'judgment']);
+        expect(record).toMatchObject({word:'judgment/judgement',wordVariants:['judgment','judgement']});
       }else expect(record?.word).toBe(row.word);
     }
   });
@@ -70,6 +73,9 @@ it('preserves actual U10 head counts and the printed continuation and primary/su
   expect(u10.find(i=>i.displayWord==='restriction')).toMatchObject({sourcePage:105,printedNumber:15});
   expect(u10.find(i=>i.displayWord==='restrict')).toMatchObject({sourcePage:106,sourceRole:'related'});
   expect(u10.find(i=>i.displayWord==='illogical')).toMatchObject({sourcePage:108,sourceRole:'unnumbered_headword'});
-  expect(u10.find(i=>i.displayWord==='admittance')).toMatchObject({sourcePage:109,sourceRole:'related',officialWordId:null});
+  expect(source10.related.find(r=>r.word==='admittance')).toMatchObject({sourcePage:109,officialWordId:null});
+  expect(u10.find(i=>i.displayWord==='admittance')).toMatchObject({
+    learningItemId:'LI-LV4U10-V105',sourcePage:109,sourceRole:'related',officialWordId:'W006341',
+  });
   expect(u10.filter(i=>i.displayWord==='limit').map(i=>i.sensePos)).toEqual(['n.','vt.']);
 });
