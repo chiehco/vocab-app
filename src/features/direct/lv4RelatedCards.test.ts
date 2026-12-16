@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU03 from '../../../docs/issue60/w1/lv4-u03-related-cards.json';
 import proofU02 from '../../../docs/issue60/w1/lv4-u02-related-cards.json';
 import proofU01 from '../../../docs/issue60/w1/lv4-u01-related-cards.json';
 import type { WordRecord } from '../../db/types';
@@ -8,7 +9,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -54,6 +55,22 @@ const entriesU02 = [
   ['W006160', 'irregular', 'adj.', '不常的', 'LI-LV4U02-V126', 21, 'occasional'],
 ] as const;
 
+const entriesU03 = [
+  ['W006164', 'nervousness', 'n.', '緊張', 'LI-LV4U03-V059', 24, 'tension'],
+  ['W006165', 'doomed', 'adj.', '注定滅亡的', 'LI-LV4U03-V060', 24, 'nuclear'],
+  ['W006166', 'unusual', 'adj.', '非凡的', 'LI-LV4U03-V073', 27, 'remarkable'],
+  ['W006167', 'nonetheless', 'adv.', '但是', 'LI-LV4U03-V076', 28, 'nevertheless'],
+  ['W006168', 'misunderstanding', 'n.', '誤會', 'LI-LV4U03-V078', 28, 'misunderstand'],
+  ['W006169', 'understanding', 'n./adj.', '理解力；善解人意的', 'LI-LV4U03-V080', 28, 'misunderstand'],
+  ['W006170', 'annually', 'adv.', '每年', 'LI-LV4U03-V085', 28, 'annual'],
+  ['W006171', 'disappointing', 'adj.', '令人失望的', 'LI-LV4U03-V095', 30, 'disappoint'],
+  ['W006172', 'disappointed', 'adj.', '感到失望的', 'LI-LV4U03-V096', 30, 'disappoint'],
+  ['W006173', 'accidentally', 'adv.', '無意間', 'LI-LV4U03-V100', 31, 'accidental'],
+  ['W006174', 'unexpected', 'adj.', '意料不到的', 'LI-LV4U03-V101', 31, 'accidental'],
+  ['W006175', 'determined', 'adj.', '有決心的', 'LI-LV4U03-V102', 31, 'ambitious'],
+  ['W006176', 'motivated', 'adj.', '有動機的；積極的', 'LI-LV4U03-V103', 31, 'ambitious'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -61,9 +78,14 @@ const cases = [
     offsets: [48, 49, 49, 49, 49, 49, 51, 54, 61, 62, 67, 68, 78, 80, 80, 80],
   },
   {
-    unit: 2, entries: entriesU02, proof: proofU02, restore: beforeCardsU02Text, current: (_: string, raw: string) => raw,
+    unit: 2, entries: entriesU02, proof: proofU02, restore: beforeCardsU02Text, current: beforeCardsU03Text,
     prior: 107, fullCount: 6206, starterCount: 5917,
     offsets: [48, 49, 49, 69, 70, 70, 72, 72, 74, 74, 74, 79, 88, 88, 102, 105, 106, 106],
+  },
+  {
+    unit: 3, entries: entriesU03, proof: proofU03, restore: beforeCardsU03Text, current: (_: string, raw: string) => raw,
+    prior: 92, fullCount: 6219, starterCount: 5930,
+    offsets: [58, 58, 69, 71, 72, 73, 77, 86, 86, 89, 89, 89, 89],
   },
 ] as const;
 

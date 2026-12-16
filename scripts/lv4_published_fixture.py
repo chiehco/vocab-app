@@ -55,7 +55,8 @@ RELATED_LINKS=[(RELATED_U14,14),(RELATED_U09,9),(RELATED_U08,8),(RELATED_U02,2),
 LAYERS[:0]=[layer for layer,_ in RELATED_LINKS]
 CARDS_U01=('docs/issue60/w1/lv4-u01-related-cards.json','f94b8b03e439b6949c84c981bc4d4d598989e32b96a650ac341c414e6a9e7a1d')
 CARDS_U02=('docs/issue60/w1/lv4-u02-related-cards.json','53b8cabc5a2ddab46bb4bc521643df3529228b17fed8462a1effda718c44b3eb')
-RELATED_CARDS=[(CARDS_U02,2),(CARDS_U01,1)]
+CARDS_U03=('docs/issue60/w1/lv4-u03-related-cards.json','49514dd2cbf021e757ca989f9d6f1c073ba88c8fbd2e477001f2e6fa9b20c0a7')
+RELATED_CARDS=[(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
 LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
 
 def encoded(value,indent=None):
