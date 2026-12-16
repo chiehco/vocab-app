@@ -7,8 +7,8 @@ import {beforeLV4PublishedText} from './lv4Published.testSupport';
 const digest=(text:string)=>createHash('sha256').update(text).digest('hex');
 type Pack={meta:unknown;[dataset:string]:unknown};
 
-/** Restore the exact published 5779-word fixture for historical tests only. */
-export function beforeU03StarterText(text:string):string {
+/** Restore a fresh 5779-word fixture and authenticate its serialized bytes on every call. */
+function restoreU03Starter(text:string) {
   text=beforeLV4PublishedText('public/data/v1/sa-pack.json',text);
   assert.equal(digest(JSON.stringify(extension)),'9356a7533c440303716999e0e45fa3be5fa0e93c7d1ecbb2b4d9c7a909a76db0','U03 extension manifest drift');
   assert.equal(digest(text),extension.afterByteHash,'U03 current starter byte drift');
@@ -25,11 +25,16 @@ export function beforeU03StarterText(text:string):string {
   pack.meta=structuredClone(extension.beforeMeta);
   const result=JSON.stringify(pack)+'\n';
   assert.equal(digest(result),extension.beforeByteHash,'U03 complete historical starter drift');
-  return result;
+  return {pack, text:result};
+}
+
+export function beforeU03StarterText(text:string):string {
+  return restoreU03Starter(text).text;
 }
 
 export function beforeU03Starter<T>(pack:T):T {
-  return JSON.parse(beforeU03StarterText(JSON.stringify(pack)+'\n')) as T;
+  // The rows were parsed from text and the manifest metadata was cloned above.
+  return restoreU03Starter(JSON.stringify(pack)+'\n').pack as T;
 }
 
 export function beforeU03DirectNames(names:string[]):string[] {

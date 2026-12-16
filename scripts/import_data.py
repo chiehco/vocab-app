@@ -208,6 +208,7 @@ def parse_senses(ws):
     next(rows, None)  # header
     out = []
     seen = set()
+    missing_fields = []
     for row_number, r in enumerate(rows, start=2):
         (sense_id, word_id, word, sense_pos, meaning_zh, is_exam_sense,
          exam_evidence, answer_forms, note, status) = (list(r) + [None] * 10)[:10]
@@ -227,8 +228,13 @@ def parse_senses(ws):
         if sense_id in seen:
             raise SystemExit(f"錯誤：義項表 sense_id 重複：{sense_id}")
         seen.add(sense_id)
-        if not word_id or not word or not sense_pos or not meaning_zh:
-            raise SystemExit(f"錯誤：義項表第 {row_number} 列缺少必要欄位：{sense_id}")
+        required = {"word_id": word_id, "word": word, "sense_pos": sense_pos, "meaning_zh": meaning_zh}
+        missing = [name for name, value in required.items() if not value]
+        if missing:
+            missing_fields.append(
+                f"錯誤：義項表第 {row_number} 列缺少必要欄位：{sense_id}（{'、'.join(missing)}）"
+            )
+            continue
         if not sense_id.startswith(f"{word_id}-"):
             raise SystemExit(f"錯誤：義項 {sense_id} 與 word_id {word_id} 不一致")
         if is_exam_sense not in (None, "Y"):
@@ -252,6 +258,9 @@ def parse_senses(ws):
             "note": note,
             "status": status,
         })
+    # Report all omissions in worksheet order, never return a partial import.
+    if missing_fields:
+        raise SystemExit("\n".join(missing_fields))
     out.sort(key=lambda row: (row["wordId"], row["senseOrder"]))
     return out
 

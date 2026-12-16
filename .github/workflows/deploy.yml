@@ -29,6 +29,8 @@ jobs:
       - run: npm run build
         env:
           VITE_ASSET_REVISION: ${{ github.sha }}
+      - name: Verify the offline shell before uploading Pages
+        run: node scripts/verifyOfflineBuild.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

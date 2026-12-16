@@ -316,6 +316,17 @@ export function restoreRecordedAuditPatch(name:string,row:Row,patch:Patch):void{
  }
 }
 
+// Share a fresh LV3 checkpoint across the row sets of one starter snapshot.
+// Whole-file and metadata validation stay in beforeUnitAudit.
+export function beforeStarterRowAudit(datasets:Record<string,unknown>) {
+  const restored=lv3BeforeAuditDatasets(datasets,{allowMissing:true});
+  for(const [name,rows] of Object.entries(restored)){
+    assert.ok(Array.isArray(rows),'expected starter rows');
+    restored[name]=restoreEarlierAuditRows(name,rows);
+  }
+  return restored;
+}
+
 // Keep the historical payload hashes intact. Check each explicitly recorded new
 // field before reversing only that field for the old-release comparison.
 export function beforeUnitAudit<T>(dataset:string, value:T):T {
@@ -335,8 +346,7 @@ export function beforeUnitAudit<T>(dataset:string, value:T):T {
     // Authenticate the complete current pack and reverse the registered migration
     // through the existing strict chain. U05 is the sealed pre-migration checkpoint.
     const beforeMediaMigration=lv3AfterUnitFile('LV3-U05','public/data/v1/sa-pack.json',pack) as Row;
-    const restored=lv3BeforeAuditDatasets(historicalDatasets,{allowMissing:true});
-    for(const [key,rows]of Object.entries(restored))pack[key]=restoreEarlierAuditRows(key,rows);
+    Object.assign(pack,beforeStarterRowAudit(historicalDatasets));
     Object.assign(meta,previous.meta);
     // Only media and its count belong to that migration. Keep the row-audit inverse
     // and the independently pinned historical whole-pack expectation unchanged.

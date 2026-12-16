@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install openpyxl==3.1.5 Pillow==12.0.0
+      - run: python -m unittest discover -s scripts -p 'test_import_data.py'
       - run: python -m unittest discover -s scripts -p 'test_apply_lv3_*.py'
       - name: LV3 pipeline small guards (no private capture)
         run: |
@@ -61,3 +62,5 @@ jobs:
       - run: npm run build
         env:
           VITE_ASSET_REVISION: ${{ github.sha }}
+      - name: Check the deployed-format offline shell and Workbox revisions
+        run: node scripts/verifyOfflineBuild.mjs
