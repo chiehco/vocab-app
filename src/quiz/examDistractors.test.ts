@@ -269,6 +269,11 @@ describe("LV4 related choices", () => {
     ["determination", "決心；果斷；判定；測定", "resolve", "（動詞）解決；決定；分解；使分解；（名詞）決心", "解決"],
     ["co-worker", "同事", "colleague", "同事；同僚", "同僚"],
     ["proposition", "（尤指商業上的）提議／案", "proposal", "提議；計劃；求婚；提案", "求婚"],
+    ["collaborate", "合作", "cooperate", "合作；協力；配合", "協力"],
+    ["collaborate", "合作", "collaboration", "合作；勾結；通敵賣國者；奸細", "勾結"],
+    ["handbook", "手冊；指南", "manual", "（名詞）手冊；指南；（形容詞）手的；手動的；體力的", "手動的"],
+    ["squabble", "爭吵；口角", "quarrel", "吵架；反目；怨言；方頭鑿", "反目"],
+    ["renewal", "更新", "renew", "使更新；使恢復；復興；修補", "修補"],
     ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
     ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
     ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
@@ -327,6 +332,29 @@ describe("LV4 related choices", () => {
       [49, "candidate", "contender", "競爭者"],
       [50, "inappropriate", "unsuitable", "不合適的"],
       [52, "incredible", "unbelievable", "難以置信的"],
+    ]);
+  });
+
+  it("keeps the printed U07 word relationships and readings", () => {
+    const parents = ["cooperate", "cooperation", "manual", "quarrel", "renew"];
+    expect(unit7.headwords.filter(r => parents.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      [74, "cooperate", "vi.", "合作（與介詞 with 並用）"],
+      [74, "cooperation", "n.", "合作"],
+      [76, "manual", "n./adj.", "使用手冊；手工的；用手操作的"],
+      [76, "quarrel", "vi./n.", "爭吵"],
+      [77, "renew", "vt.", "更新"],
+    ]);
+    const terms = ["discontent", "dissatisfied", "collaborate", "collaboration", "handbook", "squabble", "renewal"];
+    expect(unit7.related.filter(r => terms.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [68, "content", "discontent", "不滿意的"],
+      [68, "content", "dissatisfied", "不滿意的"],
+      [74, "cooperate", "collaborate", "合作"],
+      [74, "cooperation", "collaboration", "合作"],
+      [76, "manual", "handbook", "手冊；指南"],
+      [77, "quarrel", "squabble", "爭吵；口角"],
+      [77, "renew", "renewal", "更新"],
     ]);
   });
 
