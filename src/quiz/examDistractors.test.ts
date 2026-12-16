@@ -3,7 +3,9 @@ import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
+import unit8 from "../../scripts/sources/LV4Unit8.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
+import unit12 from "../../scripts/sources/LV4Unit12.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
@@ -157,11 +159,24 @@ describe("LV4 U05 ambiguous dictionary choices", () => {
   });
 });
 
-describe("LV4 U10 adjective choices", () => {
+describe("LV4 related choices", () => {
   const pairs = [
-    ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的"],
-    ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的"],
+    ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
+    ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["absolutely", "絕對地", "definitely", "絕對；非常", "非常"],
   ];
+
+  it("keeps the U08 adverb labels distinct from the broader U12 textbook gloss", () => {
+    expect(unit8.headwords.find(r => r.word === "definitely")).toMatchObject({
+      sourcePage: 85, sourcePos: "adv.", chapterMeaningsZh: "絕對；非常",
+    });
+    expect(unit8.related.find(r => r.word === "absolutely")).toMatchObject({
+      sourcePage: 85, parentWord: "definitely", sourcePos: "adv.", chapterMeaningsZh: "絕對地",
+    });
+    expect(unit12.headwords.find(r => r.word === "absolutely")).toMatchObject({
+      sourcePage: 127, sourcePos: "adv.", chapterMeaningsZh: "絕對地；完全地",
+    });
+  });
 
   it("distinguishes the printed related adjectives from the full dictionary labels", () => {
     expect(unit10.related.filter(r => ["complicated", "dependable"].includes(r.parentWord))
@@ -171,7 +186,7 @@ describe("LV4 U10 adjective choices", () => {
     ]);
   });
 
-  it.each(pairs)("keeps %s (%s) apart from %s (%s) in both directions", (a, first, b, second) => {
+  it.each(pairs)("keeps %s (%s) apart from %s (%s) in both directions", (a, first, b, second, otherLabel) => {
     const left = { ...word("L", a), meaningZh: first };
     const right = { ...word("R", b), meaningZh: second };
     const others = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
@@ -190,7 +205,7 @@ describe("LV4 U10 adjective choices", () => {
     }
     expect(left.meaningZh).toBe(first);
     expect(right.meaningZh).toBe(second);
-    const other = { ...right, meaningZh: b === "complex" ? "綜合體" : "確實的" };
+    const other = { ...right, meaningZh: otherLabel };
     expect(pickDistractors(left, [other])).toEqual([other]);
   });
 });
