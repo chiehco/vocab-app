@@ -303,13 +303,38 @@ function reverse(value:unknown,operation:Operation,partial=false,matching=find){
  assert.deepEqual(row[operation.field],operation.after,'LV4 U01 field drift');
  if(operation.beforePresent===false)delete row[operation.field];else row[operation.field]=structuredClone(operation.before);
 }
-function reverseAppended(value:unknown,addition:AppendedRow,partial=false){
- assert.ok(Number.isInteger(addition.index)&&addition.index>=0&&Object.hasOwn(addition.row,addition.key),'LV4 appended row specification drift');
- const matches=find(value,{[addition.key]:addition.row[addition.key]});if(partial&&!matches.length)return;
- assert.equal(matches.length,1,'LV4 appended row identity drift');assert.ok(Array.isArray(value),'LV4 appended row container drift');
- const index=value.indexOf(matches[0]);assert.ok(index>=0,'LV4 appended row container drift');
- if(!partial){assert.equal(index,addition.index,'LV4 appended row position drift');if(!addition.inserted)assert.equal(value.length,addition.index+1,'LV4 appended row count drift');}
- assert.deepEqual(matches[0],addition.row,'LV4 appended row drift');value.splice(index,1);
+// A projection can remove hundreds of rows from the same dataset. Reuse the
+// index only for consecutive removals, never across field edits or calls.
+function appendedReverser(){
+ let index:{root:unknown;key:string;rows:Map<unknown,Row[]>}|undefined;
+ return (value:unknown,addition:AppendedRow,partial=false)=>{
+  assert.ok(Number.isInteger(addition.index)&&addition.index>=0&&Object.hasOwn(addition.row,addition.key),'LV4 appended row specification drift');
+  const {key,row}=addition;
+  if(!index || index.root!==value || index.key!==key){
+   const rows=new Map<unknown,Row[]>();
+   // Index every occurrence, not just the top-level rows. Nested identities
+   // and shared references must still trigger the original duplicate checks.
+   visitRows(value,entry=>{
+    const id=entry[key],bucket=rows.get(id);
+    if(bucket)bucket.push(entry);else rows.set(id,[entry]);
+   });
+   index={root:value,key,rows};
+  }
+  const {rows}=index;
+  const matches=(rows.get(row[key])??[]).filter(entry=>entry[key]===row[key]);
+  if(partial&&!matches.length)return;
+  assert.equal(matches.length,1,'LV4 appended row identity drift');assert.ok(Array.isArray(value),'LV4 appended row container drift');
+  const position=value.indexOf(matches[0]);assert.ok(position>=0,'LV4 appended row container drift');
+  if(!partial){assert.equal(position,addition.index,'LV4 appended row position drift');if(!addition.inserted)assert.equal(value.length,addition.index+1,'LV4 appended row count drift');}
+  assert.deepEqual(matches[0],addition.row,'LV4 appended row drift');value.splice(position,1);
+  // Remove the entire subtree, preserving any other occurrence of an alias.
+  visitRows(matches[0],entry=>{
+   const bucket=rows.get(entry[key])!;
+   const offset=bucket.indexOf(entry);
+   assert.ok(offset>=0,'LV4 appended row index drift');
+   bucket.splice(offset,1);
+  });
+ };
 }
 /** Authenticate and reverse this content-only successor for immutable older-release tests. */
 export function beforeLV4PublishedText(path:string,text:string):string{
@@ -342,8 +367,10 @@ function projectUncached(path:string,text:string,unit:number,inputHash?:string):
  }
  if(start>=stop)return text;
  let value=JSON.parse(text) as Row;
+ let reverseAppended=appendedReverser();
  for(const {spec}of chain.slice(start,stop)){
   for(const addition of [...(spec.appendedRows??[])].reverse())reverseAppended(addition.dataset?value[addition.dataset]:value,addition);
+  if(spec.operations.length)reverseAppended=appendedReverser();
   const matching=matchingFor(spec.operations);
   for(const op of [...spec.operations].reverse())reverse(op.dataset?value[op.dataset]:value,op,false,matching);
   if(spec.beforeMeta){if(path.endsWith('sa-pack.json'))value.meta=structuredClone(spec.beforeMeta);else value=structuredClone(spec.beforeMeta) as Row;}
@@ -357,9 +384,11 @@ export function beforeLV4Published<T>(path:string,value:T):T{
 export function beforeLV4Rows<T>(dataset:string,value:T):T{
  const path='public/data/v1/'+dataset+'.json';if(!hasLV4PublishedFile(path))return value;
  authenticate();const copy=structuredClone(value);
+ let reverseAppended=appendedReverser();
  for(const layer of layers){const spec=(layer.manifest.files as Record<string,File>)[path];
   if(spec){
    for(const addition of [...(spec.appendedRows??[])].reverse())reverseAppended(copy,addition,true);
+   if(spec.operations.length)reverseAppended=appendedReverser();
    const matching=matchingFor(spec.operations);
    for(const op of [...spec.operations].reverse())reverse(copy,op,true,matching);
   }
