@@ -274,6 +274,13 @@ describe("LV4 related choices", () => {
     ["handbook", "手冊；指南", "manual", "（名詞）手冊；指南；（形容詞）手的；手動的；體力的", "手動的"],
     ["squabble", "爭吵；口角", "quarrel", "吵架；反目；怨言；方頭鑿", "反目"],
     ["renewal", "更新", "renew", "使更新；使恢復；復興；修補", "修補"],
+    ["eminent", "重要的；有影響力的", "prominent", "卓越的；顯著的；突出的；凸出的", "凸出的"],
+    ["incidental", "附帶的", "incident", "事件；事變；小事；附帶的", "事件"],
+    ["precisely", "精確地", "exactly", "精準地；正好地", "正好地"],
+    ["certainly", "必定地", "definitely", "絕對；非常", "非常"],
+    ["consultant", "顧問；徵詢意見者；顧問醫師", "adviser/advisor", "顧問；勸告者；指導教師", "指導教師"],
+    ["secluded", "與世隔絕的", "isolated", "隔絕的；孤立的", "孤立的"],
+    ["well-being", "福祉", "welfare", "福利；安寧；幸福；福利事業", "福利事業"],
     ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
     ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
     ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
@@ -504,6 +511,32 @@ describe("LV4 related choices", () => {
       .map(r => [r.word, r.sourcePage, r.sourcePos, r.chapterMeaningsZh])).toEqual([
       ["repetitive", 166, "adj.", "（工作、動作等以乏味方式）重複的"],
       ["repeated", 166, "adj.", "重複的；屢次的"],
+    ]);
+  });
+
+  it("keeps the U08 source readings and both adviser spellings", () => {
+    const parents = ["prominent", "incident", "precisely", "definitely", "consultant", "isolated", "welfare"];
+    expect(unit8.headwords.filter(r => parents.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      [79, "prominent", "adj.", "重要的；顯著的；突出的"],
+      [80, "incident", "n.", "事件"],
+      [80, "precisely", "adv.", "精確地"],
+      [85, "definitely", "adv.", "絕對；非常"],
+      [87, "consultant", "n.", "顧問（與介詞 to 並用）"],
+      [89, "isolated", "adj.", "隔絕的；孤立的"],
+      [89, "welfare", "n.", "幸福；福利"],
+    ]);
+    const related = ["eminent", "incidental", "exactly", "certainly", "advisor", "adviser", "secluded", "well-being"];
+    expect(unit8.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [79, "prominent", "eminent", "重要的；有影響力的"],
+      [80, "incident", "incidental", "附帶的"],
+      [80, "precisely", "exactly", "精準地；正好地"],
+      [85, "definitely", "certainly", "必定地"],
+      [87, "consultant", "advisor", "顧問"],
+      [87, "consultant", "adviser", "顧問（advisor 的另一拼法）"],
+      [89, "isolated", "secluded", "與世隔絕的"],
+      [89, "welfare", "well-being", "福祉"],
     ]);
   });
 

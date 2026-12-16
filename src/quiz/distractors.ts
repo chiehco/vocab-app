@@ -92,6 +92,14 @@ const conflictingLabels = new Map([
   [optionKey("（名詞）手冊；指南；（形容詞）手的；手動的；體力的"), optionKey("手冊；指南")],
   [optionKey("吵架；反目；怨言；方頭鑿"), optionKey("爭吵；口角")],
   [optionKey("使更新；使恢復；復興；修補"), optionKey("更新")],
+  // U08 pp. 79–80, 85, 87 and 89. Compare complete dictionary labels only.
+  [optionKey("卓越的；顯著的；突出的；凸出的"), optionKey("重要的；有影響力的")],
+  [optionKey("事件；事變；小事；附帶的"), optionKey("附帶的")],
+  [optionKey("精準地；正好地"), optionKey("精確地")],
+  [optionKey("必定地"), optionKey("絕對地")],
+  [optionKey("顧問；勸告者；指導教師"), optionKey("顧問；徵詢意見者；顧問醫師")],
+  [optionKey("隔絕的；孤立的"), optionKey("與世隔絕的")],
+  [optionKey("福利；安寧；幸福；福利事業"), optionKey("福祉")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
   [optionKey("絕對；非常"), optionKey("絕對地")],
   // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
