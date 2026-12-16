@@ -105,6 +105,8 @@ SUPPLEMENTS_U19=('docs/issue60/w1/lv4-u19-supplements.json','ba5e9bb382377901f1b
 LAYERS.insert(0,SUPPLEMENTS_U19)
 LV3_U03_CARDS=('docs/issue60/w1/lv3-u03-remaining-cards.json','2aff59a77207c78f4281dfabe4a8bc9dbf5ad5fbc87da1bc752e4344293fc271')
 LAYERS.insert(0,LV3_U03_CARDS)
+LV3_EXISTING_CARDS=('docs/issue60/w1/lv3-existing-card-links.json','e28dccad163373c3cf0c05a690a927c37786a3339fa26815a92298a0f0a66a4c')
+LAYERS.insert(0,LV3_EXISTING_CARDS)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

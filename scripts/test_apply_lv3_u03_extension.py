@@ -50,6 +50,24 @@ class U03HistoricalExtensionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'source drift'):
             extension.authenticate(self.root)
 
+    def test_existing_card_links_restore_the_sealed_lv3_lessons(self):
+        import lv4_published_fixture as fixture
+        name, pin = fixture.LV3_EXISTING_CARDS
+        proof = json.loads((ROOT / name).read_bytes())
+        self.assertEqual(extension.digest(fixture.encoded(proof)), pin)
+        self.assertEqual(set(proof['files']), {
+            f"src/features/direct/curriculumLV3Unit{link['unit']}.json" for link in proof['links']
+        })
+        for path, spec in proof['files'].items():
+            with self.subTest(path=path):
+                current = (ROOT / path).read_bytes().replace(b'\r\n', b'\n')
+                self.assertEqual(extension.digest(current), spec['afterHash'])
+                prior = fixture.project(ROOT, path, current)
+                self.assertEqual(extension.digest(prior), spec['beforeHash'])
+                self.assertEqual(fixture.project(ROOT, path, prior), prior)
+                with self.assertRaisesRegex(ValueError, 'complete file drift'):
+                    fixture.project(ROOT, path, current + b' ')
+
     def test_rejects_changed_source_and_manifest(self):
         source = self.root / extension.SOURCE
         source.write_bytes(source.read_bytes() + b' ')
