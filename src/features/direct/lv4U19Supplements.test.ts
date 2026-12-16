@@ -5,10 +5,10 @@ import type { WordRecord } from '../../db/types';
 import proof from '../../../docs/issue60/w1/lv4-u19-supplements.json';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeRelatedCardsPracticeIds, beforeSupplementsU19Text } from './lv4Published.testSupport';
+import { beforeLV3U03CardsText, beforeRelatedCardsPracticeIds, beforeSupplementsU19Text } from './lv4Published.testSupport';
 import { templateGroup } from './model';
 
-const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const text = (path: string) => beforeLV3U03CardsText(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
 const full = 'public/data/v1/words.json';
 const starter = 'public/data/v1/sa-pack.json';

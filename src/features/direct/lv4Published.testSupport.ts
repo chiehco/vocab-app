@@ -7,6 +7,7 @@ import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
 import adjectiveU05 from '../../../docs/issue60/w1/lv4-u05-shared-adjective.json';
 import adjectiveU12 from '../../../docs/issue60/w1/lv4-u12-shared-adjective.json';
 import adjectiveU13 from '../../../docs/issue60/w1/lv4-u13-shared-adjective.json';
+import lv3U03Cards from '../../../docs/issue60/w1/lv3-u03-remaining-cards.json';
 import supplementsU19 from '../../../docs/issue60/w1/lv4-u19-supplements.json';
 import endlessU09 from '../../../docs/issue60/w1/lv4-u09-endless.json';
 import notwithstandingU05 from '../../../docs/issue60/w1/lv4-u05-notwithstanding.json';
@@ -200,6 +201,7 @@ const notwithstandingU05Pin='7c4c911d8eba963afc6dbbb77427f852c1113039f343072712d
 const endlessU09Pin='0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173';
 const supplementsU19Pin='ba5e9bb382377901f1bbbd22be0ee264e0dba5485594b81eac74f94aaadbe064';
 const layers=[
+ {unit:85,manifest:lv3U03Cards,pin:'2aff59a77207c78f4281dfabe4a8bc9dbf5ad5fbc87da1bc752e4344293fc271'},
  {unit:84,manifest:supplementsU19,pin:supplementsU19Pin},
  {unit:83,manifest:endlessU09,pin:endlessU09Pin},
  {unit:82,manifest:notwithstandingU05,pin:notwithstandingU05Pin},
@@ -782,6 +784,9 @@ export function beforeNotwithstandingPracticeIds(unit:number,ids:readonly string
  const {beforeWordIds,afterWordIds}=notwithstandingU05.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
+}
+export function beforeLV3U03CardsText(path:string,text:string):string{
+ return beforeIncrement(path,text,84);
 }
 export function beforeSupplementsU19Text(path:string,text:string):string{
  return beforeIncrement(path,text,83);

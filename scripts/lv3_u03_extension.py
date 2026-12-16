@@ -15,7 +15,7 @@ MANIFEST = 'docs/lv3-u03-recovery-20261122/starter-extension.json'
 PACK = 'public/data/v1/sa-pack.json'
 MANIFEST_HASH = '9356a7533c440303716999e0e45fa3be5fa0e93c7d1ecbb2b4d9c7a909a76db0'
 SOURCE_HASHES = {
-    UNIT: 'e06717118fc0e3ebec0c7515554ab96968bdc11f2c9945411408190bcadd22ad',
+    UNIT: '5df95ecdceaab8ed1c5e05bbea9fa949e7ec62f01934dd6b8d4e407334721f75',
     SOURCE: '0aa5aa15a0a9984dcb538a4436afb2e999c175fea41aefe5eb919e7beb172e3e',
 }
 
