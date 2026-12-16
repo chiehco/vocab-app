@@ -32,6 +32,15 @@ const conflictingLabels = new Map([
   [optionKey("節儉的；經濟的；合算的；節約的"), optionKey("節省的")],
   [optionKey("經濟；理財；節約；整體"), optionKey("節儉")],
   [optionKey("消息；知識；通知；情報"), optionKey("information 的縮寫：消息；資料")],
+  // U02: the dictionary shows shared translations even where the book uses narrower senses.
+  [optionKey("名聲；宣傳；公開場合；廣告"), optionKey("廣告")],
+  [optionKey("文學；文藝；著作；廣告"), optionKey("廣告")],
+  [optionKey("覺察到；遵守；注意到；慶祝"), optionKey("遵守；慶祝")],
+  [optionKey("組成；存在於；一致"), optionKey("一致")],
+  // U02 pp. 17–18, 21 also pair these forms in the textbook.
+  [optionKey("保證；把握；信心；保險"), optionKey("自信")],
+  [optionKey("代理商；政府代表；動原；媒介"), optionKey("經紀人；掮客")],
+  [optionKey("偶然的；臨時的；特殊場合的"), optionKey("不常的")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
