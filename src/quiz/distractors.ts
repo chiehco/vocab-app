@@ -360,6 +360,11 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("爬；徐行；蠕動；蔓延；（名詞）令人不快的人；緩慢移動或變形"), optionKey("令人討厭的人或事物")],
   [optionKey("滋養的；營養的；有營養的"), optionKey("營養的")],
   [optionKey("營養的；滋養的；營養物；滋養物"), optionKey("營養的")],
+  // U04 p. 33, U12 p. 135 and U13 p. 140. Keep the existing faithful and noble links one hop away.
+  [optionKey("忠誠的；忠實的；忠貞的"), optionKey("忠實的；詳確的；可靠的；信徒")],
+  [optionKey("忠實的"), optionKey("忠實的；詳確的；可靠的；信徒")],
+  [optionKey("真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準"), optionKey("忠實的；詳確的；可靠的；信徒")],
+  [optionKey("有品德的；清高的"), optionKey("貴族；高貴的；高尚的；貴族的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.

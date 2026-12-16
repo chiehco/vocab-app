@@ -634,6 +634,12 @@ describe("LV4 related choices", () => {
     ["nuisance", "令人討厭的人或事物", "creep", "爬；徐行；蠕動；蔓延；（名詞）令人不快的人；緩慢移動或變形", "爬"],
     ["nourishing", "營養的", "nutritious", "滋養的；營養的；有營養的", "富含養分的"],
     ["nourishing", "營養的", "nutrient", "營養的；滋養的；營養物；滋養物", "營養物"],
+    ["devoted", "忠實的", "faithful", "忠實的；詳確的；可靠的；信徒", "信徒"],
+    ["loyal", "忠誠的；忠實的；忠貞的", "faithful", "忠實的；詳確的；可靠的；信徒", "信徒"],
+    ["true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "faithful", "忠實的；詳確的；可靠的；信徒", "信徒"],
+    ["devoted", "忠實的", "true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "校準"],
+    ["loyal", "忠誠的；忠實的；忠貞的", "true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "校準"],
+    ["virtuous", "有品德的；清高的", "noble", "貴族；高貴的；高尚的；貴族的", "貴族"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -1182,6 +1188,37 @@ describe("LV4 related choices", () => {
       [266, "nuisance", "令人討厭的人或事物"],
       [266, "nourishing", "營養的"],
     ]);
+  });
+
+  it("keeps both readings of the shared adjectives tied to their printed pages", () => {
+    const focus = new Set(["devoted", "true", "loyal", "faithful", "virtuous", "noble"]);
+    const rows = [unit4, unit9, unit12, unit13].flatMap(u => [...u.headwords, ...u.related]);
+    expect(rows.filter(r => focus.has(r.word)).map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [33, "devoted", "忠實的"],
+      [33, "faithful", "忠實的"],
+      [33, "loyal", "忠誠的"],
+      [97, "virtuous", "有品德的；清高的"],
+      [135, "noble", "高貴的；貴族的"],
+      [135, "virtuous", "道德高尚的"],
+      [140, "loyal", "忠誠的；忠實的"],
+      [140, "faithful", "忠實的；守信的"],
+      [140, "devoted", "忠誠的"],
+      [140, "true", "忠誠的"],
+    ]);
+  });
+
+  it("keeps loyal and devoted apart without extending loyalty to reliability or virtue to rank", () => {
+    const devoted = { ...word("D", "devoted"), meaningZh: "忠實的" };
+    const loyal = { ...word("L", "loyal"), meaningZh: "忠誠的；忠實的；忠貞的" };
+    const dependable = { ...word("R", "dependable"), meaningZh: "可靠的；穩定的" };
+    const virtuous = { ...word("V", "virtuous"), meaningZh: "有品德的；清高的" };
+    const aristocratic = { ...word("A", "aristocratic"), meaningZh: "貴族的" };
+    for (const [target, peer] of [[devoted, loyal], [loyal, devoted]]) {
+      expect(pickDistractors(target, [peer, dependable])).toEqual([dependable]);
+      expect(pickExamDistractors(target, [peer, dependable], [relation(target.word, peer.word)])).toEqual([dependable]);
+    }
+    expect(pickDistractors(virtuous, [aristocratic])).toEqual([aristocratic]);
+    expect(pickDistractors(aristocratic, [virtuous])).toEqual([virtuous]);
   });
 
   it("keeps the polite sense tied to the printed U12 plural", () => {
