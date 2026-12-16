@@ -49,7 +49,8 @@ it('preserves both U09 occurrences and the distinct U15 reading of endless', () 
   ]);
   expect(Object.keys(proof.files)).not.toContain('src/features/direct/curriculumLV4Unit9.json');
   expect(unitItems(9, 'LV4').filter(r => r.displayWord === 'endless')).toEqual([
-    { ...origins[0], lexemeRef: 'W006290', officialWordId: 'W006290' }, origins[1],
+    { ...origins[0], lexemeRef: 'W006290', officialWordId: 'W006290' },
+    { ...origins[1], lexemeRef: 'W006290', officialWordId: 'W006290' },
   ]);
 });
 

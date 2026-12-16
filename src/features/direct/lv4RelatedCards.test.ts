@@ -634,7 +634,6 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
     const pending: Partial<Record<number, string[]>> = {
       6: ['primarily', 'devoted'],
-      9: ['endless'],
       12: ['unusual'],
       16: ['accomplished'],
       21: ['extreme sadness', 'wholesaler', 'sugar cane', 'sugarcane', 'cane sugar'],
@@ -644,7 +643,8 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
-      expect(unlinked[0]).toMatchObject({
+      const priorRows = JSON.parse(text(path)).learningItems;
+      expect(priorRows.find((r: { learningItemId: string }) => r.learningItemId === 'LI-LV4U09-V091')).toMatchObject({
         learningItemId: 'LI-LV4U09-V091', sourcePage: 97, targetMeaningZh: '無盡的',
         lexemeRef: 'endless', officialWordId: null, officialSenseId: null,
       });
