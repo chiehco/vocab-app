@@ -156,3 +156,19 @@ it('retains strict checking of extra array properties before any cloning',()=>{
  const path='public/data/v1/senses.json',value=parse(path) as unknown[]&{extra?:boolean};value.extra=true;
  assert.throws(()=>current.lv3AfterUnitFiles('LV3-U19',{[path]:value}),/strict semantic drift/);
 });
+it('never treats caller data as a private starter snapshot',()=>{
+ const input={kind:'starter',text:'not a serialized pack',words:[{word:'original'}]};
+ const output=current.reverseFileAuditSteps([],'public/data/v1/sa-pack.json',input);
+ assert.deepEqual(output,input);
+ output.words[0].word='changed';
+ assert.equal(input.words[0].word,'original');
+});
+it('still rejects non-JSON properties on public starter datasets before projection',()=>{
+ const row={word:'original'};
+ const hidden=Object.defineProperty({...row},'extra',{value:true});
+ assert.throws(()=>current.lv3BeforeAuditDatasets({words:[hidden]}),/hidden field/);
+ assert.throws(()=>current.lv3BeforeAuditDatasets({words:[{...row,score:Infinity}]}),/non-JSON number/);
+ const cycle:unknown[]=[];
+ cycle.push(cycle);
+ assert.throws(()=>current.lv3BeforeAuditDatasets({words:cycle}),/cycle/);
+});
