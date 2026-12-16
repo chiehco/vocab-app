@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU09Text, beforeHeadwordsU10Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU09Text, beforeHeadwordsU10Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU10Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -58,14 +58,17 @@ it('reuses the existing laboratory/lab record and its exact supporting rows', ()
 });
 
 it('inserts all five cards without dropping, moving or duplicating prior members', () => {
-  const group = groupWordIds(templateGroup(9, 'LV4'));
+  const current = groupWordIds(templateGroup(9, 'LV4'));
+  const group = beforeRelatedPracticeIds(9, current);
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(90);
   const expected = [...prior];
   [1, 22, 36, 41, 42].forEach((index, i) => expected.splice(index, 0, ids[i]));
   expect(group).toEqual(expected);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 9)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 9)!.wordIds).toEqual(current);
+  expect(beforeSharedU21PracticeIds(9, current)).toEqual(proof.practiceProjection.beforeWordIds);
+  expect(beforeSharedU21PracticeIds(9, proof.practiceProjection.beforeWordIds)).toEqual(proof.practiceProjection.beforeWordIds);
   expect(beforeSharedU21PracticeIds(9, group)).toEqual(prior);
   for (const id of ids) expect(() => beforeSharedU21PracticeIds(9, group.filter(x => x !== id))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(9, [...group, ids[2]])).toThrow('unrecorded');

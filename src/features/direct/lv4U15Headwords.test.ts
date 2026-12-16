@@ -41,11 +41,16 @@ it('keeps six U15 headwords in source order and read-only', () => {
 
 it('preserves both U09 occurrences and the distinct U15 reading of endless', () => {
   expect(sha(text('scripts/sources/LV4Unit9.json'))).toBe(proof.originU09LfSha256);
-  expect(unitItems(9, 'LV4').filter(r => r.displayWord === 'endless')).toMatchObject([
+  const prior = JSON.parse(text('src/features/direct/curriculumLV4Unit9.json'));
+  const origins = prior.learningItems.filter((r: { displayWord: string }) => r.displayWord === 'endless');
+  expect(origins).toMatchObject([
     { learningItemId: 'LI-LV4U09-V049', sourcePage: 91, targetMeaningZh: '不停的', officialWordId: null },
     { learningItemId: 'LI-LV4U09-V091', sourcePage: 97, targetMeaningZh: '無盡的', officialWordId: null },
   ]);
   expect(Object.keys(proof.files)).not.toContain('src/features/direct/curriculumLV4Unit9.json');
+  expect(unitItems(9, 'LV4').filter(r => r.displayWord === 'endless')).toEqual([
+    { ...origins[0], lexemeRef: 'W006290', officialWordId: 'W006290' }, origins[1],
+  ]);
 });
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {
