@@ -368,6 +368,20 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   // U05 p. 53: both full dictionary labels also contain the printed 儘管.
   [optionKey("輕視；憎恨；雖然；儘管"), optionKey("儘管")],
   [optionKey("雖然；儘管"), optionKey("儘管")],
+  // LV3 U03 pp. 24, 28 and 30–32. Match whole option labels only.
+  [optionKey("可恥的；丟臉的；不道德的；淫猥的"), optionKey("不道德的")],
+  [optionKey("尤其，特別地"), optionKey("特別地")],
+  [optionKey("尤其；特別；格外"), optionKey("特別地")],
+  [optionKey("農業；農學"), optionKey("農業")],
+  [optionKey("可怕的；恐怕的；擔心的"), optionKey("擔心的")],
+  [optionKey("凌亂的；邋遢的；粗心的；泥濘的；潮溼的"), optionKey("凌亂的")],
+  // The full anxious label shares one reading with each of two distinct options.
+  // Keys are one hop only, so 憂慮的 and 渴望的 can still appear together.
+  [optionKey("憂慮的"), optionKey("憂慮的；發愁的；渴望的")],
+  [optionKey("憂慮的；發愁的；渴望的"), optionKey("渴望的")],
+  [optionKey("熱心的；渴望的；熱望的"), optionKey("渴望的")],
+  [optionKey("飢餓的；荒年的；渴望的；不毛的"), optionKey("渴望的")],
+  [optionKey("口渴的；渴望的；乾燥的"), optionKey("渴望的")],
   // U19 pp. 211–212: only group complete labels sharing 有趣的 or the telegram sense.
   [optionKey("好笑的；有趣的"), optionKey("有趣的")],
   [optionKey("好笑的；有趣的；滑稽的；滑稽人物"), optionKey("有趣的")],
