@@ -1,0 +1,507 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 12,
+  "originU08LfSha256": "250e2d03992e60a63f359186297a2d17d0400f50e9ee9edab57db12c88fed7c3",
+  "sourceLfSha256": "0f8e45a9bc985f4484ead22ecf9f4bdc442dd6e86c3ef93169903ff29dc7a8ae",
+  "links": [
+    {
+      "sourcePage": 127,
+      "learningItemId": "LI-LV4U12-V018",
+      "word": "absolutely",
+      "wordId": "W006278"
+    },
+    {
+      "sourcePage": 130,
+      "learningItemId": "LI-LV4U12-V029",
+      "word": "ungrateful",
+      "wordId": "W006366"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "403571109cb48edd41f1d5179d6a2095b7e7b1589534155ee364d3cdc03dc1f0",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6118,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006278",
+            "word": "absolutely",
+            "wordVariants": [
+              "absolutely"
+            ],
+            "level": "LV4",
+            "pos": "adv.",
+            "posAll": [
+              "adv."
+            ],
+            "meaningZh": "絕對地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U08 p85；沿用既有source_checked教材稿；LI-LV4U08-V092；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6141,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006366",
+            "word": "ungrateful",
+            "wordVariants": [
+              "ungrateful"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "不知感激的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U12 p130；沿用既有source_checked教材稿；LI-LV4U12-V029；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "ac5ffb0758d9899c6842815c5e748d68ec92d7cb9798e85ba785a029b25f5198"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "24048b0f3af293d8645209baf85a949d85068af37afe03aa6ebaca8aa7750c5f",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6118,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006278",
+            "word": "absolutely",
+            "variants": [
+              "absolutely"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6141,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006366",
+            "word": "ungrateful",
+            "variants": [
+              "ungrateful"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "10c4304cc106b7e54128a6f329966c5a175a27f878ff21fedb7a894905b54aa6"
+    },
+    "src/features/direct/curriculumLV4Unit12.json": {
+      "beforeHash": "5219a8bcff27010aa003ae4b374c63577a2959c5fd8d6af7ca735509cab8490d",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U12-V018"
+          },
+          "field": "lexemeRef",
+          "before": "absolutely",
+          "after": "W006278"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U12-V018"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006278"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U12-V029"
+          },
+          "field": "lexemeRef",
+          "before": "ungrateful",
+          "after": "W006366"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U12-V029"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006366"
+        }
+      ],
+      "afterHash": "d0f5fbbd9f1a757370e3bcbeb35aaba9d15552b04eaf49924f73bbdef596a74c"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "0a95cc689e0015c5ec5f0f71025b88923fda47987a372ea249f6ea13ec3936b8",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T23:39:20Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6155,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "403571109cb48edd41f1d5179d6a2095b7e7b1589534155ee364d3cdc03dc1f0",
+        "contentHash": "7c8d2b398dc933aa5e213c30f7b127bef697e29bc8ec6a3b33221ccd743c7b4d",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "e1fb913ac2a850c6ed9d73937c12213f8678e98a4e5e8b8ca4c2b2ada1a1196c"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "72c8bdc49c5825517b6c43e162dc62919b726bf404375646a5caec48dc9cdad8",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5829,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006278",
+            "word": "absolutely",
+            "wordVariants": [
+              "absolutely"
+            ],
+            "level": "LV4",
+            "pos": "adv.",
+            "posAll": [
+              "adv."
+            ],
+            "meaningZh": "絕對地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U08 p85；沿用既有source_checked教材稿；LI-LV4U08-V092；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5852,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006366",
+            "word": "ungrateful",
+            "wordVariants": [
+              "ungrateful"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "不知感激的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U12 p130；沿用既有source_checked教材稿；LI-LV4U12-V029；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-15T23:39:20Z",
+        "counts": {
+          "words": 5866,
+          "senses": 771,
+          "examples": 7455,
+          "relations": 31,
+          "morphemes": 3710,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3624
+        },
+        "wordsHash": "sa:66fbc1cf55e15735df5b63755158757477b9831a32b44a803f2d550855eb7795",
+        "contentHash": "sa:e38940da977668abe7f02ca0a68f8a1122dc9bcf766be4c8e7d38fed24e6a07c"
+      },
+      "afterHash": "a913bdeac09afa645c043483c39f6baca3e924273683dea2744e606d5156f462"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003050",
+      "W003617",
+      "W003914",
+      "W003301",
+      "W003305",
+      "W003845",
+      "W003790",
+      "W003324",
+      "W003970",
+      "W003813",
+      "W003949",
+      "W003654",
+      "W003655",
+      "W003723",
+      "W003841",
+      "W003008",
+      "W003704",
+      "W004002",
+      "W003657",
+      "W003064",
+      "W003087",
+      "W003221",
+      "W003472",
+      "W003377",
+      "W003466",
+      "W003467",
+      "W003459",
+      "W003460",
+      "W003461",
+      "W003037",
+      "W003307",
+      "W003966",
+      "W003624",
+      "W003672",
+      "W003709",
+      "W003915",
+      "W003019",
+      "W003354",
+      "W003859",
+      "W003870",
+      "W003971",
+      "W004007",
+      "W004004",
+      "W003676",
+      "W002031",
+      "W006368",
+      "W005545",
+      "W001412",
+      "W004877",
+      "W005956",
+      "W005857",
+      "W000277",
+      "W005267",
+      "W004745",
+      "W004731",
+      "W004940",
+      "W002332",
+      "W002978",
+      "W002929",
+      "W001712",
+      "W000867",
+      "W001898",
+      "W001897",
+      "W004899",
+      "W001347",
+      "W002417",
+      "W001441",
+      "W000681",
+      "W004064",
+      "W004463",
+      "W002584",
+      "W000832",
+      "W004992",
+      "W004762",
+      "W000910",
+      "W001184",
+      "W003192",
+      "W001732",
+      "W000809",
+      "W003631",
+      "W001052",
+      "W001236",
+      "W000764",
+      "W003129",
+      "W002360",
+      "W000364",
+      "W002301",
+      "W001266",
+      "W000772",
+      "W005124",
+      "W003056",
+      "W005271",
+      "W004041",
+      "W003342",
+      "W000455",
+      "W004927",
+      "W001536",
+      "W004658",
+      "W001447",
+      "W002007",
+      "W005698",
+      "W005314",
+      "W000822",
+      "W003959",
+      "W000071",
+      "W004692",
+      "W001763",
+      "W002949",
+      "W000507",
+      "W002620",
+      "W004791",
+      "W004694",
+      "W005957"
+    ],
+    "afterWordIds": [
+      "W003050",
+      "W003617",
+      "W003914",
+      "W003301",
+      "W003305",
+      "W003845",
+      "W003790",
+      "W003324",
+      "W003970",
+      "W003813",
+      "W003949",
+      "W003654",
+      "W003655",
+      "W003723",
+      "W003841",
+      "W003008",
+      "W006278",
+      "W003704",
+      "W004002",
+      "W003657",
+      "W003064",
+      "W003087",
+      "W003221",
+      "W003472",
+      "W003377",
+      "W003466",
+      "W003467",
+      "W006366",
+      "W003459",
+      "W003460",
+      "W003461",
+      "W003037",
+      "W003307",
+      "W003966",
+      "W003624",
+      "W003672",
+      "W003709",
+      "W003915",
+      "W003019",
+      "W003354",
+      "W003859",
+      "W003870",
+      "W003971",
+      "W004007",
+      "W004004",
+      "W003676",
+      "W002031",
+      "W006368",
+      "W005545",
+      "W001412",
+      "W004877",
+      "W005956",
+      "W005857",
+      "W000277",
+      "W005267",
+      "W004745",
+      "W004731",
+      "W004940",
+      "W002332",
+      "W002978",
+      "W002929",
+      "W001712",
+      "W000867",
+      "W001898",
+      "W001897",
+      "W004899",
+      "W001347",
+      "W002417",
+      "W001441",
+      "W000681",
+      "W004064",
+      "W004463",
+      "W002584",
+      "W000832",
+      "W004992",
+      "W004762",
+      "W000910",
+      "W001184",
+      "W003192",
+      "W001732",
+      "W000809",
+      "W003631",
+      "W001052",
+      "W001236",
+      "W000764",
+      "W003129",
+      "W002360",
+      "W000364",
+      "W002301",
+      "W001266",
+      "W000772",
+      "W005124",
+      "W003056",
+      "W005271",
+      "W004041",
+      "W003342",
+      "W000455",
+      "W004927",
+      "W001536",
+      "W004658",
+      "W001447",
+      "W002007",
+      "W005698",
+      "W005314",
+      "W000822",
+      "W003959",
+      "W000071",
+      "W004692",
+      "W001763",
+      "W002949",
+      "W000507",
+      "W002620",
+      "W004791",
+      "W004694",
+      "W005957"
+    ]
+  }
+}
