@@ -37,11 +37,15 @@ it('keeps the unnumbered U12 headwords in source order and read-only', () => {
 
 it('preserves the U08 dictionary source and the distinct U12 gloss', () => {
   expect(sha(text('scripts/sources/LV4Unit8.json'))).toBe(proof.originU08LfSha256);
-  const origin = unitItems(8, 'LV4').find(r => r.learningItemId === 'LI-LV4U08-V092');
+  const prior = JSON.parse(text('src/features/direct/curriculumLV4Unit8.json'));
+  const origin = prior.learningItems.find((r: { learningItemId: string }) => r.learningItemId === 'LI-LV4U08-V092');
   expect(origin).toMatchObject({
     displayWord: 'absolutely', sourcePage: 85, sensePos: 'adv.', targetMeaningZh: '絕對地', officialWordId: null,
   });
   expect(Object.keys(proof.files)).not.toContain('src/features/direct/curriculumLV4Unit8.json');
+  expect(unitItems(8, 'LV4').find(r => r.learningItemId === 'LI-LV4U08-V092')).toEqual({
+    ...origin, lexemeRef: 'W006278', officialWordId: 'W006278',
+  });
 });
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {

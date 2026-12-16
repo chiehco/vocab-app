@@ -48,7 +48,8 @@ HEADWORDS_U16=('docs/issue60/w1/lv4-u16-headwords.json','4c34c74d9041cf7b77b91f7
 LAYERS.insert(0,HEADWORDS_U16)
 RELATED_U07=('docs/issue60/w1/lv4-u07-related.json','52d8e9eb080dee835d8a524df765eded2fc1fe5618fd4b9a55887ec616d2eed8')
 RELATED_U02=('docs/issue60/w1/lv4-u02-related.json','8cf07d6e02121e3acfff8a662bb4be6f17bfe5abe6b6a632380c5775a619ad52')
-RELATED_LINKS=[(RELATED_U02,2),(RELATED_U07,7)]
+RELATED_U08=('docs/issue60/w1/lv4-u08-related.json','20f8f0fc9f3e16864a71f58f37bc75e84ee16de3ca672c60bc9b26bfc27ac31c')
+RELATED_LINKS=[(RELATED_U08,8),(RELATED_U02,2),(RELATED_U07,7)]
 LAYERS[:0]=[layer for layer,_ in RELATED_LINKS]
 
 def encoded(value,indent=None):

@@ -3,11 +3,12 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import relatedU02 from '../../../docs/issue60/w1/lv4-u02-related.json';
 import relatedU07 from '../../../docs/issue60/w1/lv4-u07-related.json';
+import relatedU08 from '../../../docs/issue60/w1/lv4-u08-related.json';
 import type { WordRecord } from '../../db/types';
 import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
-import { beforeRelatedU02Text, beforeRelatedU07Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeRelatedU02Text, beforeRelatedU07Text, beforeRelatedU08Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -26,6 +27,12 @@ const cases = [
     entries: [
       ['LI-LV4U07-V053', 67, 'content', 'satisfied', 'adj.', '滿足的', 'W006247', 51],
       ['LI-LV4U07-V056', 68, 'content', 'dissatisfied', 'adj.', '不滿意的', 'W006249', 53],
+    ],
+  },
+  {
+    unit: 8, proof: relatedU08, restore: beforeRelatedU08Text, priorCount: 102, unlinked: 18,
+    entries: [
+      ['LI-LV4U08-V092', 85, 'definitely', 'absolutely', 'adv.', '絕對地', 'W006278', 81],
     ],
   },
 ] as const;
@@ -74,7 +81,7 @@ for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
       expected.splice(index, 0, id);
       // Dropping the only new ID restores the authenticated prior checkpoint.
       const without = group.filter(x => x !== id);
-      if (entries.length === 1) expect(beforeSharedU21PracticeIds(unit, without)).toEqual(beforeWordIds);
+      if (entries.length === 1) expect(beforeRelatedPracticeIds(unit, without)).toEqual(beforeWordIds);
       else expect(() => beforeSharedU21PracticeIds(unit, without)).toThrow('unrecorded');
       expect(() => beforeSharedU21PracticeIds(unit, [...group, id])).toThrow('unrecorded');
     }
@@ -83,6 +90,12 @@ for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
     expect(group).toEqual(afterWordIds);
     expect(new Set(group).size).toBe(group.length);
     expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(group);
-    expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeWordIds);
+    expect(beforeRelatedPracticeIds(unit, group)).toEqual(beforeWordIds);
+    expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeSharedU21PracticeIds(unit, beforeWordIds));
+    const swapped = [...group];
+    [swapped[0], swapped[1]] = [swapped[1], swapped[0]];
+    expect(() => beforeRelatedPracticeIds(unit, swapped)).toThrow('unrecorded');
+    expect(() => beforeSharedU21PracticeIds(unit, swapped)).toThrow('unrecorded');
+    expect(() => restore(path, current + ' ')).toThrow('drift');
   });
 }
