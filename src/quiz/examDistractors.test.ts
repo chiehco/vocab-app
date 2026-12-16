@@ -316,6 +316,19 @@ describe("LV4 related choices", () => {
     ["consultant", "顧問；徵詢意見者；顧問醫師", "adviser/advisor", "顧問；勸告者；指導教師", "指導教師"],
     ["secluded", "與世隔絕的", "isolated", "隔絕的；孤立的", "孤立的"],
     ["well-being", "福祉", "welfare", "福利；安寧；幸福；福利事業", "福利事業"],
+    ["demerit", "缺點", "disadvantage", "缺點；不利；壞處", "不利"],
+    ["demerit", "缺點", "objection", "異議；反對；不喜歡；缺點", "反對"],
+    ["differently", "不同地", "otherwise", "否則；不同地；別的方式", "否則"],
+    ["troubling", "令人煩惱的", "disturbing", "令人不安的", "打擾的"],
+    ["troubling", "令人煩惱的", "worrying", "令人擔憂的", "擔心的"],
+    ["foretell", "預言", "predict", "預知；預言；預報", "預報"],
+    ["foretell", "預言", "prediction", "預言；預報；預測", "預測"],
+    ["implementation", "實施；執行", "enforcement", "強迫；執行；堅持；予以強制執行；強制", "強制"],
+    ["epoch", "時代", "era", "時代；紀元；時期", "紀元"],
+    ["dependant", "扶養親屬；眷屬（英式拼法）", "dependent", "依賴他人者；依賴的；從屬的", "依賴的"],
+    ["reasoning", "推理", "logic", "邏輯；邏輯學；推理的方法；推理", "邏輯學"],
+    ["unreasonable", "不講理的", "brutal", "殘忍的；野蠻的；不講理的", "野蠻的"],
+    ["admittance", "（常指實際或實體的）進入（非抽象的進入）", "admission", "准許進入；入場費；錄用；承認", "入場費"],
     ["ceaseless", "不停的", "continuous", "連續的；繼續的；連續不斷的", "繼續的"],
     ["endlessly", "不停地", "continuously", "持續不斷地", "持續地"],
     ["eyewitness", "目擊者", "witness", "證人；目擊者；證據；證詞", "證詞"],
@@ -580,6 +593,37 @@ describe("LV4 related choices", () => {
       [87, "consultant", "adviser", "顧問（advisor 的另一拼法）"],
       [89, "isolated", "secluded", "與世隔絕的"],
       [89, "welfare", "well-being", "福祉"],
+    ]);
+  });
+
+  it("keeps U10 textbook readings separate from the full dictionary labels", () => {
+    const terms = new Set([
+      "demerit", "differently", "disturbing", "troubling", "worrying", "predict", "prediction", "foretell",
+      "implementation", "enforce", "enforcement", "epoch", "era", "dependant", "dependent", "reasoning",
+      "logic", "unreasonable", "admittance", "admission",
+    ]);
+    const readings = [...unit10.headwords, ...unit10.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [103, "disturbing", "令人不安的"],
+      [104, "predict", "預測"],
+      [104, "prediction", "預測"],
+      [106, "enforce", "實施；執行"],
+      [106, "enforcement", "實施；執行"],
+      [106, "era", "年代；時代"],
+      [107, "dependent", "依賴的（與介詞 on 並用）；扶養親屬；眷屬"],
+      [108, "logic", "邏輯學；邏輯（性）"],
+      [108, "admission", "入會；入場費；承認；供認"],
+      [101, "demerit", "缺點"],
+      [102, "differently", "不同地"],
+      [103, "troubling", "令人煩惱的"],
+      [103, "worrying", "令人擔憂的"],
+      [104, "foretell", "預言"],
+      [106, "implementation", "實施；執行"],
+      [106, "epoch", "時代"],
+      [107, "dependant", "扶養親屬；眷屬（英式拼法）"],
+      [108, "reasoning", "推理"],
+      [108, "unreasonable", "不講理的"],
+      [109, "admittance", "（常指實際或實體的）進入（非抽象的進入）"],
     ]);
   });
 

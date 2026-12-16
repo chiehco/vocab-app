@@ -113,6 +113,20 @@ const conflictingLabels = new Map([
   [optionKey("（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家"), optionKey("原始的")],
   // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
   [optionKey("連續的；繼續的；連續不斷的"), optionKey("持續不斷的；繼續的；連續的")],
+  // U10 pp. 101–109: compare the full labels, including verb and noun fallbacks.
+  [optionKey("缺點；不利；壞處"), optionKey("缺點")],
+  [optionKey("異議；反對；不喜歡；缺點"), optionKey("缺點")],
+  [optionKey("否則；不同地；別的方式"), optionKey("不同地")],
+  [optionKey("令人不安的"), optionKey("令人煩惱的")],
+  [optionKey("令人擔憂的"), optionKey("令人煩惱的")],
+  [optionKey("預知；預言；預報"), optionKey("預言")],
+  [optionKey("預言；預報；預測"), optionKey("預言")],
+  [optionKey("強迫；執行；堅持；予以強制執行；強制"), optionKey("實施；執行")],
+  [optionKey("時代；紀元；時期"), optionKey("時代")],
+  [optionKey("依賴他人者；依賴的；從屬的"), optionKey("扶養親屬；眷屬（英式拼法）")],
+  [optionKey("邏輯；邏輯學；推理的方法；推理"), optionKey("推理")],
+  [optionKey("殘忍的；野蠻的；不講理的"), optionKey("不講理的")],
+  [optionKey("准許進入；入場費；錄用；承認"), optionKey("（常指實際或實體的）進入（非抽象的進入）")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
