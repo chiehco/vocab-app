@@ -113,6 +113,8 @@ const conflictingLabels = new Map([
   [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
+  // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.
+  [optionKey("麻煩的；令人討厭的"), optionKey("令人厭惡的（修飾事物）")],
   // U23 p. 248: avenge and revenge both allow 報仇.
   [optionKey("報仇；復仇；報復"), optionKey("報仇")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
