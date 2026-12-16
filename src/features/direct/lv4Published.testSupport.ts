@@ -1,3 +1,4 @@
+import relatedU14 from '../../../docs/issue60/w1/lv4-u14-related.json';
 import relatedU09 from '../../../docs/issue60/w1/lv4-u09-related.json';
 import relatedU08 from '../../../docs/issue60/w1/lv4-u08-related.json';
 import relatedU02 from '../../../docs/issue60/w1/lv4-u02-related.json';
@@ -129,7 +130,9 @@ const relatedU07Pin='52d8e9eb080dee835d8a524df765eded2fc1fe5618fd4b9a55887ec616d
 const relatedU02Pin='8cf07d6e02121e3acfff8a662bb4be6f17bfe5abe6b6a632380c5775a619ad52';
 const relatedU08Pin='20f8f0fc9f3e16864a71f58f37bc75e84ee16de3ca672c60bc9b26bfc27ac31c';
 const relatedU09Pin='c8db54fe52232061e0de0f3cff0651f4d8bc79d7ca64f0f3f174ab3aaf9b02e9';
-const layers=[{unit:49,manifest:relatedU09,pin:relatedU09Pin},
+const relatedU14Pin='cf98366f1fe97e97e7aab90c57fff58ca783e195053e0f6a782e2331d955a991';
+const layers=[{unit:50,manifest:relatedU14,pin:relatedU14Pin},
+ {unit:49,manifest:relatedU09,pin:relatedU09Pin},
  {unit:48,manifest:relatedU08,pin:relatedU08Pin},
  {unit:47,manifest:relatedU02,pin:relatedU02Pin},
  {unit:46,manifest:relatedU07,pin:relatedU07Pin},
@@ -327,6 +330,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeRelatedU14Text(path:string,text:string):string{
+ return beforeIncrement(path,text,49);
+}
 export function beforeRelatedU09Text(path:string,text:string):string{
  return beforeIncrement(path,text,48);
 }
@@ -435,6 +441,7 @@ const relatedLinks = [
  [relatedU02,relatedU02Pin],
  [relatedU08,relatedU08Pin],
  [relatedU09,relatedU09Pin],
+ [relatedU14,relatedU14Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks].filter(([layer])=>layer.unit===unit);

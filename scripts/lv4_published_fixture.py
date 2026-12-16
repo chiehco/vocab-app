@@ -50,7 +50,8 @@ RELATED_U07=('docs/issue60/w1/lv4-u07-related.json','52d8e9eb080dee835d8a524df76
 RELATED_U02=('docs/issue60/w1/lv4-u02-related.json','8cf07d6e02121e3acfff8a662bb4be6f17bfe5abe6b6a632380c5775a619ad52')
 RELATED_U08=('docs/issue60/w1/lv4-u08-related.json','20f8f0fc9f3e16864a71f58f37bc75e84ee16de3ca672c60bc9b26bfc27ac31c')
 RELATED_U09=('docs/issue60/w1/lv4-u09-related.json','c8db54fe52232061e0de0f3cff0651f4d8bc79d7ca64f0f3f174ab3aaf9b02e9')
-RELATED_LINKS=[(RELATED_U09,9),(RELATED_U08,8),(RELATED_U02,2),(RELATED_U07,7)]
+RELATED_U14=('docs/issue60/w1/lv4-u14-related.json','cf98366f1fe97e97e7aab90c57fff58ca783e195053e0f6a782e2331d955a991')
+RELATED_LINKS=[(RELATED_U14,14),(RELATED_U09,9),(RELATED_U08,8),(RELATED_U02,2),(RELATED_U07,7)]
 LAYERS[:0]=[layer for layer,_ in RELATED_LINKS]
 
 def encoded(value,indent=None):
