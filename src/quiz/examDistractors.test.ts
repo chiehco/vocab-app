@@ -146,6 +146,47 @@ describe("LV4 U23 verb choices", () => {
   });
 });
 
+describe("dictionary choices with two different shared senses", () => {
+  const pairs: [WordRecord, WordRecord, WordRecord][] = [
+    [
+      { ...word("W006202", "estimation", "LV4"), meaningZh: "評價；預算" },
+      { ...word("W003367", "estimate", "LV4"), meaningZh: "估計；判斷；評價" },
+      { ...word("W001482", "judgment/judgement", "LV2"), wordVariants: ["judgment", "judgement"], meaningZh: "裁判；宣告；判決書；判斷；審判" },
+    ],
+    [
+      { ...word("W006268", "eminent", "LV4"), meaningZh: "重要的；有影響力的" },
+      { ...word("W003780", "prominent", "LV4"), meaningZh: "卓越的；顯著的；突出的；凸出的" },
+      { ...word("W006350", "inspired", "LV4"), meaningZh: "受到啟發的；卓越的" },
+    ],
+  ];
+  const others = [word("A", "basin"), word("B", "biology"), word("C", "blend")];
+
+  for (const [left, middle, right] of pairs) {
+    it(`excludes both meanings of ${middle.word} even with preferred choices`, () => {
+      for (const end of [left, right]) {
+        for (const [target, peer] of [[middle, end], [end, middle]]) {
+          const preferred = [relation(target.word, peer.word)];
+          expect(buildChoiceQuestion(target, [peer, ...others.slice(0, 2)], preferred)).toBeNull();
+          expect(pickDistractors(target, [peer])).toEqual([]);
+          expect(pickDistractors(target, others, 3, [peer])).toEqual(expect.arrayContaining(others));
+        }
+      }
+    });
+
+    it(`keeps the unrelated choices on either side of ${middle.word}`, () => {
+      const target = word("T", "tenant");
+      for (const ends of [[left, right], [right, left]]) {
+        expect(pickDistractors(ends[0], [ends[1]])).toEqual([ends[1]]);
+        const preferred = [ends[0], middle, ends[1]];
+        const picked = pickDistractors(target, others, 3, preferred);
+        expect(picked.slice(0, 2)).toEqual(ends);
+        expect(picked).not.toContain(middle);
+        expect(pickDistractors(target, [left, right], 3, [middle])).toEqual([middle]);
+      }
+    });
+  }
+});
+
 describe("LV4 U21 page 228 equivalent translations", () => {
   const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
   const penniless = { ...word("W006522", "penniless", "LV4"), meaningZh: "身無分文的", pos: "a.", posAll: ["a."] };
