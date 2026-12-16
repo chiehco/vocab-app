@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU09 from '../../../docs/issue60/w1/lv4-u09-related-cards.json';
 import proofU08 from '../../../docs/issue60/w1/lv4-u08-related-cards.json';
 import proofU07 from '../../../docs/issue60/w1/lv4-u07-related-cards.json';
 import proofU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
@@ -14,7 +15,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -182,6 +183,29 @@ const entriesU08 = [
   ['W006284', 'appreciative', 'adj.', '有欣賞能力的；感激的', 'LI-LV4U08-V118', 89, 'appreciation'],
 ] as const;
 
+const entriesU09 = [
+  ['W006291', 'ceaseless', 'adj.', '不停的', 'LI-LV4U09-V050', 91, 'continuous'],
+  ['W006292', 'endlessly', 'adv.', '不停地', 'LI-LV4U09-V051', 91, 'continuously'],
+  ['W006293', 'ceaselessly', 'adv.', '不停地', 'LI-LV4U09-V052', 91, 'continuously'],
+  ['W006294', 'time-consuming', 'adj.', '耗時的', 'LI-LV4U09-V057', 92, 'consume'],
+  ['W006295', 'miscalculate', 'vt.', '算錯', 'LI-LV4U09-V062', 93, 'calculate'],
+  ['W006296', 'miscalculation', 'n.', '算錯', 'LI-LV4U09-V063', 93, 'calculation'],
+  ['W006297', 'mechanics', 'n.', '機械學（不可數）', 'LI-LV4U09-V073', 94, 'mechanical'],
+  ['W006298', 'eyewitness', 'n.', '目擊者', 'LI-LV4U09-V075', 95, 'witness'],
+  ['W006299', 'bossy', 'adj.', '跋扈的；頤指氣使的', 'LI-LV4U09-V078', 95, 'dominant'],
+  ['W006300', 'domineering', 'adj.', '跋扈的', 'LI-LV4U09-V079', 95, 'dominant'],
+  ['W006301', 'domination', 'n.', '統治；支配', 'LI-LV4U09-V080', 95, 'dominate'],
+  ['W006304', 'virtuous', 'adj.', '有品德的；清高的', 'LI-LV4U09-V090', 97, 'virtue'],
+  ['W006305', 'perpetual', 'adj.', '永遠的', 'LI-LV4U09-V092', 97, 'permanent'],
+  ['W006306', 'fortress', 'n.', '要塞', 'LI-LV4U09-V097', 98, 'fort'],
+  ['W006307', 'receptionist', 'n.', '（公司、醫院、辦公室的）接待員／櫃檯人員', 'LI-LV4U09-V101', 98, 'reception'],
+  ['W006308', 'authenticity', 'n.', '真實性', 'LI-LV4U09-V103', 98, 'authentic'],
+  ['W006309', 'indicator', 'n.', '指標；指示器；方向燈', 'LI-LV4U09-V107', 99, 'indication'],
+  ['W006310', 'primeval', 'adj.', '原始的', 'LI-LV4U09-V109', 99, 'primitive'],
+  ['W006311', 'tribesman', 'n.', '部落居民', 'LI-LV4U09-V110', 99, 'primitive'],
+  ['W006312', 'categorize', 'vt.', '將……分類', 'LI-LV4U09-V119', 100, 'category'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -219,9 +243,14 @@ const cases = [
     offsets: [53, 60, 60, 61, 67, 67, 68, 71, 74, 76, 85, 86, 88, 96, 96, 98],
   },
   {
-    unit: 8, entries: entriesU08, proof: proofU08, restore: beforeCardsU08Text, current: (_: string, raw: string) => raw,
+    unit: 8, entries: entriesU08, proof: proofU08, restore: beforeCardsU08Text, current: beforeCardsU09Text,
     prior: 103, fullCount: 6307, starterCount: 6018,
     offsets: [46, 46, 51, 51, 63, 69, 69, 72, 74, 81, 82, 91, 96, 97, 97, 99, 100],
+  },
+  {
+    unit: 9, entries: entriesU09, proof: proofU09, restore: beforeCardsU09Text, current: (_: string, raw: string) => raw,
+    prior: 96, fullCount: 6327, starterCount: 6038,
+    offsets: [49, 49, 49, 53, 57, 57, 66, 67, 69, 69, 69, 77, 77, 81, 84, 85, 87, 88, 88, 96],
   },
 ] as const;
 
@@ -257,7 +286,18 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     expect(JSON.parse(text(path))).toEqual(original);
     const items = unitItems(unit, 'LV4');
     const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
-    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'notwithstanding'] : unit === 6 ? ['primarily', 'devoted'] : []);
+    const pending: Partial<Record<number, string[]>> = {
+      5: ['convincing', 'notwithstanding'],
+      6: ['primarily', 'devoted'],
+      9: ['endless'],
+    };
+    expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
+    if (unit === 9) {
+      expect(unlinked[0]).toMatchObject({
+        learningItemId: 'LI-LV4U09-V091', sourcePage: 97, targetMeaningZh: '無盡的',
+        lexemeRef: 'endless', officialWordId: null, officialSenseId: null,
+      });
+    }
     expect(practiceIds(items)).toEqual([]);
     expect(proof.links).toEqual(entries.map(([wordId, word, , , learningItemId, sourcePage]) =>
       ({ wordId, word, learningItemId, sourcePage })));
