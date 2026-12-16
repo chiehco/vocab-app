@@ -1,0 +1,471 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 16,
+  "originU14LfSha256": "432dbbee50d4ff6999df14e95ccee8a7396b53314ae2dfc61e27f4d609ea4788",
+  "sourceLfSha256": "848dea4356f2eb7895675a4ae2fa8f2b4b8569f27c439f12af666c83ae32502e",
+  "links": [
+    {
+      "sourcePage": 179,
+      "learningItemId": "LI-LV4U16-V026",
+      "word": "brag",
+      "wordId": "W006436"
+    },
+    {
+      "sourcePage": 182,
+      "learningItemId": "LI-LV4U16-V039",
+      "word": "imaginable",
+      "wordId": "W006488"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "2dda08627c22222027060d9677f56352d51399be7a2f6ee62b3f9f93c6162254",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6153,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006436",
+            "word": "brag",
+            "wordVariants": [
+              "brag"
+            ],
+            "level": "LV4",
+            "pos": "vi.",
+            "posAll": [
+              "vi."
+            ],
+            "meaningZh": "吹牛",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p150；沿用既有source_checked教材稿；LI-LV4U14-V061；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6160,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006488",
+            "word": "imaginable",
+            "wordVariants": [
+              "imaginable"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "可想像的；可想見的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U16 p182；沿用既有source_checked教材稿；LI-LV4U16-V039；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "5ef9ac519fcd978a3b3964f28ba4719da2e96525f098c01bf540e554a86343e0"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "759c5265be7a86a875685947c1415b4742f48d5d0be22b8734658f06a454414f",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6153,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006436",
+            "word": "brag",
+            "variants": [
+              "brag"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6160,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006488",
+            "word": "imaginable",
+            "variants": [
+              "imaginable"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "e3ede51d4361b3b989d8fc200751f0400a0de12a1d3b843803ff8649ce8db7c7"
+    },
+    "src/features/direct/curriculumLV4Unit16.json": {
+      "beforeHash": "d9afe6ef09a56af1c0cc0e46e71e14d8a64b7af7af62be07678e22d15ef28d14",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U16-V026"
+          },
+          "field": "lexemeRef",
+          "before": "brag",
+          "after": "W006436"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U16-V026"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006436"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U16-V039"
+          },
+          "field": "lexemeRef",
+          "before": "imaginable",
+          "after": "W006488"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U16-V039"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006488"
+        }
+      ],
+      "afterHash": "31c62dbcb5bc41c05a379959f5b5263c686987bd6ad7fe9cccd208a3c9072f84"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "86421e7fd01d313852cbe67831eac57de06e7f3186f127cf6732f8772f34c3d0",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-16T01:29:21Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6170,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "2dda08627c22222027060d9677f56352d51399be7a2f6ee62b3f9f93c6162254",
+        "contentHash": "8c5e9fdd520f621a1c5644a1efce1e4eb7025ec0d4d5ffdc92698d51a67db125",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "01cb8408611e29e113eb9eb106e93f0671e3c10bd6223a4dc42d94202d96d188"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "8d6092b882ffcd4bacde110fc67da8e4385707974d3658254c880a2faeab5216",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5864,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006436",
+            "word": "brag",
+            "wordVariants": [
+              "brag"
+            ],
+            "level": "LV4",
+            "pos": "vi.",
+            "posAll": [
+              "vi."
+            ],
+            "meaningZh": "吹牛",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p150；沿用既有source_checked教材稿；LI-LV4U14-V061；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5871,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006488",
+            "word": "imaginable",
+            "wordVariants": [
+              "imaginable"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "可想像的；可想見的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U16 p182；沿用既有source_checked教材稿；LI-LV4U16-V039；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-16T01:29:21Z",
+        "counts": {
+          "words": 5881,
+          "senses": 771,
+          "examples": 7455,
+          "relations": 31,
+          "morphemes": 3710,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3624
+        },
+        "wordsHash": "sa:38aa5bb06df7d6fb29adecd4c7458f83b6cd19d620c3f734403a719956c84f3c",
+        "contentHash": "sa:e5c75edffebb32aee4954325cabbc1627846c9806a51e678c893da9faa41e3ff"
+      },
+      "afterHash": "65b1d0bf1c2bf2c05199ffb167e9dfcd928e2d57531441b0841777c5db506e58"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003118",
+      "W003434",
+      "W003154",
+      "W003153",
+      "W003248",
+      "W003152",
+      "W003781",
+      "W003160",
+      "W003926",
+      "W003063",
+      "W003447",
+      "W003987",
+      "W003988",
+      "W003183",
+      "W003473",
+      "W003725",
+      "W003396",
+      "W003022",
+      "W003726",
+      "W003566",
+      "W003567",
+      "W003564",
+      "W003412",
+      "W003340",
+      "W003107",
+      "W003332",
+      "W003616",
+      "W003479",
+      "W003140",
+      "W003260",
+      "W003824",
+      "W003357",
+      "W006064",
+      "W003254",
+      "W003103",
+      "W003516",
+      "W003517",
+      "W003236",
+      "W003868",
+      "W003936",
+      "W003802",
+      "W003400",
+      "W003297",
+      "W003356",
+      "W002215",
+      "W005993",
+      "W001388",
+      "W002202",
+      "W001190",
+      "W001682",
+      "W002414",
+      "W004913",
+      "W001568",
+      "W002889",
+      "W002965",
+      "W004204",
+      "W003074",
+      "W005995",
+      "W004962",
+      "W001343",
+      "W004262",
+      "W005511",
+      "W004023",
+      "W006042",
+      "W004010",
+      "W000051",
+      "W004067",
+      "W005473",
+      "W003518",
+      "W004394",
+      "W004323",
+      "W000753",
+      "W002801",
+      "W002517",
+      "W005545",
+      "W002048",
+      "W001152",
+      "W005153",
+      "W002226",
+      "W001714",
+      "W002086",
+      "W001450",
+      "W001449",
+      "W002428",
+      "W000702",
+      "W002204",
+      "W004478",
+      "W005114",
+      "W004736",
+      "W005210",
+      "W001696",
+      "W003244",
+      "W005261",
+      "W000002",
+      "W000263"
+    ],
+    "afterWordIds": [
+      "W003118",
+      "W003434",
+      "W003154",
+      "W003153",
+      "W003248",
+      "W003152",
+      "W003781",
+      "W003160",
+      "W003926",
+      "W003063",
+      "W003447",
+      "W003987",
+      "W003988",
+      "W003183",
+      "W003473",
+      "W003725",
+      "W003396",
+      "W003022",
+      "W003726",
+      "W003566",
+      "W003567",
+      "W003564",
+      "W003412",
+      "W003340",
+      "W003107",
+      "W006436",
+      "W003332",
+      "W003616",
+      "W003479",
+      "W003140",
+      "W003260",
+      "W003824",
+      "W003357",
+      "W006064",
+      "W003254",
+      "W003103",
+      "W003516",
+      "W003517",
+      "W006488",
+      "W003236",
+      "W003868",
+      "W003936",
+      "W003802",
+      "W003400",
+      "W003297",
+      "W003356",
+      "W002215",
+      "W005993",
+      "W001388",
+      "W002202",
+      "W001190",
+      "W001682",
+      "W002414",
+      "W004913",
+      "W001568",
+      "W002889",
+      "W002965",
+      "W004204",
+      "W003074",
+      "W005995",
+      "W004962",
+      "W001343",
+      "W004262",
+      "W005511",
+      "W004023",
+      "W006042",
+      "W004010",
+      "W000051",
+      "W004067",
+      "W005473",
+      "W003518",
+      "W004394",
+      "W004323",
+      "W000753",
+      "W002801",
+      "W002517",
+      "W005545",
+      "W002048",
+      "W001152",
+      "W005153",
+      "W002226",
+      "W001714",
+      "W002086",
+      "W001450",
+      "W001449",
+      "W002428",
+      "W000702",
+      "W002204",
+      "W004478",
+      "W005114",
+      "W004736",
+      "W005210",
+      "W001696",
+      "W003244",
+      "W005261",
+      "W000002",
+      "W000263"
+    ]
+  }
+}
