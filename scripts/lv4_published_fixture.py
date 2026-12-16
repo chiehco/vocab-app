@@ -91,6 +91,12 @@ REUSE_U22=('docs/issue60/w1/lv4-u22-reuse.json','caab90bf1f2da0a54bd4a4439d4bc4e
 LAYERS.insert(0,REUSE_U22)
 REUSE_U23=('docs/issue60/w1/lv4-u23-reuse.json','60d79fdb326f765aa7dc1490ea695dc264af484366e2012853941543ea8fba4f')
 LAYERS.insert(0,REUSE_U23)
+SHARED_ADJECTIVES={
+ 5:('docs/issue60/w1/lv4-u05-shared-adjective.json','999d1c2809091dfbf58cac50922eab4a0bc60168284ca17a4102974c28a72e7b'),
+ 12:('docs/issue60/w1/lv4-u12-shared-adjective.json','ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb4bee26f'),
+ 13:('docs/issue60/w1/lv4-u13-shared-adjective.json','e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2'),
+}
+LAYERS[:0]=SHARED_ADJECTIVES.values()
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
