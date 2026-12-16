@@ -425,7 +425,7 @@ it('rejects out-of-domain direct files and drift in installed U12 items', () => 
 
 it.each([
   {pack: pack12, vocabulary: 119, usage: 63, mapped: 96, unmapped: 22},
-  {pack: pack18, vocabulary: 102, usage: 44, mapped: 85, unmapped: 16},
+  {pack: pack18, vocabulary: 102, usage: 44, mapped: 86, unmapped: 15},
   {pack: pack21, vocabulary: 119, usage: 36, mapped: 74, unmapped: 44},
 ])('registers $pack.template.templateId as complete text with honest supplement and practice boundaries', ({pack, vocabulary, usage, mapped, unmapped}) => {
   const unit = findUnit(pack.template.templateId)!;
