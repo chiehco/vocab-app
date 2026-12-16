@@ -239,6 +239,14 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
+    ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
+    ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
+    ["annihilate", "殲滅", "eradicate", "連根拔除；剷除", "拔除"],
+    ["annihilate", "殲滅", "elimination", "殲滅；淘汰", "淘汰"],
+    ["demo", "試聽帶；示範（是 demonstration 的簡寫）", "demonstration", "示範；實證；示教；實物教授", "實證"],
+    ["contender", "競爭者", "contestant", "競爭者；爭辯者", "爭辯者"],
+    ["inadequate", "不適當的", "unsuitable", "不合適的", "不適合該工作"],
     ["basically", "基本上", "essentially", "本質上；基本上", "本質上"],
     ["adept", "熟練的", "skillful", "熟練的；巧妙的", "巧妙的"],
     ["adept", "熟練的", "proficient", "精通的", "熟悉的"],
@@ -272,6 +280,25 @@ describe("LV4 related choices", () => {
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("anchors the U05 overlaps and the existing identical translations to their source pages", () => {
+    const related = ["occupied", "busy", "estimation", "elimination", "eradicate", "annihilate", "lastly", "demo", "contender", "contestant", "unsuitable", "unbelievable"];
+    expect(unit5.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [43, "occupy", "occupied", "忙碌的"],
+      [43, "occupy", "busy", "使忙於；忙碌的"],
+      [44, "estimate", "estimation", "評價；預算"],
+      [46, "eliminate", "elimination", "殲滅；淘汰"],
+      [46, "eliminate", "eradicate", "連根拔除；剷除"],
+      [46, "eliminate", "annihilate", "殲滅"],
+      [47, "eventually", "lastly", "最後"],
+      [48, "demonstration", "demo", "試聽帶；示範（是 demonstration 的簡寫）"],
+      [49, "candidate", "contestant", "參與競賽者"],
+      [49, "candidate", "contender", "競爭者"],
+      [50, "inappropriate", "unsuitable", "不合適的"],
+      [52, "incredible", "unbelievable", "難以置信的"],
+    ]);
+  });
 
   it("keeps the U04 printed synonym sets separate from the full dictionary labels", () => {
     const terms = ["basically", "fundamentally", "skillful", "adept", "proficient", "thinker", "schoolwork", "pastor"];
