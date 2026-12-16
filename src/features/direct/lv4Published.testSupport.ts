@@ -2,6 +2,7 @@ import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
 import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
 import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
+import cardsU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
 import cardsU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
 import cardsU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
 import cardsU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
@@ -173,7 +174,9 @@ const aliasesU14Pin='3da809bf61e7159b72acb55d0176a072e6b70f0635d580bb6ea51edd446
 const cardsU15Pin='7be28fec4de27fdb8bc3e137ecef2eab0f283576e2f56b3767c91c36ece46a75';
 const cardsU16Pin='745cbd5de6343dc6604dbf3fb9d81479f5dc121c419b549a12910a9e414b3a55';
 const reuseU16Pin='0fece9b0cd176018ef6a14703986a2127fb8bdd2fe05372d12365003c770f4d5';
-const layers=[{unit:71,manifest:reuseU16,pin:reuseU16Pin},
+const cardsU21Pin='1b83ec583a78db1b7f5dbb41bea0b0a9ec8367914ef3b332ab6a635ca6c7de5b';
+const layers=[{unit:72,manifest:cardsU21,pin:cardsU21Pin},
+ {unit:71,manifest:reuseU16,pin:reuseU16Pin},
  {unit:70,manifest:cardsU16,pin:cardsU16Pin},
  {unit:69,manifest:cardsU15,pin:cardsU15Pin},
  {unit:68,manifest:aliasesU14,pin:aliasesU14Pin},
@@ -405,6 +408,9 @@ export function beforeAliasesU14Text(path:string,text:string):string{
 export function beforeReuseU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,70);
 }
+export function beforeCardsU21Text(path:string,text:string):string{
+ return beforeIncrement(path,text,71);
+}
 export function beforeCardsU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,69);
 }
@@ -591,6 +597,7 @@ const relatedCards = [
  [cardsU15,cardsU15Pin],
  [cardsU16,cardsU16Pin],
  [reuseU16,reuseU16Pin],
+ [cardsU21,cardsU21Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -678,7 +685,14 @@ export function beforeRelatedPracticeIds(unit:number,ids:readonly string[]):stri
 }
 export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):string[]{
  const entries=linkLayersFor(unit);
- if(entries.length){
+ if(unit===21){
+  // U21 already had a shared word and a page 228 release before the related cards.
+  assert.deepEqual(cardsU21.practiceProjection.beforeWordIds,page228.practiceProjection.afterWordIds,'U21 predecessor drift');
+  for(const [layer] of entries.slice().reverse()){
+   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
+   if(JSON.stringify(ids)===JSON.stringify(afterWordIds))ids=beforeWordIds;
+  }
+ }else if(entries.length){
   const baseline=entries[0][0].practiceProjection.beforeWordIds;
   if(JSON.stringify(ids)===JSON.stringify(baseline))return [...baseline];
   // A prior release may already have removed one or more later link batches.
@@ -1023,7 +1037,7 @@ function applySourceLinks<T extends {word:string;sourcePage:number;officialWordI
 function decemberMappingExpectedPracticeCount(unit:number,baseline:number):number{
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
- const latest=unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:linkLayersFor(unit).at(-1)?.[0];
+ const latest=unit===21?linkLayersFor(unit).at(-1)?.[0]??page228:unit===22?disgustingU22:unit===23?headwordsU23:linkLayersFor(unit).at(-1)?.[0];
  if(!latest)return p.afterWordIds.length;
  const ids=latest.practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'LV4 practice baseline drift');
