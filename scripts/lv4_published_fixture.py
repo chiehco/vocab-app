@@ -97,6 +97,8 @@ SHARED_ADJECTIVES={
  13:('docs/issue60/w1/lv4-u13-shared-adjective.json','e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2'),
 }
 LAYERS[:0]=SHARED_ADJECTIVES.values()
+NOTWITHSTANDING_U05=('docs/issue60/w1/lv4-u05-notwithstanding.json','7c4c911d8eba963afc6dbbb77427f852c1113039f343072712d9ad5b946210e3')
+LAYERS.insert(0,NOTWITHSTANDING_U05)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

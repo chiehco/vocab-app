@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import type { WordRecord } from '../../db/types';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeSharedAdjectivePracticeIds, beforeSharedAdjectiveText } from './lv4Published.testSupport';
+import { beforeNotwithstandingPracticeIds, beforeNotwithstandingText, beforeSharedAdjectivePracticeIds, beforeSharedAdjectiveText } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -26,7 +26,7 @@ for (const [unit, origin, word, id, itemId, page, parentWord, gloss, dictionaryG
     expect(JSON.parse(source).related.filter((r: { word: string }) => r.word === word)).toMatchObject([{
       sourcePage: page, parentWord, sourcePos: 'adj.', chapterMeaningsZh: gloss, officialWordId: null,
     }]);
-    const raw = text(path);
+    const raw = beforeNotwithstandingText(path, text(path));
     const prior = beforeSharedAdjectiveText(path, raw);
     expect(sha(raw)).toBe(proof.files[path].afterHash);
     expect(sha(prior)).toBe(proof.files[path].beforeHash);
@@ -48,7 +48,7 @@ for (const [unit, origin, word, id, itemId, page, parentWord, gloss, dictionaryG
   });
 
   it('uses a single original card and one new group membership for ' + word, () => {
-    const ids = groupWordIds(templateGroup(unit, 'LV4'));
+    const ids = beforeNotwithstandingPracticeIds(unit, groupWordIds(templateGroup(unit, 'LV4')));
     const prior = beforeSharedAdjectivePracticeIds(unit, ids);
     expect(prior).toHaveLength(priorSize);
     expect(prior).not.toContain(id);

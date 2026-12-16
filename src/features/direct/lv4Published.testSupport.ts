@@ -7,6 +7,7 @@ import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
 import adjectiveU05 from '../../../docs/issue60/w1/lv4-u05-shared-adjective.json';
 import adjectiveU12 from '../../../docs/issue60/w1/lv4-u12-shared-adjective.json';
 import adjectiveU13 from '../../../docs/issue60/w1/lv4-u13-shared-adjective.json';
+import notwithstandingU05 from '../../../docs/issue60/w1/lv4-u05-notwithstanding.json';
 import reuseU23 from '../../../docs/issue60/w1/lv4-u23-reuse.json';
 import cardsU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
 import cardsU23 from '../../../docs/issue60/w1/lv4-u23-related-cards.json';
@@ -193,7 +194,9 @@ const reuseU23Pin='60d79fdb326f765aa7dc1490ea695dc264af484366e2012853941543ea8fb
 const adjectiveU05Pin='999d1c2809091dfbf58cac50922eab4a0bc60168284ca17a4102974c28a72e7b';
 const adjectiveU12Pin='ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb4bee26f';
 const adjectiveU13Pin='e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2';
+const notwithstandingU05Pin='7c4c911d8eba963afc6dbbb77427f852c1113039f343072712d9ad5b946210e3';
 const layers=[
+ {unit:82,manifest:notwithstandingU05,pin:notwithstandingU05Pin},
  {unit:81,manifest:adjectiveU13,pin:adjectiveU13Pin},
  {unit:80,manifest:adjectiveU12,pin:adjectiveU12Pin},
  {unit:79,manifest:adjectiveU05,pin:adjectiveU05Pin},
@@ -685,6 +688,7 @@ const relatedCards = [
  [cardsU24,cardsU24Pin],
  [reuseU23,reuseU23Pin],
  ...sharedAdjectives,
+ [notwithstandingU05,notwithstandingU05Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -737,6 +741,16 @@ function linkLayersFor(unit:number){
   previous=afterWordIds;
  }
  return entries;
+}
+export function beforeNotwithstandingPracticeIds(unit:number,ids:readonly string[]):string[]{
+ if(unit!==5)return [...ids];
+ assert.equal(hash(JSON.stringify(notwithstandingU05)),notwithstandingU05Pin,'U05 notwithstanding proof drift');
+ const {beforeWordIds,afterWordIds}=notwithstandingU05.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeNotwithstandingText(path:string,text:string):string{
+ return beforeIncrement(path,text,81);
 }
 export function beforeSharedAdjectivePracticeIds(unit:number,ids:readonly string[]):string[]{
  const entry=sharedAdjectives.find(([proof])=>proof.unit===unit);

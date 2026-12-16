@@ -6,10 +6,10 @@ import source from '../../../scripts/sources/LV4Unit23.json';
 import type { WordRecord } from '../../db/types';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeReuseU23PracticeIds, beforeReuseU23Text } from './lv4Published.testSupport';
+import { beforeNotwithstandingText, beforeReuseU23PracticeIds, beforeReuseU23Text } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
-const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const text = (path: string) => beforeNotwithstandingText(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
 const lesson = 'src/features/direct/curriculumLV4Unit23.json';
 const starter = 'public/data/v1/sa-pack.json';
