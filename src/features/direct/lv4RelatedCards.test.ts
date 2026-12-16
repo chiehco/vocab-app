@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
 import proofU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
 import proofU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
 import proofU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
@@ -23,7 +24,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeCardsU21Text, beforeReuseU21Text, beforeReuseU21PracticeIds, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeCardsU21Text, beforeCardsU22Text, beforeReuseU21Text, beforeReuseU21PracticeIds, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -428,6 +429,33 @@ const entriesU21 = [
   ['W006545', 'intuitive', 'a.', '直覺的', 'LI-LV4U21-V103', 233, 'intuition'],
 ] as const;
 
+const entriesU22 = [
+  ['W006548', 'digestive', 'a.', '消化的', 'LI-LV4U22-V051', 235, 'digest'],
+  ['W006549', 'digitalize', 'vt.', '數位化', 'LI-LV4U22-V053', 236, 'digital'],
+  ['W006550', 'digit', 'n.', '（從 0 到 9 的任何一個）數字', 'LI-LV4U22-V054', 236, 'digital'],
+  ['W006551', 'industrious', 'a.', '勤勞的', 'LI-LV4U22-V055', 236, 'diligent'],
+  ['W006552', 'assiduous', 'a.', '勤奮的', 'LI-LV4U22-V056', 236, 'diligent'],
+  ['W006553', 'hardworking', 'a.', '努力的', 'LI-LV4U22-V057', 236, 'diligent'],
+  ['W006556', 'sicken', 'vt.', '使噁心；使厭惡', 'LI-LV4U22-V067', 236, 'disgust'],
+  ['W006557', 'sickening', 'a.', '令人作嘔的', 'LI-LV4U22-V068', 237, 'disgusting'],
+  ['W006558', 'endangered', 'a.', '瀕臨絕種的', 'LI-LV4U22-V073', 237, 'endanger'],
+  ['W006559', 'mashed', 'a.', '搗成糊／泥狀的', 'LI-LV4U22-V075', 238, 'feast'],
+  ['W006560', 'flattery', 'n.', '諂媚', 'LI-LV4U22-V077', 238, 'flatter'],
+  ['W006561', 'fluently', 'adv.', '流利地', 'LI-LV4U22-V079', 238, 'fluent'],
+  ['W006562', 'miserly', 'a.', '吝嗇的', 'LI-LV4U22-V080', 239, 'stingy'],
+  ['W006563', 'grammarian', 'n.', '文法家；研究文法的人', 'LI-LV4U22-V087', 240, 'grammar'],
+  ['W006564', 'chopper', 'n.', '直昇機（非正式說法）', 'LI-LV4U22-V091', 241, 'helicopter'],
+  ['W006565', 'copter', 'n.', '直昇機', 'LI-LV4U22-V092', 241, 'helicopter'],
+  ['W006566', 'whirlybird', 'n.', '直昇機', 'LI-LV4U22-V093', 241, 'helicopter'],
+  ['W006567', 'crook', 'n.', '（牧羊人等用的）曲柄杖', 'LI-LV4U22-V095', 241, 'hook'],
+  ['W006568', 'idiomatic', 'a.', '慣用語的', 'LI-LV4U22-V102', 242, 'idiom'],
+  ['W006569', 'deflation', 'n.', '通貨緊縮；物價下跌', 'LI-LV4U22-V104', 242, 'inflation'],
+  ['W006570', 'resin', 'n.', '樹脂（不可數）', 'LI-LV4U22-V110', 244, 'raisin'],
+  ['W006572', 'fishbowl', 'n.', '（小型如碗狀的）魚缸', 'LI-LV4U22-V113', 244, 'aquarium'],
+  ['W006574', 'motherland', 'n.', '祖國', 'LI-LV4U22-V115', 244, 'homeland'],
+  ['W006575', 'fatherland', 'n.', '祖國', 'LI-LV4U22-V116', 244, 'homeland'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -514,6 +542,11 @@ const cases = [
     prior: 79, fullCount: 6510, starterCount: 6221,
     offsets: [45, 47, 50, 51, 51, 54, 58, 59, 62, 63, 67, 67, 70, 71, 71, 71, 74, 76, 76],
   },
+  {
+    unit: 22, entries: entriesU22, proof: proofU22, restore: beforeCardsU22Text, current: (_: string, raw: string) => raw,
+    prior: 89, fullCount: 6534, starterCount: 6245,
+    offsets: [50, 51, 51, 51, 51, 51, 58, 58, 62, 63, 64, 65, 65, 71, 74, 74, 74, 75, 81, 82, 87, 88, 88, 88],
+  },
 ] as const;
 
 for (const { unit, entries, proof, restore, current, prior, fullCount, starterCount, offsets } of cases) {
@@ -556,6 +589,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       13: ['devoted'],
       16: ['accomplished'],
       21: ['extreme sadness', 'wholesaler', 'sugar cane', 'sugarcane', 'cane sugar'],
+      22: ['hard work', 'work hard', 'a high-rise building', 'a fish tank', 'roach', 'cockroach'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {

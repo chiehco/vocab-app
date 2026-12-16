@@ -3,6 +3,7 @@ import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
 import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
 import reuseU21 from '../../../docs/issue60/w1/lv4-u21-reuse.json';
+import cardsU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
 import cardsU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
 import cardsU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
 import cardsU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
@@ -177,7 +178,9 @@ const cardsU16Pin='745cbd5de6343dc6604dbf3fb9d81479f5dc121c419b549a12910a9e414b3
 const reuseU16Pin='0fece9b0cd176018ef6a14703986a2127fb8bdd2fe05372d12365003c770f4d5';
 const cardsU21Pin='1b83ec583a78db1b7f5dbb41bea0b0a9ec8367914ef3b332ab6a635ca6c7de5b';
 const reuseU21Pin='b526612bd673c984c77e4ef6a0702cebcdc9688b2164e42571f05e2880217062';
-const layers=[{unit:73,manifest:reuseU21,pin:reuseU21Pin},
+const cardsU22Pin='8c41c151244933b92060bb05fa1f257c5ad44fc1162eff49f8ac3db621967ce6';
+const layers=[{unit:74,manifest:cardsU22,pin:cardsU22Pin},
+ {unit:73,manifest:reuseU21,pin:reuseU21Pin},
  {unit:72,manifest:cardsU21,pin:cardsU21Pin},
  {unit:71,manifest:reuseU16,pin:reuseU16Pin},
  {unit:70,manifest:cardsU16,pin:cardsU16Pin},
@@ -411,6 +414,9 @@ export function beforeAliasesU14Text(path:string,text:string):string{
 export function beforeReuseU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,70);
 }
+export function beforeCardsU22Text(path:string,text:string):string{
+ return beforeIncrement(path,text,73);
+}
 export function beforeReuseU21Text(path:string,text:string):string{
  return beforeIncrement(path,text,72);
 }
@@ -605,6 +611,7 @@ const relatedCards = [
  [reuseU16,reuseU16Pin],
  [cardsU21,cardsU21Pin],
  [reuseU21,reuseU21Pin],
+ [cardsU22,cardsU22Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -698,9 +705,10 @@ export function beforeRelatedPracticeIds(unit:number,ids:readonly string[]):stri
 }
 export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):string[]{
  const entries=linkLayersFor(unit);
- if(unit===21){
-  // U21 already had a shared word and a page 228 release before the related cards.
-  assert.deepEqual(cardsU21.practiceProjection.beforeWordIds,page228.practiceProjection.afterWordIds,'U21 predecessor drift');
+ if(unit===21 || unit===22){
+  // Both units had a published batch before their related cards.
+  const predecessor=unit===21?page228:disgustingU22;
+  assert.deepEqual(entries[0][0].practiceProjection.beforeWordIds,predecessor.practiceProjection.afterWordIds,'LV4 related card predecessor drift');
   for(const [layer] of entries.slice().reverse()){
    const {beforeWordIds,afterWordIds}=layer.practiceProjection;
    if(JSON.stringify(ids)===JSON.stringify(afterWordIds))ids=beforeWordIds;
@@ -1050,7 +1058,7 @@ function applySourceLinks<T extends {word:string;sourcePage:number;officialWordI
 function decemberMappingExpectedPracticeCount(unit:number,baseline:number):number{
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
- const latest=unit===21?linkLayersFor(unit).at(-1)?.[0]??page228:unit===22?disgustingU22:unit===23?headwordsU23:linkLayersFor(unit).at(-1)?.[0];
+ const latest=unit===21?linkLayersFor(unit).at(-1)?.[0]??page228:unit===22?linkLayersFor(unit).at(-1)?.[0]??disgustingU22:unit===23?headwordsU23:linkLayersFor(unit).at(-1)?.[0];
  if(!latest)return p.afterWordIds.length;
  const ids=latest.practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'LV4 practice baseline drift');

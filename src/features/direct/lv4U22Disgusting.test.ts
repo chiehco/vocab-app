@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeDisgustingU22Text, beforeHeadwordsU23Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeDisgustingU22Text, beforeHeadwordsU23Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU23Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -33,13 +33,14 @@ it('distinguishes the feeling from its cause and keeps the textbook entries read
 });
 
 it('adds only the new adjective after disgusted in both ordered unit groups', () => {
-  const group = groupWordIds(templateGroup(22, 'LV4'));
+  const latest = groupWordIds(templateGroup(22, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(22, latest);
   const { beforeWordIds, afterWordIds } = proof.practiceProjection;
   expect(beforeWordIds).toHaveLength(88);
   expect(group).toEqual([...beforeWordIds.slice(0, 10), ids[2], ...beforeWordIds.slice(10)]);
   expect(group.slice(8, 11)).toEqual(ids);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 22)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 22)!.wordIds).toEqual(latest);
   expect(beforeSharedU21PracticeIds(22, group)).toEqual(beforeWordIds);
   expect(() => beforeSharedU21PracticeIds(22, group.filter(id => id !== ids[1]))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(22, [...group, ids[2]])).toThrow('unrecorded');
