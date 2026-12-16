@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
 import proofU05 from '../../../docs/issue60/w1/lv4-u05-related-cards.json';
 import proofU04 from '../../../docs/issue60/w1/lv4-u04-related-cards.json';
 import proofU03 from '../../../docs/issue60/w1/lv4-u03-related-cards.json';
@@ -11,7 +12,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -118,6 +119,27 @@ const entriesU05 = [
   ['W006224', 'tug-of-war', 'n.', '拔河比賽', 'LI-LV4U05-V134', 53, 'despite'],
 ] as const;
 
+const entriesU06 = [
+  ['W006227', 'intensively', 'adv.', '密集地', 'LI-LV4U06-V060', 56, 'intensive'],
+  ['W006228', 'concentrated', 'adj.', '集中的', 'LI-LV4U06-V061', 56, 'intensive'],
+  ['W006229', 'competitiveness', 'n.', '競爭力', 'LI-LV4U06-V065', 56, 'competitive'],
+  ['W006230', 'environmentalist', 'n.', '環保人士', 'LI-LV4U06-V079', 58, 'critical'],
+  ['W006231', 'faultfinder', 'n.', '吹毛求疵者', 'LI-LV4U06-V081', 58, 'critic'],
+  ['W006232', 'mainly', 'adv.', '主要地', 'LI-LV4U06-V083', 59, 'largely'],
+  ['W006233', 'dedicated', 'adj.', '奉獻的', 'LI-LV4U06-V087', 59, 'committed'],
+  ['W006234', 'uncommitted', 'adj.', '未承諾的', 'LI-LV4U06-V088', 59, 'committed'],
+  ['W006235', 'furnishings', 'n.', '傢俱、窗簾等裝飾物件（恆用複數）', 'LI-LV4U06-V092', 60, 'furnish'],
+  ['W006236', 'furnished', 'adj.', '含有傢俱的', 'LI-LV4U06-V093', 60, 'furnish'],
+  ['W006237', 'debtor', 'n.', '債務人', 'LI-LV4U06-V100', 63, 'possession'],
+  ['W006238', 'intellectually', 'adv.', '智力上', 'LI-LV4U06-V101', 63, 'intellectual'],
+  ['W006239', 'resolute', 'adj.', '堅決的；堅毅的', 'LI-LV4U06-V106', 64, 'resolve'],
+  ['W006240', 'willpower', 'n.', '意志力', 'LI-LV4U06-V108', 64, 'determination'],
+  ['W006241', 'sonata', 'n.', '奏鳴曲', 'LI-LV4U06-V112', 65, 'composition'],
+  ['W006242', 'co-worker', 'n.', '同事', 'LI-LV4U06-V113', 66, 'colleague'],
+  ['W006243', 'ill-tempered', 'adj.', '壞脾氣的', 'LI-LV4U06-V114', 66, 'colleague'],
+  ['W006244', 'proposition', 'n.', '（尤指商業上的）提議／案', 'LI-LV4U06-V116', 66, 'proposal'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -143,6 +165,11 @@ const cases = [
     unit: 5, entries: entriesU05, proof: proofU05, restore: beforeCardsU05Text, current: beforePluralU05Text,
     prior: 107, fullCount: 6258, starterCount: 5969,
     offsets: [46, 47, 51, 57, 64, 64, 64, 65, 66, 70, 71, 73, 74, 74, 78, 84, 91, 96, 96, 106, 106, 107, 107, 107],
+  },
+  {
+    unit: 6, entries: entriesU06, proof: proofU06, restore: beforeCardsU06Text, current: (_: string, raw: string) => raw,
+    prior: 94, fullCount: 6276, starterCount: 5987,
+    offsets: [58, 58, 61, 72, 73, 74, 75, 75, 78, 78, 84, 84, 88, 89, 92, 92, 92, 93],
   },
 ] as const;
 
@@ -177,7 +204,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     expect(JSON.parse(text(path))).toEqual(original);
     const items = unitItems(unit, 'LV4');
     const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
-    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'notwithstanding'] : []);
+    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'notwithstanding'] : unit === 6 ? ['primarily', 'devoted'] : []);
     expect(practiceIds(items)).toEqual([]);
     expect(proof.links).toEqual(entries.map(([wordId, word, , , learningItemId, sourcePage]) =>
       ({ wordId, word, learningItemId, sourcePage })));
