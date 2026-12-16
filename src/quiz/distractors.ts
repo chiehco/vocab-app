@@ -102,6 +102,15 @@ const conflictingLabels = new Map([
   [optionKey("福利；安寧；幸福；福利事業"), optionKey("福祉")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
   [optionKey("絕對；非常"), optionKey("絕對地")],
+  // U09 pp. 91, 95 and 97–99. Compare complete dictionary labels only.
+  [optionKey("不停的"), optionKey("持續不斷的；繼續的；連續的")],
+  [optionKey("持續不斷地"), optionKey("不停地")],
+  [optionKey("證人；目擊者；證據；證詞"), optionKey("目擊者")],
+  [optionKey("跋扈的；頤指氣使的"), optionKey("跋扈的")],
+  [optionKey("支配；佔優勢"), optionKey("統治；支配")],
+  [optionKey("永久的；不變的；固定的；持久的"), optionKey("永遠的")],
+  [optionKey("堡壘；要塞；易貨站；設要塞保衛"), optionKey("要塞")],
+  [optionKey("（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家"), optionKey("原始的")],
   // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
   [optionKey("連續的；繼續的；連續不斷的"), optionKey("持續不斷的；繼續的；連續的")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
