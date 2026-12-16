@@ -345,6 +345,21 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("礦工；開礦機；坑道工兵"), optionKey("礦工")],
   [optionKey("獨木舟；輕舟；乘獨木舟；用獨木舟運"), optionKey("（愛斯基摩人用的）獨木舟")],
   [optionKey("（名詞）蜂房；蜂巢；鬧區；蜜蜂羣；（動詞）進入蜂房；將蜜蜂收進蜂房；儲藏"), optionKey("蜂巢")],
+  // U24 pp. 259–266: preserve the distinct personal and material senses behind nuisance and pest.
+  [optionKey("非法的"), optionKey("不合法的")],
+  [optionKey("貧窮的；貧困的；生活艱苦的；極需關懷／情感支持的"), optionKey("貧困的")],
+  [optionKey("貧窮的；貧乏的；不幸的；可憐的；差的"), optionKey("貧困的")],
+  [optionKey("令人不快的；侮辱的；攻擊性的；攻擊的；（名詞）進攻；攻勢"), optionKey("使人不愉快的")],
+  [optionKey("兇手；殺人者；謀害者；謀殺犯"), optionKey("殺手")],
+  [optionKey("刺客"), optionKey("殺手")],
+  [optionKey("懊悔；自責"), optionKey("悲傷；哀惜；不幸；懊悔")],
+  [optionKey("遺憾；後悔；悔恨；抱歉"), optionKey("悲傷；哀惜；不幸；懊悔")],
+  [optionKey("令人討厭之物；有害之物；害蟲；瘟疫"), optionKey("令人討厭的人或事物")],
+  [optionKey("令人討厭的人；激浪；槍膛；孔；（動詞）使厭煩；鑽孔"), optionKey("令人討厭的人或事物")],
+  [optionKey("煩惱；打擾；可厭之事；使人煩惱的事物"), optionKey("令人討厭的人或事物")],
+  [optionKey("爬；徐行；蠕動；蔓延；（名詞）令人不快的人；緩慢移動或變形"), optionKey("令人討厭的人或事物")],
+  [optionKey("滋養的；營養的；有營養的"), optionKey("營養的")],
+  [optionKey("營養的；滋養的；營養物；滋養物"), optionKey("營養的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.

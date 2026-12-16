@@ -20,6 +20,7 @@ import unit15 from "../../scripts/sources/LV4Unit15.json";
 import unit16 from "../../scripts/sources/LV4Unit16.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit22 from "../../scripts/sources/LV4Unit22.json";
+import unit24 from "../../scripts/sources/LV4Unit24.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
@@ -619,6 +620,20 @@ describe("LV4 related choices", () => {
     ["mineworker", "礦工", "miner", "礦工；開礦機；坑道工兵", "開礦機"],
     ["kayak", "（愛斯基摩人用的）獨木舟", "canoe", "獨木舟；輕舟；乘獨木舟；用獨木舟運", "輕舟"],
     ["beehive", "蜂巢", "hive", "（名詞）蜂房；蜂巢；鬧區；蜜蜂羣；（動詞）進入蜂房；將蜜蜂收進蜂房；儲藏", "鬧區"],
+    ["unlawful", "不合法的", "illegal", "非法的", "違規的"],
+    ["destitute", "貧困的", "needy", "貧窮的；貧困的；生活艱苦的；極需關懷／情感支持的", "極需關懷的"],
+    ["destitute", "貧困的", "poor", "貧窮的；貧乏的；不幸的；可憐的；差的", "差的"],
+    ["distasteful", "使人不愉快的", "offensive", "令人不快的；侮辱的；攻擊性的；攻擊的；（名詞）進攻；攻勢", "進攻"],
+    ["killer", "殺手", "murderer", "兇手；殺人者；謀害者；謀殺犯", "謀害者"],
+    ["killer", "殺手", "assassin", "刺客", "暗殺者"],
+    ["sorrow", "悲傷；哀惜；不幸；懊悔", "remorse", "懊悔；自責", "自責"],
+    ["sorrow", "悲傷；哀惜；不幸；懊悔", "regret", "遺憾；後悔；悔恨；抱歉", "抱歉"],
+    ["nuisance", "令人討厭的人或事物", "pest", "令人討厭之物；有害之物；害蟲；瘟疫", "害蟲"],
+    ["nuisance", "令人討厭的人或事物", "bore", "令人討厭的人；激浪；槍膛；孔；（動詞）使厭煩；鑽孔", "鑽孔"],
+    ["nuisance", "令人討厭的人或事物", "annoyance", "煩惱；打擾；可厭之事；使人煩惱的事物", "打擾"],
+    ["nuisance", "令人討厭的人或事物", "creep", "爬；徐行；蠕動；蔓延；（名詞）令人不快的人；緩慢移動或變形", "爬"],
+    ["nourishing", "營養的", "nutritious", "滋養的；營養的；有營養的", "富含養分的"],
+    ["nourishing", "營養的", "nutrient", "營養的；滋養的；營養物；滋養物", "營養物"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -1141,6 +1156,31 @@ describe("LV4 related choices", () => {
       [255, "mineworker", "礦工"],
       [256, "kayak", "（愛斯基摩人用的）獨木舟"],
       [256, "beehive", "蜂巢"],
+    ]);
+  });
+
+  it("preserves the U24 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "needy", "offensive", "murderer", "pest", "nutritious", "unlawful",
+      "illegal", "poor", "destitute", "distasteful", "killer", "remorse",
+      "nuisance", "nourishing",
+    ]);
+    const readings = [...unit24.headwords, ...unit24.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [261, "needy", "非常貧窮的；極需大量關懷的"],
+      [262, "offensive", "冒犯的；無禮的；攻擊性的；進攻"],
+      [265, "murderer", "凶手"],
+      [266, "pest", "害蟲；討厭鬼"],
+      [266, "nutritious", "營養的"],
+      [259, "unlawful", "不合法的"],
+      [259, "illegal", "非法的"],
+      [261, "poor", "貧窮的"],
+      [261, "destitute", "貧困的"],
+      [262, "distasteful", "使人不愉快的"],
+      [265, "killer", "殺手"],
+      [265, "remorse", "懊悔；自責"],
+      [266, "nuisance", "令人討厭的人或事物"],
+      [266, "nourishing", "營養的"],
     ]);
   });
 
