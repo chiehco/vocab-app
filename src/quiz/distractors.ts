@@ -195,6 +195,22 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("戴在頭上的收話器；耳機；頭載數話器；聽筒；頭戴式受話器（headphone的複數形式）"), optionKey("耳機；聽筒")],
   [optionKey("電話；電話機；打電話；受話器；耳機"), optionKey("耳機；聽筒")],
   [optionKey("衛兵；禁衛軍；救生員"), optionKey("救生員")],
+  // U13 p. 144: noxious shares 有害的 and 有毒的. Only noxious belongs to both groups.
+  [optionKey("有害的；有毒的"), optionKey("有害的；傷害的")],
+  [optionKey("毀滅性的；破壞的；有害的；毀壞的"), optionKey("有害的；傷害的")],
+  [optionKey("淘氣的；有害的；惡作劇的；胡攪的"), optionKey("有害的；傷害的")],
+  [optionKey("有毒的；中毒的；毒物的"), optionKey("有害的；有毒的")],
+  [optionKey("有毒的；惡毒的；討厭的"), optionKey("有害的；有毒的")],
+  // U13 p. 146: each label keeps its own key and one direct group key.
+  // 奢侈 links luxury and extravagance. Do not extend 浪費 to luxury or luxurious.
+  [optionKey("奢侈；豪華；奢侈的；豪華的"), optionKey("奢侈的；浪費的")],
+  [optionKey("豪華的；奢侈的；放縱的"), optionKey("奢侈的；浪費的")],
+  [optionKey("奢侈的；浪費的"), optionKey("奢侈；浪費")],
+  [optionKey("奢侈；浪費"), optionKey("奢侈；豪華；奢侈的；豪華的")],
+  [optionKey("大方的；豐富的；浪費的；浪費"), optionKey("奢侈；浪費")],
+  [optionKey("花費；浪費；度過；消耗"), optionKey("奢侈；浪費")],
+  [optionKey("浪費；廢物；損耗；消耗"), optionKey("奢侈；浪費")],
+  [optionKey("瑣事；少量；浪費；開玩笑"), optionKey("奢侈；浪費")],
   // U14 p. 150 gives both verbs 吹牛. U16 pp. 178–179 uses both as headwords.
   [optionKey("吹牛；自誇；誇口說；自恃有"), optionKey("吹牛")],
   // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.

@@ -147,6 +147,72 @@ describe("LV4 U23 verb choices", () => {
   });
 });
 
+describe("U13 choices with overlapping senses", () => {
+  const terms = {
+    destructive: { ...word("W004290", "destructive", "LV5"), meaningZh: "毀滅性的；破壞的；有害的；毀壞的" },
+    extravagance: { ...word("W006420", "extravagance", "LV4"), meaningZh: "奢侈；浪費" },
+    extravagant: { ...word("W006421", "extravagant", "LV4"), meaningZh: "奢侈的；浪費的" },
+    harmful: { ...word("W002388", "harmful", "LV3"), meaningZh: "有害的；傷害的" },
+    lavish: { ...word("W005503", "lavish", "LV6"), meaningZh: "大方的；豐富的；浪費的；浪費" },
+    luxurious: { ...word("W003613", "luxurious", "LV4"), meaningZh: "豪華的；奢侈的；放縱的" },
+    luxury: { ...word("W003614", "luxury", "LV4"), meaningZh: "奢侈；豪華；奢侈的；豪華的" },
+    mischievous: { ...word("W005570", "mischievous", "LV6"), meaningZh: "淘氣的；有害的；惡作劇的；胡攪的" },
+    noxious: { ...word("W006410", "noxious", "LV4"), meaningZh: "有害的；有毒的" },
+    poisonous: { ...word("W003751", "poisonous", "LV4"), meaningZh: "有毒的；惡毒的；討厭的" },
+    spend: { ...word("W000818", "spend", "LV1"), meaningZh: "花費；浪費；度過；消耗" },
+    toxic: { ...word("W004923", "toxic", "LV5"), meaningZh: "有毒的；中毒的；毒物的" },
+    trifle: { ...word("W005939", "trifle", "LV6"), meaningZh: "瑣事；少量；浪費；開玩笑" },
+    waste: { ...word("W001966", "waste", "LV3"), meaningZh: "浪費；廢物；損耗；消耗" },
+  };
+  const groups: WordRecord[][] = [
+    [terms.noxious, terms.harmful, terms.destructive, terms.mischievous],
+    [terms.noxious, terms.toxic, terms.poisonous],
+    [terms.luxury, terms.luxurious, terms.extravagant],
+    [terms.extravagant, terms.extravagance, terms.lavish, terms.waste, terms.spend, terms.trifle],
+    [terms.luxury, terms.extravagance],
+  ];
+
+  it("preserves the distinct U13 readings for harm, luxury and waste", () => {
+    const labels = new Set(["noxious", "luxury", "luxurious", "lavish", "extravagance", "extravagant"]);
+    const readings = [...unit13.headwords, ...unit13.related].filter(r => labels.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [146, "luxury", "奢侈（不可數）；奢侈品（可數）"],
+      [146, "luxurious", "豪華的；奢侈的"],
+      [144, "noxious", "有害的；有毒的"],
+      [146, "extravagance", "奢侈；浪費"],
+      [146, "extravagant", "奢侈的；浪費的"],
+      [146, "lavish", "浪費的"],
+    ]);
+  });
+
+  it("blocks all directly shared labels in both directions, including preferred choices", () => {
+    const other = [word("A", "fence"), word("B", "grant"), word("C", "inspect")];
+    for (const group of groups) {
+      for (const target of group) {
+        for (const peer of group) {
+          if (target === peer) continue;
+          const preferred = [relation(target.word, peer.word)];
+          expect(pickDistractors(target, [peer])).toEqual([]);
+          expect(buildChoiceQuestion(target, [peer, ...other.slice(0, 2)], preferred)).toBeNull();
+          expect(pickExamDistractors(target, [peer, ...other], preferred)).toEqual(expect.arrayContaining(other));
+        }
+      }
+    }
+  });
+
+  it("keeps unrelated endpoints and narrower meanings available", () => {
+    const values = Object.values(terms);
+    for (const left of values) {
+      for (const right of values) {
+        if (groups.some(group => group.includes(left) && group.includes(right))) continue;
+        expect(pickDistractors(left, [right])).toEqual([right]);
+      }
+    }
+    expect(pickDistractors(terms.luxury, [{ ...terms.lavish, meaningZh: "大方的" }])).toHaveLength(1);
+    expect(pickDistractors(terms.noxious, [{ ...terms.mischievous, meaningZh: "淘氣的" }])).toHaveLength(1);
+  });
+});
+
 describe("dictionary choices with two different shared senses", () => {
   const pairs: [WordRecord, WordRecord, WordRecord][] = [
       [
