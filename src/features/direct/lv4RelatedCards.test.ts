@@ -18,7 +18,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -341,7 +341,7 @@ const cases = [
     offsets: [50, 52, 52, 55, 57, 57, 57, 57, 57, 59, 59, 71, 71, 71, 72, 72, 72, 73, 74, 75, 80],
   },
   {
-    unit: 12, entries: entriesU12, proof: proofU12, restore: beforeCardsU12Text, current: (_: string, raw: string) => raw,
+    unit: 12, entries: entriesU12, proof: proofU12, restore: beforeCardsU12Text, current: beforePluralU12Text,
     prior: 115, fullCount: 6388, starterCount: 6099,
     offsets: [47, 54, 55, 56, 62, 62, 75, 78, 80, 81, 83, 87, 92, 92, 97, 100, 100, 100, 103, 103, 104, 104, 114, 115],
   },
@@ -383,7 +383,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       5: ['convincing', 'notwithstanding'],
       6: ['primarily', 'devoted'],
       9: ['endless'],
-      12: ['unusual', 'manners', 'virtuous'],
+      12: ['unusual', 'virtuous'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
@@ -399,7 +399,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
 
   it(`preserves U${unit} memberships and inserts the additions in textbook order`, () => {
     const latest = groupWordIds(templateGroup(unit, 'LV4'));
-    const group = beforePluralU05PracticeIds(unit, latest);
+    const group = unit === 12 ? beforePluralU12PracticeIds(unit, latest) : beforePluralU05PracticeIds(unit, latest);
     const { beforeWordIds, afterWordIds } = proof.practiceProjection;
     expect(beforeWordIds).toHaveLength(prior);
     const expected = [...beforeWordIds];

@@ -1,3 +1,4 @@
+import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
 import cardsU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import cardsU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
 import cardsU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
@@ -157,7 +158,9 @@ const cardsU09Pin='803a12ddea527a9b2cb9622390ac4a59a3c71e72e22cc8b1a9cd1b2797b27
 const cardsU10Pin='e781e7dc5ba4564e31aff75dbc4f5eb9a504b69ae40a5b9af1aab1eabd66236f';
 const cardsU11Pin='b7a9ae74203c41f7968f55b72d833e078105c49924dcc078c4ed503126424732';
 const cardsU12Pin='2bc64f68431db86f594124c43d0887a54018af1ebeb5603d1d7efcc2225facc2';
-const layers=[{unit:63,manifest:cardsU12,pin:cardsU12Pin},
+const pluralU12Pin='6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf99651857';
+const layers=[{unit:64,manifest:pluralU12,pin:pluralU12Pin},
+ {unit:63,manifest:cardsU12,pin:cardsU12Pin},
  {unit:62,manifest:cardsU11,pin:cardsU11Pin},
  {unit:61,manifest:cardsU10,pin:cardsU10Pin},
  {unit:60,manifest:cardsU09,pin:cardsU09Pin},
@@ -369,6 +372,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforePluralU12Text(path:string,text:string):string{
+ return beforeIncrement(path,text,63);
+}
 export function beforeCardsU12Text(path:string,text:string):string{
  return beforeIncrement(path,text,62);
 }
@@ -535,6 +541,7 @@ const relatedCards = [
  [cardsU10,cardsU10Pin],
  [cardsU11,cardsU11Pin],
  [cardsU12,cardsU12Pin],
+ [pluralU12,pluralU12Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -565,6 +572,13 @@ export function beforePluralU05PracticeIds(unit:number,ids:readonly string[]):st
  if(unit!==5)return [...ids];
  assert.equal(hash(JSON.stringify(pluralU05)),pluralU05Pin,'U05 plural proof drift');
  const {beforeWordIds,afterWordIds}=pluralU05.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforePluralU12PracticeIds(unit:number,ids:readonly string[]):string[]{
+ if(unit!==12)return [...ids];
+ assert.equal(hash(JSON.stringify(pluralU12)),pluralU12Pin,'U12 plural proof drift');
+ const {beforeWordIds,afterWordIds}=pluralU12.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
 }
