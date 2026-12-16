@@ -20,7 +20,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -416,7 +416,7 @@ const cases = [
     offsets: [49, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 58, 68, 70, 72, 73, 80, 80, 80, 80, 83, 92, 92, 92, 92, 92, 92, 92, 95, 95, 95, 95],
   },
   {
-    unit: 14, entries: entriesU14, proof: proofU14, restore: beforeCardsU14Text, current: (_: string, raw: string) => raw,
+    unit: 14, entries: entriesU14, proof: proofU14, restore: beforeCardsU14Text, current: beforeAliasesU14Text,
     prior: 98, fullCount: 6443, starterCount: 6154,
     offsets: [47, 47, 49, 52, 52, 53, 55, 59, 64, 64, 64, 66, 66, 66, 69, 70, 83, 85, 85, 87, 88, 91, 91, 91, 97],
   },
@@ -460,7 +460,6 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       9: ['endless'],
       12: ['unusual', 'virtuous'],
       13: ['devoted'],
-      14: ['sun stroke', 'groom'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {

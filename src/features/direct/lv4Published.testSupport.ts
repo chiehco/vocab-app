@@ -1,5 +1,6 @@
 import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
 import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
+import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import cardsU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
 import cardsU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import cardsU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
@@ -165,7 +166,9 @@ const pluralU12Pin='6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf9965
 const cardsU13Pin='232a31ab8bd0b9ab47f5461b59e15d6316889633a55398ecc2bc35ecf0ca1032';
 const britishU13Pin='1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e';
 const cardsU14Pin='9c74d28cdaa5fbe64ff4c80e88d7f1b3e99434c1d05209ef5ed37db838d9c36a';
-const layers=[{unit:67,manifest:cardsU14,pin:cardsU14Pin},
+const aliasesU14Pin='3da809bf61e7159b72acb55d0176a072e6b70f0635d580bb6ea51edd446e5cb7';
+const layers=[{unit:68,manifest:aliasesU14,pin:aliasesU14Pin},
+ {unit:67,manifest:cardsU14,pin:cardsU14Pin},
  {unit:66,manifest:britishU13,pin:britishU13Pin},
  {unit:65,manifest:cardsU13,pin:cardsU13Pin},
  {unit:64,manifest:pluralU12,pin:pluralU12Pin},
@@ -387,6 +390,9 @@ export function beforePluralU12Text(path:string,text:string):string{
 export function beforeBritishU13Text(path:string,text:string):string{
  return beforeIncrement(path,text,65);
 }
+export function beforeAliasesU14Text(path:string,text:string):string{
+ return beforeIncrement(path,text,67);
+}
 export function beforeCardsU14Text(path:string,text:string):string{
  return beforeIncrement(path,text,66);
 }
@@ -563,6 +569,7 @@ const relatedCards = [
  [cardsU13,cardsU13Pin],
  [britishU13,britishU13Pin],
  [cardsU14,cardsU14Pin],
+ [aliasesU14,aliasesU14Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -572,6 +579,16 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
+  if(layer===aliasesU14){
+   assert.deepEqual(aliasesU14.links,[
+    {sourcePage:150,learningItemId:'LI-LV4U14-V057',word:'sun stroke',wordId:'W006433'},
+    {sourcePage:159,learningItemId:'LI-LV4U14-V116',word:'groom',wordId:'W003112'},
+   ]);
+   for(const id of added)assert.ok(beforeWordIds.includes(id),'missing U14 card');
+   assert.deepEqual(afterWordIds,beforeWordIds,'U14 alias membership drift');
+   previous=afterWordIds;
+   continue;
+  }
   if(layer===britishU13){
    // The two British forms reuse cards already assigned to the US headwords.
    assert.deepEqual(britishU13.links,[

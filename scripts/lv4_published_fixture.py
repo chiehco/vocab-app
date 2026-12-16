@@ -75,6 +75,8 @@ PLURAL_U12=('docs/issue60/w1/lv4-u12-manners.json','6a340394d6965b7d6fbaa4c7c93b
 LAYERS.insert(0,PLURAL_U12)
 BRITISH_U13=('docs/issue60/w1/lv4-u13-british.json','1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e')
 LAYERS.insert(0,BRITISH_U13)
+ALIASES_U14=('docs/issue60/w1/lv4-u14-aliases.json','3da809bf61e7159b72acb55d0176a072e6b70f0635d580bb6ea51edd446e5cb7')
+LAYERS.insert(0,ALIASES_U14)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
