@@ -1,0 +1,77 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import relatedU07 from '../../../docs/issue60/w1/lv4-u07-related.json';
+import type { WordRecord } from '../../db/types';
+import { practiceIds } from '../vocabulary/model';
+import { unitsFor } from '../vocabulary/textbookCatalog';
+import { groupWordIds } from './groupScope';
+import { beforeRelatedU07Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { templateGroup, unitItems } from './model';
+
+const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+const words: WordRecord[] = JSON.parse(read('public/data/v1/words.json'));
+const starter: WordRecord[] = JSON.parse(read('public/data/v1/sa-pack.json')).words;
+const cases = [
+  {
+    unit: 7, proof: relatedU07, restore: beforeRelatedU07Text, priorCount: 97, unlinked: 16,
+    entries: [
+      ['LI-LV4U07-V053', 67, 'content', 'satisfied', 'adj.', '滿足的', 'W006247', 51],
+      ['LI-LV4U07-V056', 68, 'content', 'dissatisfied', 'adj.', '不滿意的', 'W006249', 53],
+    ],
+  },
+] as const;
+
+for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
+  const path = `src/features/direct/curriculumLV4Unit${unit}.json`;
+  const current = read(path);
+  const source = read(`scripts/sources/LV4Unit${unit}.json`);
+  const items = unitItems(unit, 'LV4');
+
+  it(`LV4 U${unit} links only the traced related entries to existing draft cards`, () => {
+    expect(sha(source)).toBe(proof.sourceLfSha256);
+    expect(Object.keys(proof.files)).toEqual([path]);
+    expect(proof.links).toEqual(entries.map(([learningItemId, sourcePage, , word, , , wordId]) =>
+      ({ learningItemId, sourcePage, word, wordId })));
+    const { related } = JSON.parse(source);
+    const expected = JSON.parse(restore(path, current));
+    for (const [learningItemId, sourcePage, parentWord, word, pos, meaningZh, wordId] of entries) {
+      expect(related.filter((r: { word: string }) => r.word === word)).toMatchObject([{
+        word, sourcePage, parentWord, sourcePos: pos, chapterMeaningsZh: meaningZh, officialWordId: null,
+      }]);
+      for (const list of [words, starter]) {
+        const cards = list.filter(w => w.word === word || w.wordId === wordId);
+        expect(cards).toMatchObject([{ wordId, word, pos, meaningZh, level: 'LV4', status: 'draft',
+          sourceNote: expect.stringContaining(learningItemId) }]);
+      }
+      const rows = expected.learningItems.filter((r: { learningItemId: string }) => r.learningItemId === learningItemId);
+      expect(rows).toMatchObject([{
+        displayWord: word, sourcePage, sensePos: pos, targetMeaningZh: meaningZh, chapterMeaningsZh: meaningZh,
+        sourceRole: 'related', officialWordId: null, lexemeRef: word, officialSenseId: null,
+        practiceMode: 'read_only', review: 'source_checked_text_only',
+      }]);
+      Object.assign(rows[0], { lexemeRef: wordId, officialWordId: wordId });
+    }
+    expect(JSON.parse(current)).toEqual(expected);
+    expect(items.filter(r => r.sourceRole === 'related' && !r.officialWordId)).toHaveLength(unlinked);
+    expect(practiceIds(items)).toEqual([]);
+  });
+
+  it(`LV4 U${unit} retains all prior members in order and rejects unrecorded changes`, () => {
+    const group = groupWordIds(templateGroup(unit, 'LV4'));
+    const { beforeWordIds, afterWordIds } = proof.practiceProjection;
+    expect(beforeWordIds).toHaveLength(priorCount);
+    const expected = [...beforeWordIds];
+    for (const [, , , , , , id, index] of entries) {
+      expected.splice(index, 0, id);
+      expect(() => beforeSharedU21PracticeIds(unit, group.filter(x => x !== id))).toThrow('unrecorded');
+      expect(() => beforeSharedU21PracticeIds(unit, [...group, id])).toThrow('unrecorded');
+    }
+    expect(group).toEqual(expected);
+    expect(group).toEqual(afterWordIds);
+    expect(new Set(group).size).toBe(group.length);
+    expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(group);
+    expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeWordIds);
+  });
+}
