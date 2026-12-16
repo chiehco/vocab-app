@@ -10,6 +10,7 @@ CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
 CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
 def before_december_mapping(path,raw):
+    raw=fixture.project_layer(ROOT,path,raw,*fixture.SUPPLEMENTS_U19)
     raw=fixture.project_layer(ROOT,path,raw,*fixture.ENDLESS_U09)
     raw=fixture.project_layer(ROOT,path,raw,*fixture.NOTWITHSTANDING_U05)
     for layer in fixture.SHARED_ADJECTIVES.values():
@@ -144,8 +145,11 @@ class NextPartialProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'complete file drift'):
             fixture.project_layer(ROOT,path,current+b' ',name,pin)
 
+    def test_u19_supplemental_cards_restore_five_files(self):
+        self.check_increment(fixture.SUPPLEMENTS_U19,19)
+
     def test_u05_notwithstanding_restores_five_files(self):
-        self.check_increment(fixture.NOTWITHSTANDING_U05,5)
+        self.check_increment(fixture.NOTWITHSTANDING_U05,5,[fixture.SUPPLEMENTS_U19])
 
     def test_u23_sock_restores_the_lesson_and_starter_only(self):
         name,pin=fixture.REUSE_U23
@@ -156,6 +160,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         for path,layer in previous.items():
             with self.subTest(path=path):
                 current=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+                current=fixture.project_layer(ROOT,path,current,*fixture.SUPPLEMENTS_U19)
                 current=fixture.project_layer(ROOT,path,current,*fixture.NOTWITHSTANDING_U05)
                 self.assertEqual(hashlib.sha256(current).hexdigest(),proof['files'][path]['afterHash'])
                 prior=fixture.project_layer(ROOT,path,current,name,pin)
@@ -172,6 +177,7 @@ class NextPartialProjectionTests(unittest.TestCase):
             with self.subTest(unit=unit):
                 path=f'src/features/direct/curriculumLV4Unit{unit}.json'
                 current=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+                current=fixture.project_layer(ROOT,path,current,*fixture.SUPPLEMENTS_U19)
                 current=fixture.project_layer(ROOT,path,current,*fixture.NOTWITHSTANDING_U05)
                 proof=json.loads((ROOT/name).read_bytes())
                 self.assertEqual(list(proof['files']),[path])
@@ -225,7 +231,7 @@ class NextPartialProjectionTests(unittest.TestCase):
 
     def test_increments_have_exact_current_and_prior_bytes(self):
         increments=[(fixture.HEADWORDS_U16,16),(fixture.HEADWORDS_U15,15),(fixture.HEADWORDS_U14,14),(fixture.HEADWORDS_U13,13),(fixture.HEADWORDS_U12,12),(fixture.HEADWORDS_U11,11),(fixture.HEADWORDS_U10,10),(fixture.HEADWORDS_U09,9),(fixture.ISOLATED_U08,8),(fixture.HEADWORDS_U05,5),(fixture.HEADWORDS_U04,4),(fixture.EMBARRASSING_U03,3),(fixture.NYLON_U24,24),(fixture.HEADWORDS_U23,23),(fixture.DISGUSTING_U22,22),(fixture.PAGE228_U21,21),(fixture.AVENGE_U23,23)]
-        successors=[fixture.ENDLESS_U09,fixture.NOTWITHSTANDING_U05,*fixture.SHARED_ADJECTIVES.values(),fixture.REUSE_U23,fixture.REUSE_U22,fixture.REUSE_U21,fixture.REUSE_U16,fixture.ALIASES_U14,fixture.BRITISH_U13,fixture.PLURAL_U12,fixture.PLURAL_U05]
+        successors=[fixture.SUPPLEMENTS_U19,fixture.ENDLESS_U09,fixture.NOTWITHSTANDING_U05,*fixture.SHARED_ADJECTIVES.values(),fixture.REUSE_U23,fixture.REUSE_U22,fixture.REUSE_U21,fixture.REUSE_U16,fixture.ALIASES_U14,fixture.BRITISH_U13,fixture.PLURAL_U12,fixture.PLURAL_U05]
         for layer,unit in fixture.RELATED_CARDS:
             self.check_increment(layer,unit,successors)
             successors.append(layer)

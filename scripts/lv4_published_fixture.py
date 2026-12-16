@@ -101,6 +101,8 @@ NOTWITHSTANDING_U05=('docs/issue60/w1/lv4-u05-notwithstanding.json','7c4c911d8eb
 LAYERS.insert(0,NOTWITHSTANDING_U05)
 ENDLESS_U09=('docs/issue60/w1/lv4-u09-endless.json','0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173')
 LAYERS.insert(0,ENDLESS_U09)
+SUPPLEMENTS_U19=('docs/issue60/w1/lv4-u19-supplements.json','ba5e9bb382377901f1bbbd22be0ee264e0dba5485594b81eac74f94aaadbe064')
+LAYERS.insert(0,SUPPLEMENTS_U19)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
