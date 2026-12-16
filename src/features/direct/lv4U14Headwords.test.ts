@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU14Text, beforeHeadwordsU15Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU14Text, beforeHeadwordsU15Text, beforeRelatedCardsPracticeIds, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU15Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -57,7 +57,7 @@ it('retains both shared dictionary records exactly in each dataset', () => {
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {
   const current = groupWordIds(templateGroup(14, 'LV4'));
-  const group = beforeRelatedPracticeIds(14, current);
+  const group = beforeRelatedPracticeIds(14, beforeRelatedCardsPracticeIds(14, current));
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(91);
   const expected = [...prior];
