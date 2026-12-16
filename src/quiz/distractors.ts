@@ -35,6 +35,8 @@ const conflictingLabels = new Map([
   [optionKey("感到滿足的"), optionKey("滿足的")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
   [optionKey("絕對；非常"), optionKey("絕對地")],
+  // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
+  [optionKey("連續的；繼續的；連續不斷的"), optionKey("持續不斷的；繼續的；連續的")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],

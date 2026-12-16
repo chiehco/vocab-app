@@ -5,6 +5,7 @@ import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
+import unit9 from "../../scripts/sources/LV4Unit9.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
 import unit12 from "../../scripts/sources/LV4Unit12.json";
 import unit14 from "../../scripts/sources/LV4Unit14.json";
@@ -169,6 +170,7 @@ describe("LV4 related choices", () => {
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
     ["satisfied", "滿足的", "contented", "感到滿足的", "不滿意的"],
     ["absolutely", "絕對地", "definitely", "絕對；非常", "非常"],
+    ["continuous", "連續的；繼續的；連續不斷的", "continual", "持續不斷的；繼續的；連續的", "頻頻的"],
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
@@ -216,6 +218,14 @@ describe("LV4 related choices", () => {
     expect(unit12.headwords.find(r => r.word === "absolutely")).toMatchObject({
       sourcePage: 127, sourcePos: "adv.", chapterMeaningsZh: "絕對地；完全地",
     });
+  });
+
+  it("keeps the U09 interruption distinction in the textbook readings", () => {
+    expect(unit9.headwords.filter(r => ["continuous", "continual"].includes(r.word))
+      .map(r => [r.word, r.sourcePage, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      ["continuous", 91, "adj.", "連續的（一直不中斷的）"],
+      ["continual", 91, "adj.", "持續的（偶有間歇的）；頻頻的；連續的"],
+    ]);
   });
 
   it("distinguishes the printed related adjectives from the full dictionary labels", () => {
