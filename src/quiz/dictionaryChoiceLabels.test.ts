@@ -56,12 +56,23 @@ for (const file of ["words", "sa-pack"]) {
       const required = new Set([...conflictingLabels.keys(), ...conflictingLabels.values()]);
       const missing = [...required].filter(label => !labels.has(label));
 
-      // LV5 juvenile is only shipped in the full dictionary.
-      if (file === "sa-pack" && !byId.has("W004504")) {
-        expect(missing).toEqual([optionKey("少年；少年讀物；少年的；不成熟的")]);
-      } else {
-        expect(missing).toEqual([]);
+      // The starter omits these two full-dictionary cards. If either ID is
+      // included later, its exact label is required in that pack too.
+      const optionalStarterRows = [
+        ["W004504", "juvenile", "少年；少年讀物；少年的；不成熟的"],
+        ["W001355", "figure", "數字；價格；圖形；形狀"],
+      ];
+      const expectedMissing: string[] = [];
+      for (const [id, word, meaning] of optionalStarterRows) {
+        const row = byId.get(id);
+        if (file === "sa-pack" && !row) {
+          expectedMissing.push(optionKey(meaning));
+        } else {
+          expect(row?.word).toBe(word);
+          expect(optionKey(row?.meaningZh ?? "")).toBe(optionKey(meaning));
+        }
       }
+      expect(missing.sort()).toEqual(expectedMissing.sort());
     });
   });
 }
