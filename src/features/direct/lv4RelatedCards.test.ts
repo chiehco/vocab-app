@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
 import proofU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import proofU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import proofU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
@@ -19,7 +20,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -320,6 +321,34 @@ const entriesU13 = [
   ['W006424', 'lifesaver', 'n.', '救生員', 'LI-LV4U13-V132', 148, 'lifeguard'],
 ] as const;
 
+const entriesU14 = [
+  ['W006430', 'incomplete', 'adj.', '不完整的', 'LI-LV4U14-V048', 149, 'partial'],
+  ['W006431', 'limited', 'adj.', '有限的', 'LI-LV4U14-V049', 149, 'partial'],
+  ['W006432', 'unbiased', 'adj.', '不偏袒的', 'LI-LV4U14-V052', 149, 'impartial'],
+  ['W006433', 'sunstroke', 'n.', '中暑（＝sun stroke）', 'LI-LV4U14-V056', 150, 'stroke'],
+  ['W006434', 'backstroke', 'n.', '仰式；仰泳', 'LI-LV4U14-V058', 150, 'stroke'],
+  ['W006435', 'overstate', 'vt.', '過於誇大', 'LI-LV4U14-V060', 150, 'exaggerate'],
+  ['W006437', 'clarification', 'n.', '澄清；說明', 'LI-LV4U14-V063', 150, 'clarify'],
+  ['W006438', 'consulate', 'n.', '領事館', 'LI-LV4U14-V068', 151, 'embassy'],
+  ['W006439', 'reformer', 'n.', '改革派人士', 'LI-LV4U14-V074', 151, 'conservative'],
+  ['W006440', 'merciful', 'adj.', '仁慈的', 'LI-LV4U14-V075', 152, 'mercy'],
+  ['W006441', 'kindness', 'n.', '仁慈', 'LI-LV4U14-V076', 152, 'mercy'],
+  ['W006442', 'merciless', 'adj.', '無慈悲心的', 'LI-LV4U14-V079', 152, 'mercy'],
+  ['W006443', 'cold-blooded', 'adj.', '冷血的', 'LI-LV4U14-V080', 152, 'mercy'],
+  ['W006444', 'heartless', 'adj.', '無情的', 'LI-LV4U14-V081', 152, 'mercy'],
+  ['W006445', 'respectably', 'adv.', '可敬地；體面地', 'LI-LV4U14-V085', 152, 'respectable'],
+  ['W006446', 'respectfully', 'adv.', '恭敬地；尊敬地', 'LI-LV4U14-V087', 153, 'respectful'],
+  ['W006447', 'negotiable', 'adj.', '可商量的', 'LI-LV4U14-V101', 156, 'negotiate'],
+  ['W006448', 'hindrance', 'n.', '障礙', 'LI-LV4U14-V105', 157, 'barrier'],
+  ['W006449', 'fantasize', 'vt./vi.', '幻想', 'LI-LV4U14-V107', 157, 'fantastic'],
+  ['W006450', 'futuristic', 'adj.', '幻想未來的', 'LI-LV4U14-V110', 158, 'fantastic'],
+  ['W006451', 'candlelit', 'adj.', '燭光的', 'LI-LV4U14-V112', 158, 'fantasy'],
+  ['W006452', 'best man', 'n.', '伴郎', 'LI-LV4U14-V117', 159, 'bridegroom'],
+  ['W006453', 'maid of honor', 'n.', '（首席）伴娘', 'LI-LV4U14-V118', 159, 'bridegroom'],
+  ['W006454', 'bridesmaid', 'n.', '伴娘', 'LI-LV4U14-V119', 159, 'bridegroom'],
+  ['W006455', 'courageously', 'adv.', '勇敢地', 'LI-LV4U14-V126', 159, 'courageous'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -386,6 +415,11 @@ const cases = [
     prior: 101, fullCount: 6418, starterCount: 6129,
     offsets: [49, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 58, 68, 70, 72, 73, 80, 80, 80, 80, 83, 92, 92, 92, 92, 92, 92, 92, 95, 95, 95, 95],
   },
+  {
+    unit: 14, entries: entriesU14, proof: proofU14, restore: beforeCardsU14Text, current: (_: string, raw: string) => raw,
+    prior: 98, fullCount: 6443, starterCount: 6154,
+    offsets: [47, 47, 49, 52, 52, 53, 55, 59, 64, 64, 64, 66, 66, 66, 69, 70, 83, 85, 85, 87, 88, 91, 91, 91, 97],
+  },
 ] as const;
 
 for (const { unit, entries, proof, restore, current, prior, fullCount, starterCount, offsets } of cases) {
@@ -426,6 +460,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       9: ['endless'],
       12: ['unusual', 'virtuous'],
       13: ['devoted'],
+      14: ['sun stroke', 'groom'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
