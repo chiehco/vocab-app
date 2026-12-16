@@ -19,7 +19,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -382,7 +382,7 @@ const cases = [
     offsets: [47, 54, 55, 56, 62, 62, 75, 78, 80, 81, 83, 87, 92, 92, 97, 100, 100, 100, 103, 103, 104, 104, 114, 115],
   },
   {
-    unit: 13, entries: entriesU13, proof: proofU13, restore: beforeCardsU13Text, current: (_: string, raw: string) => raw,
+    unit: 13, entries: entriesU13, proof: proofU13, restore: beforeCardsU13Text, current: beforeBritishU13Text,
     prior: 101, fullCount: 6418, starterCount: 6129,
     offsets: [49, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 58, 68, 70, 72, 73, 80, 80, 80, 80, 83, 92, 92, 92, 92, 92, 92, 92, 95, 95, 95, 95],
   },
@@ -425,7 +425,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       6: ['primarily', 'devoted'],
       9: ['endless'],
       12: ['unusual', 'virtuous'],
-      13: ['devoted', 'fulfil', 'fulfilment'],
+      13: ['devoted'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
