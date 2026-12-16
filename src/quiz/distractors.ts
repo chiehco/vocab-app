@@ -130,6 +130,16 @@ const conflictingLabels = new Map([
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
+  // U11 pp. 115–116 and 120–121. Compare complete dictionary labels only.
+  [optionKey("津貼；零用錢；限額；折扣"), optionKey("零用錢（英）")],
+  [optionKey("不幸的；倒楣的"), optionKey("不幸的")],
+  [optionKey("想像的；虛構的；假想的"), optionKey("虛構的")],
+  [optionKey("有想像力的；想像的；虛構的"), optionKey("虛構的")],
+  [optionKey("可從中得到樂趣的；令人愉快的"), optionKey("有娛樂性；令人愉快的")],
+  [optionKey("隨和的；令人愉快的；同意的；合適的"), optionKey("有娛樂性；令人愉快的")],
+  [optionKey("令人愉快的；可愛的"), optionKey("有娛樂性；令人愉快的")],
+  [optionKey("易碎的；脆的；脆弱的"), optionKey("虛弱的")],
+  [optionKey("不牢固的；弱的；虛弱的；軟弱的；薄弱的；不擅長的；（茶等）淡的"), optionKey("虛弱的")],
   // U14 p. 150 gives both verbs 吹牛. U16 pp. 178–179 uses both as headwords.
   [optionKey("吹牛；自誇；誇口說；自恃有"), optionKey("吹牛")],
   // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.
