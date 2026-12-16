@@ -9,6 +9,11 @@ SUCCESSOR='docs/lv4-releases-20261203/december-tail-approved.json'
 CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
 CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
+def before_december_mapping(path, actual):
+    restored = fixture.project_layer(ROOT, path, actual, *fixture.INTERACT)
+    return fixture.project_layer(ROOT, path, restored, CURRENT_SUCCESSOR, CURRENT_SUCCESSOR_PIN)
+
+
 class NextPartialProjectionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -20,7 +25,7 @@ class NextPartialProjectionTests(unittest.TestCase):
     def test_all_ten_files_restore_exact_baseline_without_writes(self):
         for path,spec in self.proof['files'].items():
             with self.subTest(path=path):
-                actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,actual,CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
+                actual=(ROOT/path).read_bytes();raw=before_december_mapping(path,actual)
                 current=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
                 restored=fixture.project_layer(ROOT,path,current,MANIFEST,self.pin)
                 self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
@@ -30,7 +35,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         self.assertEqual(self.successor['newIds'],6)
         self.assertEqual(len(self.successor['mappedItems']),6)
         for path,spec in self.successor['files'].items():
-            actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,actual,CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
+            actual=(ROOT/path).read_bytes();raw=before_december_mapping(path,actual)
             restored=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
             self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
             self.assertEqual((ROOT/path).read_bytes(),actual)

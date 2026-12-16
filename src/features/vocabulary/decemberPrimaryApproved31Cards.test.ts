@@ -6,7 +6,7 @@ import proof from '../../../docs/primary-releases-20261214/approved31.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforePrimaryD194ResolverSource,beforePrimaryDecember31ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforePrimaryD194ResolverSource,beforePrimaryDecember31ResolverSource,beforeLV4LaterUnitsText} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('routes all 31 approved formerly blank primary words to the exact image and bilingual captions',()=>{
@@ -37,7 +37,7 @@ it('does not expand picture quizzes or change the exact practice membership',()=
 });
 it('retains source rows, dictionary data and original captions outside the new registrations',()=>{
  expect(proof.newAppIds).toBe(0);
- for(const[p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(p))).toBe(sha);
+ for(const[p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeLV4LaterUnitsText(p,text(p),27)),p).toBe(sha);
  expect(proof.masterIntake.status).toBe('collected_in_mother');
 });
 it('adds only the approved registry and verified time aliases to the existing resolver',()=>{

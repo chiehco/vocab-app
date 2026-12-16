@@ -1,0 +1,108 @@
+{
+  "baseCommit": "1e32d64848a411127087926a2da97add63b1b5b6",
+  "sourceSha256": "23434d7c5d1a2a0e274de9c2835dd874e9b3de1501b36877ab4802742efa0782",
+  "sourceField": "meaning_zh",
+  "wordId": "W003558",
+  "before": "互相影響；交互作用；幕間劇；幕間休息",
+  "after": "互相影響；交互作用",
+  "publishedWordBefore": {
+    "wordId": "W003558",
+    "word": "interact",
+    "wordVariants": [
+      "interact"
+    ],
+    "level": "LV4",
+    "pos": "v.",
+    "posAll": [
+      "v."
+    ],
+    "meaningZh": "互相影響；交互作用；幕間劇；幕間休息",
+    "meaningEn": "act together or towards others or with others",
+    "usagePattern": "interact with sb/sth",
+    "syllables": null,
+    "stressPattern": null,
+    "phoneticUs": null,
+    "familyKey": "interact",
+    "isCore": true,
+    "sourceNote": "高中英文參考詞彙表（111學年度起適用，大考中心）",
+    "status": "draft",
+    "usagePatternZh": "與某人／某物互動"
+  },
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "67393c028f9a9d9c2fbca5a2da7d56007541f016f8606396dc0a5c8824ddeb7f",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "wordId": "W003558"
+          },
+          "field": "meaningZh",
+          "before": "互相影響；交互作用；幕間劇；幕間休息",
+          "after": "互相影響；交互作用"
+        }
+      ],
+      "afterHash": "f13d9a773d8f48990502d2bddda2544d3670adc97b7756c3fc44d8bf9a0ed801"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "c651735e2f114c1aed95b727a76246cf7e4a33d4cb083d9c0f2677c2acbe145c",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-03T05:04:38Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6125,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "67393c028f9a9d9c2fbca5a2da7d56007541f016f8606396dc0a5c8824ddeb7f",
+        "contentHash": "4d0a6fa4e796042c604b57f81ef7fb4bc9781ccb715b31f82d354ae8f3beb830",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "b76dc893d9ff76c2d727cd30716f1bcc3165a2eefaba7c216d266fd761f17495"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "e48c3102c842a1c116cbf11d35471fadea856c30041643e0e6e920ee132f2ab3",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "wordId": "W003558"
+          },
+          "field": "meaningZh",
+          "before": "互相影響；交互作用；幕間劇；幕間休息",
+          "after": "互相影響；交互作用",
+          "dataset": "words"
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-03T05:04:38Z",
+        "counts": {
+          "words": 5833,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:0ba6d2193444a6418c5cb48f38ab1895c747e5fbb357b4d994d667d700a3a3c8",
+        "contentHash": "sa:1b67d06f12d9339de3e9de3607f46f3bba4f93d4084b78b1c689ede78022c914"
+      },
+      "afterHash": "007ded8ebf19fc4d5961461bb1ccbb833b21a933a24bffadf7c4bf2e713c98d7"
+    }
+  }
+}

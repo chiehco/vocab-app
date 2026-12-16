@@ -10,6 +10,9 @@ LAYERS.insert(0,('docs/lv4-releases-20261203/december-tail-approved.json','9688c
 
 LAYERS.insert(0,('docs/lv4-releases-20261203/december-mapping-approved.json','ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'))
 
+INTERACT=('scripts/corrections/interact-summary-20261216.json','d5b380ed9c7e2d867aa971dc2502f558d43f0ba22b3f690fe2b51ece8cb7b917')
+LAYERS.insert(0,INTERACT)
+
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
 def project(root,path,raw):
