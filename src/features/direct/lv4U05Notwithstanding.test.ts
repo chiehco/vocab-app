@@ -22,7 +22,7 @@ const itemId = 'LI-LV4U05-V133';
 const words: WordRecord[] = JSON.parse(text(full));
 const pack = JSON.parse(text(starter));
 
-it('matches both printed readings without rewriting the LV3 course', () => {
+it('matches both printed readings and shares the LV3 card after the U03 link', () => {
   for (const [source, page, digest] of [
     ['LV3Unit3', 26, proof.originLfSha256], ['LV4Unit5', 53, proof.sourceLfSha256],
   ] as const) {
@@ -33,7 +33,7 @@ it('matches both printed readings without rewriting the LV3 course', () => {
     }]);
   }
   expect(unitItems(3, 'LV3').filter(r => r.displayWord === word)).toMatchObject([{
-    sourcePage: 26, sensePos: 'prep.', targetMeaningZh: '儘管', officialWordId: null,
+    sourcePage: 26, sensePos: 'prep.', targetMeaningZh: '儘管', officialWordId: id,
   }]);
   expect(Object.keys(proof.files).sort()).toEqual([lesson, catalog, full, starter, metaPath].sort());
   const original = previous(lesson);
