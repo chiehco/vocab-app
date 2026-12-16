@@ -3,6 +3,7 @@ import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
 import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
 import reuseU21 from '../../../docs/issue60/w1/lv4-u21-reuse.json';
+import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
 import cardsU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
 import cardsU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
 import cardsU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
@@ -179,7 +180,9 @@ const reuseU16Pin='0fece9b0cd176018ef6a14703986a2127fb8bdd2fe05372d12365003c770f
 const cardsU21Pin='1b83ec583a78db1b7f5dbb41bea0b0a9ec8367914ef3b332ab6a635ca6c7de5b';
 const reuseU21Pin='b526612bd673c984c77e4ef6a0702cebcdc9688b2164e42571f05e2880217062';
 const cardsU22Pin='8c41c151244933b92060bb05fa1f257c5ad44fc1162eff49f8ac3db621967ce6';
-const layers=[{unit:74,manifest:cardsU22,pin:cardsU22Pin},
+const reuseU22Pin='caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9';
+const layers=[{unit:75,manifest:reuseU22,pin:reuseU22Pin},
+ {unit:74,manifest:cardsU22,pin:cardsU22Pin},
  {unit:73,manifest:reuseU21,pin:reuseU21Pin},
  {unit:72,manifest:cardsU21,pin:cardsU21Pin},
  {unit:71,manifest:reuseU16,pin:reuseU16Pin},
@@ -414,6 +417,9 @@ export function beforeAliasesU14Text(path:string,text:string):string{
 export function beforeReuseU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,70);
 }
+export function beforeReuseU22Text(path:string,text:string):string{
+ return beforeIncrement(path,text,74);
+}
 export function beforeCardsU22Text(path:string,text:string):string{
  return beforeIncrement(path,text,73);
 }
@@ -612,6 +618,7 @@ const relatedCards = [
  [cardsU21,cardsU21Pin],
  [reuseU21,reuseU21Pin],
  [cardsU22,cardsU22Pin],
+ [reuseU22,reuseU22Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -642,7 +649,13 @@ function linkLayersFor(unit:number){
    previous=afterWordIds;
    continue;
   }
-  if(layer===cardsU08){
+  if(layer===reuseU22){
+   assert.deepEqual(reuseU22.links,[
+    {sourcePage:245,learningItemId:'LI-LV4U22-V118',word:'roach',wordId:'W001172'},
+    {sourcePage:245,learningItemId:'LI-LV4U22-V119',word:'cockroach',wordId:'W001172'},
+   ]);
+   assert.equal(added.size,1,'unexpected shared U22 link');
+  }else if(layer===cardsU08){
    // Two spellings on p. 87 share one existing card and one practice slot.
    assert.deepEqual(cardsU08.links.filter(link=>link.wordId==='W002017'),[
     {sourcePage:87,learningItemId:'LI-LV4U08-V103',word:'advisor',wordId:'W002017'},
@@ -682,6 +695,12 @@ export function beforeReuseU16PracticeIds(ids:readonly string[]):string[]{
 export function beforeReuseU21PracticeIds(ids:readonly string[]):string[]{
  assert.equal(hash(JSON.stringify(reuseU21)),reuseU21Pin,'U21 reuse proof drift');
  const {beforeWordIds,afterWordIds}=reuseU21.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeReuseU22PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(reuseU22)),reuseU22Pin,'U22 reuse proof drift');
+ const {beforeWordIds,afterWordIds}=reuseU22.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
 }
