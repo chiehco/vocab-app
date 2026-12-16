@@ -5,6 +5,7 @@ import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit1 from "../../scripts/sources/LV4Unit1.json";
 import unit2 from "../../scripts/sources/LV4Unit2.json";
 import unit3 from "../../scripts/sources/LV4Unit3.json";
+import unit4 from "../../scripts/sources/LV4Unit4.json";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
@@ -50,6 +51,73 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
     status: "draft",
   };
 }
+
+describe("LV4 U23 verb choices", () => {
+  const verb = (id: string, value: string, pos = "v.") => ({
+    ...word(id, value, "LV4"), pos, posAll: pos.split("/"),
+  });
+  const avenge = { ...verb("W006576", "avenge", "vt."), meaningZh: "報仇" };
+  const revenge = { ...verb("W003860", "revenge", "n./v."), meaningZh: "報仇；復仇；報復" };
+  const others = [verb("A", "build"), verb("B", "carry"), verb("C", "write")];
+  const noun = word("N", "handwriting", "LV4");
+
+  it("keeps the printed labels distinct from the dictionary labels", () => {
+    expect(unit23.headwords.filter(w => w.sourcePage === 248 && ["avenge", "revenge"].includes(w.word))
+      .map(w => [w.word, w.sourcePos, w.chapterMeaningsZh])).toEqual([
+      ["revenge", "n./vt.", "報復；為……報仇"],
+      ["avenge", "vt.", "報仇"],
+    ]);
+  });
+
+  it.each([avenge, verb("W006185", "submerge", "vi.")])(
+    "prefers three verbs for $word before falling back to nouns", target => {
+      // Keep the noun first if the picker falls through to the unrestricted tier.
+      const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+      try {
+        expect(pickDistractors(target, [noun, ...others])).toEqual(others);
+        expect(pickDistractors(others[0], [noun, target], 1)).toEqual([target]);
+      } finally {
+        random.mockRestore();
+      }
+    },
+  );
+
+  it("preserves both original parts of speech for a mixed noun and verb", () => {
+    const toil = verb("W006132", "toil", "n./vi.");
+    const adjective = { ...word("D", "ambitious", "LV4"), pos: "adj.", posAll: ["adj."] };
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const choices = [noun, avenge, others[0]];
+      expect(pickDistractors(toil, [adjective, ...choices])).toEqual(choices);
+      expect(toil.posAll).toEqual(["n.", "vi."]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it.each([[avenge, revenge], [revenge, avenge]])(
+    "excludes the other answer in direction %# even when explicitly preferred", (target, peer) => {
+      const pool = [peer, ...others];
+      for (const relations of [[], [relation(target.word, peer.word)]]) {
+        expect(buildChoiceQuestion(target, pool.slice(0, 3), relations)).toBeNull();
+        const question = buildChoiceQuestion(target, pool, relations);
+        expect(question?.options).toHaveLength(4);
+        expect(question?.options).not.toContain(peer);
+        expect(question?.options.every(w => w.posAll.includes("v.") || w === target)).toBe(true);
+      }
+    },
+  );
+
+  it("also keeps avenge and revenge apart as alternatives to a third word", () => {
+    const target = others[0];
+    const pool = [avenge, revenge, ...others.slice(1)];
+    const preferred = [avenge, revenge].map(w => relation(target.word, w.word));
+    const picked = pickExamDistractors(target, pool, preferred);
+    expect(picked).toHaveLength(3);
+    expect(picked).toContain(avenge);
+    expect(picked).not.toContain(revenge);
+  });
+});
 
 describe("LV4 U21 page 228 equivalent translations", () => {
   const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
@@ -171,6 +239,13 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["basically", "基本上", "essentially", "本質上；基本上", "本質上"],
+    ["adept", "熟練的", "skillful", "熟練的；巧妙的", "巧妙的"],
+    ["adept", "熟練的", "proficient", "精通的", "熟悉的"],
+    ["adept", "熟練的", "accomplished", "熟練（於某種才藝）的；有造詣的", "達成的"],
+    ["thinker", "思想家", "philosopher", "哲學家；哲人；思想開創人；達觀的人", "達觀的人"],
+    ["schoolwork", "課堂作業", "assignment", "分配；指派；賦值；功課；任務", "賦值"],
+    ["pastor", "牧師", "minister", "（名詞）部長；牧師；公使；（另有動詞用法）服侍", "部長"],
     ["nervousness", "緊張", "tension", "緊張；不安；拉緊；張力", "張力"],
     ["unusual", "非凡的", "remarkable", "不平常的；值得注意的；顯著的", "顯著的"],
     ["nonetheless", "但是", "nevertheless", "然而；雖然如此", "然而"],
@@ -197,6 +272,43 @@ describe("LV4 related choices", () => {
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("keeps the U04 printed synonym sets separate from the full dictionary labels", () => {
+    const terms = ["basically", "fundamentally", "skillful", "adept", "proficient", "thinker", "schoolwork", "pastor"];
+    expect(unit4.related.filter(r => terms.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [34, "essentially", "basically", "基本上"],
+      [34, "essentially", "fundamentally", "基本上"],
+      [34, "accomplished", "skillful", "熟練的"],
+      [34, "accomplished", "adept", "熟練的"],
+      [34, "accomplished", "proficient", "精通的"],
+      [36, "philosopher", "thinker", "思想家"],
+      [38, "assignment", "schoolwork", "課堂作業"],
+      [42, "minister", "pastor", "牧師"],
+    ]);
+    const heads = ["essentially", "accomplished", "philosopher", "assign", "assignment", "minister"];
+    expect(unit4.headwords.filter(r => heads.includes(r.word))
+      .map(r => [r.word, r.chapterMeaningsZh])).toEqual([
+      ["essentially", "本質上；基本上"],
+      ["accomplished", "熟練（於某種才藝）的；有造詣的"],
+      ["philosopher", "哲學家；哲人"],
+      ["assign", "分配；指派"],
+      ["assignment", "任命；派定的工作；指定作業或功課"],
+      ["minister", "部長；牧師"],
+    ]);
+  });
+
+  it("cannot form four options from the U04 skill adjectives and two unrelated labels", () => {
+    const pool = [
+      ["skillful", "熟練的；巧妙的"], ["adept", "熟練的"], ["proficient", "精通的"],
+      ["accomplished", "熟練（於某種才藝）的；有造詣的"],
+    ].map(([value, meaningZh]) => ({ ...word(value, value), meaningZh }));
+    for (const target of pool) {
+      const peers = pool.filter(r => r !== target);
+      const preferred = peers.map(peer => relation(target.word, peer.word));
+      expect(buildChoiceQuestion(target, [...peers, word("A", "safe"), word("B", "quick")], preferred)).toBeNull();
+    }
+  });
 
   it("checks the printed U03 related terms separately from the dictionary labels", () => {
     const related = ["nervousness", "unusual", "nonetheless", "however", "misunderstanding", "annually", "yearly", "unexpected"];

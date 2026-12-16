@@ -9,8 +9,13 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+// Group verb subtypes only when ranking choices. Keep the printed POS on the card.
+function choicePos(pos: string): string {
+  return pos === "vt." || pos === "vi." ? "v." : pos;
+}
+
 function posOverlaps(a: WordRecord, b: WordRecord): boolean {
-  return a.posAll.some((p) => b.posAll.includes(p));
+  return a.posAll.some(p => b.posAll.some(q => choicePos(p) === choicePos(q)));
 }
 
 function levelNum(level: string): number {
@@ -50,6 +55,14 @@ const conflictingLabels = new Map([
   [optionKey("每年的；一年一度的；一年一次；每年"), optionKey("每年")],
   [optionKey("年刊；年報；每年的；一年一次的"), optionKey("每年")],
   [optionKey("意外的；偶然的；非主要的；附屬的"), optionKey("意料不到的")],
+  // U04 pp. 34, 36, 38 and 42. Each set uses the full labels shown in a quiz.
+  [optionKey("本質上；基本上"), optionKey("基本上")],
+  [optionKey("熟練的；巧妙的"), optionKey("熟練的")],
+  [optionKey("精通的"), optionKey("熟練的")],
+  [optionKey("熟練（於某種才藝）的；有造詣的"), optionKey("熟練的")],
+  [optionKey("哲學家；哲人；思想開創人；達觀的人"), optionKey("思想家")],
+  [optionKey("分配；指派；賦值；功課；任務"), optionKey("課堂作業")],
+  [optionKey("（名詞）部長；牧師；公使；（另有動詞用法）服侍"), optionKey("牧師")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
@@ -70,6 +83,8 @@ const conflictingLabels = new Map([
   [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
+  // U23 p. 248: avenge and revenge both allow 報仇.
+  [optionKey("報仇；復仇；報復"), optionKey("報仇")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
   [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
 ]);
