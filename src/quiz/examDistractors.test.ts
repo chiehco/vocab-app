@@ -7,6 +7,7 @@ import unit2 from "../../scripts/sources/LV4Unit2.json";
 import unit3 from "../../scripts/sources/LV4Unit3.json";
 import unit4 from "../../scripts/sources/LV4Unit4.json";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
+import unit6 from "../../scripts/sources/LV4Unit6.json";
 import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
 import unit9 from "../../scripts/sources/LV4Unit9.json";
@@ -239,6 +240,11 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["concentrated", "集中的", "intensive", "加強的；內涵的；集中的；加強器", "加強器"],
+    ["mainly", "主要地", "largely", "大量地；很多地；大半地", "大量地"],
+    ["determination", "決心；果斷；判定；測定", "resolve", "（動詞）解決；決定；分解；使分解；（名詞）決心", "解決"],
+    ["co-worker", "同事", "colleague", "同事；同僚", "同僚"],
+    ["proposition", "（尤指商業上的）提議／案", "proposal", "提議；計劃；求婚；提案", "求婚"],
     ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
     ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
     ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
@@ -297,6 +303,22 @@ describe("LV4 related choices", () => {
       [49, "candidate", "contender", "競爭者"],
       [50, "inappropriate", "unsuitable", "不合適的"],
       [52, "incredible", "unbelievable", "難以置信的"],
+    ]);
+  });
+
+  it("checks the U06 related entries and the two printed readings of 決心", () => {
+    const related = ["concentrated", "mainly", "co-worker", "proposition"];
+    expect(unit6.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [56, "intensive", "concentrated", "集中的"],
+      [59, "largely", "mainly", "主要地"],
+      [66, "colleague", "co-worker", "同事"],
+      [66, "proposal", "proposition", "（尤指商業上的）提議／案"],
+    ]);
+    expect(unit6.headwords.filter(r => ["resolve", "determination"].includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [64, "resolve", "解決；下決心；決心（不可數）"],
+      [64, "determination", "決心"],
     ]);
   });
 

@@ -77,6 +77,12 @@ const conflictingLabels = new Map([
   [optionKey("因此；從此"), optionKey("因此")],
   [optionKey("最後；終於"), optionKey("最後")],
   [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  // U06 pp. 56, 59, 64 and 66. Keep full dictionary labels distinct from printed glosses.
+  [optionKey("加強的；內涵的；集中的；加強器"), optionKey("集中的")],
+  [optionKey("大量地；很多地；大半地"), optionKey("主要地")],
+  [optionKey("（動詞）解決；決定；分解；使分解；（名詞）決心"), optionKey("決心；果斷；判定；測定")],
+  [optionKey("同事；同僚"), optionKey("同事")],
+  [optionKey("提議；計劃；求婚；提案"), optionKey("（尤指商業上的）提議／案")],
   // U07 pp. 67–68 explicitly pairs contented with satisfied.
   [optionKey("感到滿足的"), optionKey("滿足的")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
