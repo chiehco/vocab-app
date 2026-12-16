@@ -63,6 +63,15 @@ const conflictingLabels = new Map([
   [optionKey("哲學家；哲人；思想開創人；達觀的人"), optionKey("思想家")],
   [optionKey("分配；指派；賦值；功課；任務"), optionKey("課堂作業")],
   [optionKey("（名詞）部長；牧師；公使；（另有動詞用法）服侍"), optionKey("牧師")],
+  // U05 pp. 43–50. Keep the dictionary labels and compare the full translations.
+  [optionKey("忙碌的；熱鬧的；沒空的；使忙"), optionKey("忙碌的")],
+  [optionKey("估計；判斷；評價"), optionKey("評價；預算")],
+  [optionKey("除去；排除；剔除；消除"), optionKey("殲滅")],
+  [optionKey("連根拔除；剷除"), optionKey("殲滅")],
+  [optionKey("殲滅；淘汰"), optionKey("殲滅")],
+  [optionKey("示範；實證；示教；實物教授"), optionKey("試聽帶；示範（是 demonstration 的簡寫）")],
+  [optionKey("競爭者；爭辯者"), optionKey("競爭者")],
+  [optionKey("不合適的"), optionKey("不適當的")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
