@@ -65,6 +65,12 @@ it('retains visually verified boundaries and fixes the raw draft spelling, conti
   expect(u4.find(i=>i.displayWord==='intent')).toMatchObject({sourcePage:35,sourceRole:'related',sensePos:'adj.'});
   expect(u4.find(i=>i.displayWord==='financial')).toMatchObject({sourcePage:36,sourceRole:'unnumbered_headword'});
   expect(u4.find(i=>i.displayWord==='company')).toMatchObject({sourcePage:37,sourceRole:'related'});
-  expect(u4.find(i=>i.displayWord==='preservative')).toMatchObject({sourcePage:39,sourceRole:'related',officialWordId:null});
+  expect(source4.related.filter(r=>r.word==='preservative')).toMatchObject([
+    {sourcePage:39,parentWord:'preservation',officialWordId:null},
+  ]);
+  expect(u4.find(i=>i.displayWord==='preservative')).toMatchObject({
+    sourcePage:39,sourceRole:'related',officialWordId:'W006192',lexemeRef:'W006192',
+    officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+  });
   expect(u4.find(i=>i.displayWord==='minister')).toMatchObject({sourcePage:42,printedNumber:24});
 });
