@@ -1,4 +1,4 @@
-import {nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforeReuseU21PracticeIds,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -55,6 +55,37 @@ for (const [source, count, usage, mapped] of [[source21,106,47,76],[source22,119
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });
 }
+
+it('links U21 noun forms without changing their printed number or global variants',()=>{
+  const unit=findUnit(21,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  const prior=beforeReuseU21PracticeIds(ids);
+  expect(prior).toHaveLength(98);
+  const expected=[...prior];
+  for(const [id,word,gloss,page,parent,key,index,card,variants,level,status,meaningZh] of [
+    ['W002061','bacterium','細菌（複數為 bacteria）',227,'germ','LI-LV4U21-V066',63,
+      'bacteria',['bacteria'],'LV3','reviewed','pl. 細菌；細菌；桿菌'],
+    ['W001191','congratulations','恭賀（恆用複數）',230,'congratulate','LI-LV4U21-V078',75,
+      'congratulation(s)',['congratulation','congratulations'],'LV2','draft','祝賀；恭喜；祝賀詞；祝賀語'],
+  ] as const){
+    expect(source21.related.filter(r=>r.word===word)).toMatchObject([{
+      sourcePage:page,parentWord:parent,sourcePos:'n.',chapterMeaningsZh:gloss,officialWordId:null,
+    }]);
+    expect(unit.items.filter(i=>i.officialWordId===id)).toMatchObject([{
+      learningItemId:key,displayWord:word,sourcePage:page,sourceRole:'related',sensePos:'n.',
+      chapterMeaningsZh:gloss,targetMeaningZh:gloss,lexemeRef:id,officialSenseId:null,
+      practiceMode:'read_only',review:'source_checked_text_only',
+    }]);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===word)).toMatchObject([{
+      wordId:id,word:card,pos:'n.',level,wordVariants:variants,status,meaningZh,
+    }]);
+    expect(prior).not.toContain(id);
+    expected.splice(index,0,id);
+    expect(()=>beforeReuseU21PracticeIds(ids.filter(v=>v!==id))).toThrow('unrecorded');
+  }
+  expect(ids).toEqual(expected);
+  expect(()=>beforeReuseU21PracticeIds([...ids,ids[63]])).toThrow('unrecorded');
+});
 
 it('keeps checked U21/U22 body coverage and printed numbering',()=>{
   expect(source21.headwords).toHaveLength(46);
