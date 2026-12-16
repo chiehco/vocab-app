@@ -368,6 +368,15 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   // U05 p. 53: both full dictionary labels also contain the printed 儘管.
   [optionKey("輕視；憎恨；雖然；儘管"), optionKey("儘管")],
   [optionKey("雖然；儘管"), optionKey("儘管")],
+  // U19 pp. 211–212: only group complete labels sharing 有趣的 or the telegram sense.
+  [optionKey("好笑的；有趣的"), optionKey("有趣的")],
+  [optionKey("好笑的；有趣的；滑稽的；滑稽人物"), optionKey("有趣的")],
+  [optionKey("可愛的；有趣的；美好的；令人愉快的"), optionKey("有趣的")],
+  [optionKey("華美的；富有色彩的；有趣的"), optionKey("有趣的")],
+  [optionKey("電線；電報；電信；鐵絲網"), optionKey("電報訊息")],
+  [optionKey("電報；電報機；打電報；打電報給"), optionKey("電報訊息")],
+  // The generic 雪橇 option can describe either vehicle. Their spelling answers stay separate.
+  [optionKey("大型敞篷雪橇"), optionKey("雪橇")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.

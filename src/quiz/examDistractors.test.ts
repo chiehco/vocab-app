@@ -640,6 +640,20 @@ describe("LV4 related choices", () => {
     ["devoted", "忠實的", "true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "校準"],
     ["loyal", "忠誠的；忠實的；忠貞的", "true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "校準"],
     ["virtuous", "有品德的；清高的", "noble", "貴族；高貴的；高尚的；貴族的", "貴族"],
+    ["amusing", "好笑的；有趣的", "interesting", "有趣的", "引起注意的"],
+    ["amusing", "好笑的；有趣的", "lovely", "可愛的；有趣的；美好的；令人愉快的", "可愛的"],
+    ["amusing", "好笑的；有趣的", "funny", "好笑的；有趣的；滑稽的；滑稽人物", "滑稽人物"],
+    ["amusing", "好笑的；有趣的", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["interesting", "有趣的", "lovely", "可愛的；有趣的；美好的；令人愉快的", "可愛的"],
+    ["interesting", "有趣的", "funny", "好笑的；有趣的；滑稽的；滑稽人物", "滑稽人物"],
+    ["interesting", "有趣的", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["lovely", "可愛的；有趣的；美好的；令人愉快的", "funny", "好笑的；有趣的；滑稽的；滑稽人物", "滑稽人物"],
+    ["lovely", "可愛的；有趣的；美好的；令人愉快的", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["funny", "好笑的；有趣的；滑稽的；滑稽人物", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["telegram", "電報訊息", "wire", "電線；電報；電信；鐵絲網", "鐵絲網"],
+    ["telegram", "電報訊息", "telegraph", "電報；電報機；打電報；打電報給", "電報機"],
+    ["wire", "電線；電報；電信；鐵絲網", "telegraph", "電報；電報機；打電報；打電報給", "電報機"],
+    ["sledge", "雪橇", "sleigh", "大型敞篷雪橇", "馬車"],
     ["notwithstanding", "儘管", "despite", "輕視；憎恨；雖然；儘管", "輕視"],
     ["although", "雖然；儘管", "despite", "輕視；憎恨；雖然；儘管", "憎恨"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
@@ -1221,6 +1235,17 @@ describe("LV4 related choices", () => {
     }
     expect(pickDistractors(virtuous, [aristocratic])).toEqual([aristocratic]);
     expect(pickDistractors(aristocratic, [virtuous])).toEqual([virtuous]);
+  });
+
+  it("keeps distinct actions eligible despite shared Chinese characters in U19 labels", () => {
+    const sledge = { ...word("S", "sledge"), meaningZh: "雪橇" };
+    const ski = { ...word("K", "ski"), meaningZh: "滑雪橇；滑雪" };
+    const misleading = { ...word("M", "misleading"), meaningZh: "誤導人的" };
+    const mislead = { ...word("V", "mislead"), meaningZh: "誤導" };
+    for (const [a, b] of [[sledge, ski], [misleading, mislead]]) {
+      expect(pickDistractors(a, [b])).toEqual([b]);
+      expect(pickDistractors(b, [a])).toEqual([a]);
+    }
   });
 
   it("preserves both printed U05 preposition readings on page 53", () => {
