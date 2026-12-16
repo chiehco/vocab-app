@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import relatedU02 from '../../../docs/issue60/w1/lv4-u02-related.json';
 import relatedU07 from '../../../docs/issue60/w1/lv4-u07-related.json';
 import type { WordRecord } from '../../db/types';
 import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
-import { beforeRelatedU07Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeRelatedU02Text, beforeRelatedU07Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -14,6 +15,12 @@ const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 const words: WordRecord[] = JSON.parse(read('public/data/v1/words.json'));
 const starter: WordRecord[] = JSON.parse(read('public/data/v1/sa-pack.json')).words;
 const cases = [
+  {
+    unit: 2, proof: relatedU02, restore: beforeRelatedU02Text, priorCount: 106, unlinked: 18,
+    entries: [
+      ['LI-LV4U02-V093', 17, 'ensure', 'insure', 'vt.', '投保', 'W006154', 79],
+    ],
+  },
   {
     unit: 7, proof: relatedU07, restore: beforeRelatedU07Text, priorCount: 97, unlinked: 16,
     entries: [
@@ -65,10 +72,14 @@ for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
     const expected = [...beforeWordIds];
     for (const [, , , , , , id, index] of entries) {
       expected.splice(index, 0, id);
-      expect(() => beforeSharedU21PracticeIds(unit, group.filter(x => x !== id))).toThrow('unrecorded');
+      // Dropping the only new ID restores the authenticated prior checkpoint.
+      const without = group.filter(x => x !== id);
+      if (entries.length === 1) expect(beforeSharedU21PracticeIds(unit, without)).toEqual(beforeWordIds);
+      else expect(() => beforeSharedU21PracticeIds(unit, without)).toThrow('unrecorded');
       expect(() => beforeSharedU21PracticeIds(unit, [...group, id])).toThrow('unrecorded');
     }
     expect(group).toEqual(expected);
+    expect(() => beforeSharedU21PracticeIds(unit, group.slice(1))).toThrow('unrecorded');
     expect(group).toEqual(afterWordIds);
     expect(new Set(group).size).toBe(group.length);
     expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(group);
