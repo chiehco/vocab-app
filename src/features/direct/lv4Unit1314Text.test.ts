@@ -46,6 +46,10 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
       }else if(row.officialWordId==='W005417'){
         expect([source.unit,row.sourcePage,row.word]).toEqual([13,147,'headphones']);
         expect(record).toMatchObject({word:'headphone(s)',wordVariants:['headphone','headphones']});
+      }else if(source.unit===13&&row.word==='fulfil'){
+        expect(record).toMatchObject({wordId:'W003433',word:'fulfill',wordVariants:['fulfill']});
+      }else if(source.unit===13&&row.word==='fulfilment'){
+        expect(record).toMatchObject({wordId:'W006067',word:'fulfillment',wordVariants:['fulfillment']});
       }else expect(record?.word).toBe(row.word);
     }
   });
@@ -62,6 +66,28 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });
 }
+
+it('retains British spellings on page 143 without adding a second card for either headword',()=>{
+  const unit=findUnit(13,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  expect(ids).toHaveLength(133);
+  for(const [us,uk,id,gloss] of [
+    ['fulfill','fulfil','W003433','實現（英）'],
+    ['fulfillment','fulfilment','W006067','實現；成就（感）（英）'],
+  ]){
+    expect(source13.related.find(r=>r.word===uk)).toMatchObject({
+      sourcePage:143,parentWord:us,officialWordId:null,chapterMeaningsZh:gloss,
+    });
+    const pair=unit.items.filter(i=>i.officialWordId===id);
+    expect(pair.map(i=>i.displayWord)).toEqual([us,uk]);
+    expect(pair[1]).toMatchObject({
+      sourcePage:143,sourceRole:'related',chapterMeaningsZh:gloss,lexemeRef:id,
+      officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+    });
+    expect(ids.filter(x=>x===id)).toHaveLength(1);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===uk)).toHaveLength(1);
+  }
+});
 
 it('keeps visually checked U13/U14 boundaries, headword roles and annotations',()=>{
   for (const source of [source13,source14]) {

@@ -1,4 +1,5 @@
 import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
+import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
 import cardsU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import cardsU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import cardsU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
@@ -161,7 +162,9 @@ const cardsU11Pin='b7a9ae74203c41f7968f55b72d833e078105c49924dcc078c4ed503126424
 const cardsU12Pin='2bc64f68431db86f594124c43d0887a54018af1ebeb5603d1d7efcc2225facc2';
 const pluralU12Pin='6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf99651857';
 const cardsU13Pin='232a31ab8bd0b9ab47f5461b59e15d6316889633a55398ecc2bc35ecf0ca1032';
-const layers=[{unit:65,manifest:cardsU13,pin:cardsU13Pin},
+const britishU13Pin='1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e';
+const layers=[{unit:66,manifest:britishU13,pin:britishU13Pin},
+ {unit:65,manifest:cardsU13,pin:cardsU13Pin},
  {unit:64,manifest:pluralU12,pin:pluralU12Pin},
  {unit:63,manifest:cardsU12,pin:cardsU12Pin},
  {unit:62,manifest:cardsU11,pin:cardsU11Pin},
@@ -378,6 +381,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
 export function beforePluralU12Text(path:string,text:string):string{
  return beforeIncrement(path,text,63);
 }
+export function beforeBritishU13Text(path:string,text:string):string{
+ return beforeIncrement(path,text,65);
+}
 export function beforeCardsU13Text(path:string,text:string):string{
  return beforeIncrement(path,text,64);
 }
@@ -549,6 +555,7 @@ const relatedCards = [
  [cardsU12,cardsU12Pin],
  [pluralU12,pluralU12Pin],
  [cardsU13,cardsU13Pin],
+ [britishU13,britishU13Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -558,6 +565,17 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
+  if(layer===britishU13){
+   // The two British forms reuse cards already assigned to the US headwords.
+   assert.deepEqual(britishU13.links,[
+    {sourcePage:143,learningItemId:'LI-LV4U13-V092',word:'fulfil',wordId:'W003433'},
+    {sourcePage:143,learningItemId:'LI-LV4U13-V096',word:'fulfilment',wordId:'W006067'},
+   ]);
+   for(const id of added)assert.ok(beforeWordIds.includes(id),'missing U13 headword');
+   assert.deepEqual(afterWordIds,beforeWordIds,'U13 alias membership drift');
+   previous=afterWordIds;
+   continue;
+  }
   if(layer===cardsU08){
    // Two spellings on p. 87 share one existing card and one practice slot.
    assert.deepEqual(cardsU08.links.filter(link=>link.wordId==='W002017'),[
