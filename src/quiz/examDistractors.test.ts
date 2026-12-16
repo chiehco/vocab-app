@@ -14,6 +14,7 @@ import unit9 from "../../scripts/sources/LV4Unit9.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
 import unit11 from "../../scripts/sources/LV4Unit11.json";
 import unit12 from "../../scripts/sources/LV4Unit12.json";
+import unit13 from "../../scripts/sources/LV4Unit13.json";
 import unit14 from "../../scripts/sources/LV4Unit14.json";
 import unit15 from "../../scripts/sources/LV4Unit15.json";
 import unit16 from "../../scripts/sources/LV4Unit16.json";
@@ -389,6 +390,28 @@ describe("LV4 related choices", () => {
     ["perpetual", "永遠的", "permanent", "永久的；不變的；固定的；持久的", "固定的"],
     ["fortress", "要塞", "fort", "堡壘；要塞；易貨站；設要塞保衛", "易貨站"],
     ["primeval", "原始的", "primitive", "（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家", "簡陋的"],
+    ["human being", "人類", "human", "人；人類；人類的；似人類的；人性的", "人性的"],
+    ["human being", "人類", "mankind/humankind", "人類；（mankind 另可指）男性", "男性"],
+    ["human being", "人類", "humanity", "人性；人類；博愛", "博愛"],
+    ["human being", "人類", "man", "男人；人類；人；為...配備人手", "男人"],
+    ["human being", "人類", "mortal", "生物；人類；不免一死的；人類的", "不免一死的"],
+    ["humane", "人道的", "humanitarian", "人道的；人道主義者", "人道主義者"],
+    ["sadness", "悲傷", "sorrow", "悲傷；哀惜；不幸；懊悔", "懊悔"],
+    ["faithfulness", "忠誠", "loyalty", "忠貞；忠誠；忠實；忠心", "忠貞"],
+    ["appraise", "評估", "evaluate", "評估；評價；賦值", "賦值"],
+    ["appraisal", "評估", "evaluation", "評估；估價；求值；鑑定", "求值"],
+    ["appraise", "評估", "assess", "估定；對...徵稅；評定；估計；評估", "對...徵稅"],
+    ["appraisal", "評估", "assessment", "估定；對...徵稅；評定；估計；評估", "估定"],
+    ["tiring", "累人的", "tiresome", "累人的；煩人的", "煩人的"],
+    ["tiredness", "疲勞", "fatigue", "疲乏；疲勞；使疲勞；使心智衰弱", "使心智衰弱"],
+    ["mystical", "神祕的", "mysterious", "神祕的；難解的；不可思議的", "難解的"],
+    ["mystic", "神祕的", "mysterious", "神祕的；難解的；不可思議的", "不可思議的"],
+    ["fictional", "虛構的", "mythical", "神話的；虛構的", "神話的"],
+    ["err", "犯錯", "mistake", "錯誤；誤會；犯錯；誤認", "誤認"],
+    ["chitchat", "閒聊", "gossip", "閒聊；隨筆；流言；愛講閒話的人", "隨筆"],
+    ["earphone", "耳機；聽筒", "headphone(s)", "戴在頭上的收話器；耳機；頭載數話器；聽筒；頭戴式受話器（headphone的複數形式）", "頭戴式受話器"],
+    ["earphone", "耳機；聽筒", "telephone/phone", "電話；電話機；打電話；受話器；耳機", "打電話"],
+    ["lifesaver", "救生員", "lifeguard", "衛兵；禁衛軍；救生員", "衛兵"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -682,6 +705,51 @@ describe("LV4 related choices", () => {
       [87, "consultant", "adviser", "顧問（advisor 的另一拼法）"],
       [89, "isolated", "secluded", "與世隔絕的"],
       [89, "welfare", "well-being", "福祉"],
+    ]);
+  });
+
+  it("preserves the U13 source readings and printed variants behind the quiz choices", () => {
+    const terms = new Set([
+      "humanity", "loyalty", "evaluate", "evaluation", "exhausting", "mysterious",
+      "earphone", "lifeguard", "human", "humane", "humanitarian", "human being",
+      "mankind", "depressed", "sadness", "faithfulness", "assess", "appraise",
+      "assessment", "appraisal", "tiring", "grueling", "tiredness", "fatigue",
+      "mystical", "mystic", "mythical", "err", "headphones", "chitchat",
+      "lifesaver",
+    ]);
+    const readings = [...unit13.headwords, ...unit13.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [138, "humanity", "人類（總稱，不可數）；仁愛；慈悲"],
+      [140, "loyalty", "忠誠；忠實"],
+      [142, "evaluate", "評估"],
+      [143, "evaluation", "評估"],
+      [144, "exhausting", "使人耗費精力的"],
+      [145, "mysterious", "神祕的"],
+      [147, "earphone", "（塞在耳朵內的）耳機（之一）"],
+      [148, "lifeguard", "救生員"],
+      [139, "human", "人類；人類的；人性的"],
+      [139, "humane", "人道的"],
+      [139, "humanitarian", "人道的；人道主義者"],
+      [139, "human being", "人類"],
+      [139, "mankind", "人類"],
+      [139, "depressed", "感到沮喪的"],
+      [139, "sadness", "悲傷"],
+      [140, "faithfulness", "忠誠"],
+      [142, "assess", "評估"],
+      [142, "appraise", "評估"],
+      [143, "assessment", "評估"],
+      [143, "appraisal", "評估"],
+      [144, "tiring", "累人的"],
+      [144, "grueling", "使人耗費精力的"],
+      [144, "tiredness", "疲勞"],
+      [144, "fatigue", "疲勞"],
+      [145, "mystical", "神祕的"],
+      [145, "mystic", "神祕的"],
+      [145, "mythical", "神話的；虛構的"],
+      [146, "err", "犯錯"],
+      [147, "headphones", "（掛在頭上的）耳機（恆用複數）"],
+      [147, "chitchat", "閒聊"],
+      [148, "lifesaver", "救生員"],
     ]);
   });
 
