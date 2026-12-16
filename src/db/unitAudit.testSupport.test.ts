@@ -1554,6 +1554,13 @@ it('rejects self-consistent media drift before historical migration projection',
  expect(()=>beforeUnitAudit('sa-pack',pack)).toThrow();
 });
 
+it('rejects reordered starter keys even when the saved dataset hashes still match',()=>{
+ const pack=JSON.parse(readFileSync('public/data/v1/sa-pack.json','utf8'));
+ const reordered=Object.fromEntries(Object.entries(pack).reverse());
+ expect(reordered).toEqual(pack);
+ expect(()=>beforeUnitAudit('sa-pack',reordered)).toThrow(/starter serialized input drift/);
+});
+
 it('rejects unrecorded pack metadata outside the sealed media migration',()=>{
  const pack=JSON.parse(readFileSync('public/data/v1/sa-pack.json','utf8'));
  pack.meta.counts.words+=1;

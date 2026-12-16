@@ -136,11 +136,29 @@ export function isLV4PublishedAfterText(path:string,text:string):boolean{
  authenticate();return layers.some(layer=>(layer.manifest.files as Record<string,File>)[path]?.afterHash===hash(text));
 }
 function authenticate(){for(const layer of layers)assert.equal(hash(JSON.stringify(layer.manifest)),layer.pin,`LV4 U${layer.unit} manifest drift`);}
+// Traverse each occurrence, including aliases, without allocating an array per
+// scalar field. The order is the original depth-first, own-key order.
+function visitRows(value:unknown, visit:(row:Row)=>void):void{
+ if(!value||typeof value!=='object')return;
+ if(Array.isArray(value)){
+  for(const child of value)visitRows(child,visit);
+  return;
+ }
+ const row=value as Row;
+ visit(row);
+ for(const key in row){
+  if(!Object.hasOwn(row,key))continue;
+  const child=row[key];
+  if(child&&typeof child==='object')visitRows(child,visit);
+ }
+}
 function find(value:unknown,selector:Row):Row[]{
- if(Array.isArray(value))return value.flatMap(v=>find(v,selector));
- if(value&&typeof value==='object'){
-  const row=value as Row;return [...(Object.entries(selector).every(([k,v])=>row[k]===v)?[row]:[]),...Object.values(row).flatMap(v=>find(v,selector))];
- }return [];
+ const entries=Object.entries(selector), matches:Row[]=[];
+ visitRows(value,row=>{
+  for(const [key,wanted]of entries)if(row[key]!==wanted)return;
+  matches.push(row);
+ });
+ return matches;
 }
 function matchingFor(operations:Operation[]){
  // Index only keys that stay immutable throughout this inverse step. Rebuild
@@ -156,11 +174,8 @@ function matchingFor(operations:Operation[]){
   let root=roots.get(value);
   if(!root){
    const rows:Row[]=[];
-   const visit=(item:unknown):void=>{
-    if(Array.isArray(item)){for(const child of item)visit(child);}
-    else if(item&&typeof item==='object'){rows.push(item as Row);for(const child of Object.values(item))visit(child);}
-   };
-   visit(value);root={rows,keys:new Map()};roots.set(value,root);
+   visitRows(value,row=>rows.push(row));
+   root={rows,keys:new Map()};roots.set(value,root);
   }
   const [key,wanted]=primary;let index=root.keys.get(key);
   if(!index){

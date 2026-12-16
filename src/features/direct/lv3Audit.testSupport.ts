@@ -3247,7 +3247,10 @@ export function lv3AfterUnitRows<T>(afterUnit:string,dataset:string,value:T,opti
 }
 function rowsAtCheckpoint<T>({later}:ReturnType<typeof checkpoint>,dataset:string,value:T,options:{allowMissing?:boolean}={}):T {
  const name=dataset.replace(/\.json$/,'');
- let copy=structuredClone(beforeLV4Rows(name,value));
+ // Registered LV4 datasets already return owned rows. Unregistered datasets
+ // still require a copy before the in-place LV3 inverse.
+ const projected=beforeLV4Rows(name,value);
+ let copy=projected===value?structuredClone(value):projected;
  for(const x of [...later].reverse())if(!isMigration(x.manifest))copy=reverseRows(x.manifest,name,copy,options.allowMissing??false);
  return copy;
 }
@@ -3279,11 +3282,27 @@ function assertPassiveBatch(value:unknown,active=new Set<object>()):void {
 }
 /** One call, fresh authenticated checkpoint, complete row checks for every dataset. */
 export function lv3BeforeAuditDatasets(datasets:Record<string,unknown>,options:{allowMissing?:boolean}={}):Record<string,unknown> {
+ return datasetsBeforeAudit(auditOperation(),datasets,options);
+}
+function datasetsBeforeAudit(operation:AuditOperation,datasets:Record<string,unknown>,options:{allowMissing?:boolean}){
  assertPassiveBatch(datasets);assertPassiveBatch(options);
  const entries=Object.entries(datasets),checkedOptions={allowMissing:options.allowMissing??false};
- const state=checkpoint('LV3-U01',auditOperation());
+ const state=checkpoint('LV3-U01',operation);
  return Object.fromEntries(entries.map(([name,value])=>[name,
   lv3Unit1BeforeAudit(name,rowsAtCheckpoint(state,name,value,checkedOptions),checkedOptions)]));
+}
+
+// Both projections describe the same starter snapshot. Authenticate the chain
+// once per call, retaining both the whole-file and individual row checks.
+export function lv3BeforeAuditStarter(pack:Row){
+ const operation=auditOperation();
+ const snapshot:{previous?:Row}={};
+ const beforeMediaMigration=fileAtCheckpoint(checkpoint('LV3-U05',operation),PACK,pack,snapshot);
+ const previous=snapshot.previous;
+ assert.ok(previous,'missing starter projection');
+ const datasets=Object.fromEntries(Object.entries(previous).filter(([key])=>key!=='meta'));
+ const restored=datasetsBeforeAudit(operation,datasets,{allowMissing:true});
+ return {beforeMediaMigration,restored,previousMeta:previous.meta};
 }
 
 export function reverseFileAuditSteps<T>(steps:{manifest:Manifest;scope?:AuditScope}[],path:string,value:T,loadMigration:MigrationLoader=migrationLoad):T {
@@ -3317,7 +3336,7 @@ function reverseFiles<T>(steps:{manifest:Manifest;scope?:AuditScope}[],path:stri
 export function lv3AfterUnitFile<T>(afterUnit:string,path:string,value:T):T {
  return fileAtCheckpoint(checkpoint(afterUnit,auditOperation()),path,value);
 }
-function fileAtCheckpoint<T>(state:ReturnType<typeof checkpoint>,path:string,value:T):T {
+function fileAtCheckpoint<T>(state:ReturnType<typeof checkpoint>,path:string,value:T,starter?:{previous?:T}):T {
  assert.ok(Object.hasOwn(state.bytes,path)||Object.hasOwn(state.semantic,path),'unknown checkpoint path');
  assert.ok(path&&!path.startsWith('/')&&!path.includes('\\')&&!path.includes(':')&&!path.split('/').includes('..'),'unsafe checkpoint path');
  let input=value,authenticatedTarget:T|undefined;
@@ -3330,6 +3349,13 @@ function fileAtCheckpoint<T>(state:ReturnType<typeof checkpoint>,path:string,val
   const current=JSON.parse(raw) as T;
   assert.ok(isDeepStrictEqual(value,current),'unknown whole-file strict semantic drift');
   input=path===PACK?beforeU03Starter(current):beforeLV4Published(path,current);
+  if(starter){
+   // Keep the original caller's key-order guard as well as the strict semantic
+   // check above. reverseFiles works on a private copy of this verified input.
+   assert.equal(path,PACK);
+   assert.ok(JSON.stringify(value)===JSON.stringify(current),'starter serialized input drift');
+   starter.previous=input;
+  }
   if(state.later.some(step=>!isMigration(step.manifest)&&Object.hasOwn(auditContract(step.manifest).files,path))
     &&path!==PACK&&path!=='public/data/v1/meta.json'){
    const projected=publishedTextAtCheckpoint(state,path,raw);
@@ -3373,7 +3399,16 @@ type PublishedProof={text?:string;rawHash?:string;semanticHash?:string;value?:un
 function inversePublishedStep(m:AuditManifest,scope:AuditScope,path:string,text:string,validateScope:AuditOperation['validateScope'],proof?:PublishedProof):string {
  validateScope(m,scope);
  assert.equal(text,text.replace(/\r\n/g,'\n'),'caller must normalize CRLF first');
- const digest=(s:string)=>proof?.text===s&&proof.rawHash?proof.rawHash:createHash('sha256').update(s).digest('hex');
+ // Reuse the result of the immediately preceding byte check when recording
+ // this proof. Keep the cache local to this invocation, including on failure.
+ let checkedText=proof?.text,checkedHash=proof?.rawHash;
+ const digest=(s:string)=>{
+  if(checkedText!==s||!checkedHash){
+   checkedHash=createHash('sha256').update(s).digest('hex');
+   checkedText=s;
+  }
+  return checkedHash;
+ };
  let out=text;const lookup=rowLookup();let nextSemanticHash:string|undefined;let parsed:unknown=proof?.text===text?proof.value:undefined;let canonical=proof?.text===text&&proof.canonical===true;
   const c=auditContract(m),guard=c.files[path];
   if(guard){
