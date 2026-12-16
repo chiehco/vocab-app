@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import proofU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import proofU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
 import proofU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
@@ -18,7 +19,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -284,6 +285,41 @@ const entriesU12 = [
   ['W006390', 'aristocratic', 'adj.', '貴族的', 'LI-LV4U12-V143', 135, 'noble'],
 ] as const;
 
+const entriesU13 = [
+  ['W006395', 'honored', 'adj.', '榮幸的', 'LI-LV4U13-V050', 137, 'privileged'],
+  ['W006396', 'humane', 'adj.', '人道的', 'LI-LV4U13-V056', 139, 'humanity'],
+  ['W006397', 'humanist', 'n.', '人道／文主義者', 'LI-LV4U13-V057', 139, 'humanity'],
+  ['W006398', 'humanitarian', 'adj./n.', '人道的；人道主義者', 'LI-LV4U13-V058', 139, 'humanity'],
+  ['W006399', 'human being', 'n.', '人類', 'LI-LV4U13-V059', 139, 'humanity'],
+  ['W002521', 'mankind', 'n.', '人類', 'LI-LV4U13-V060', 139, 'humanity'],
+  ['W006400', 'inhuman', 'adj.', '沒人性的', 'LI-LV4U13-V061', 139, 'humanity'],
+  ['W006401', 'martyr', 'n.', '烈士；殉道者', 'LI-LV4U13-V062', 139, 'sacrifice'],
+  ['W006402', 'depressed', 'adj.', '感到沮喪的', 'LI-LV4U13-V064', 139, 'depression'],
+  ['W006403', 'depressing', 'adj.', '令人沮喪的', 'LI-LV4U13-V065', 139, 'depression'],
+  ['W006404', 'sadness', 'n.', '悲傷', 'LI-LV4U13-V066', 139, 'depression'],
+  ['W006405', 'faithfulness', 'n.', '忠誠', 'LI-LV4U13-V071', 140, 'loyalty'],
+  ['W006406', 'forerunner', 'n.', '先驅', 'LI-LV4U13-V082', 142, 'pioneer'],
+  ['W006407', 'accessibility', 'n.', '易接近', 'LI-LV4U13-V085', 142, 'access'],
+  ['W006408', 'appraise', 'vt.', '評估', 'LI-LV4U13-V088', 142, 'evaluate'],
+  ['W006409', 'appraisal', 'n.', '評估', 'LI-LV4U13-V090', 143, 'evaluation'],
+  ['W006410', 'noxious', 'adj.', '有害的；有毒的', 'LI-LV4U13-V100', 144, 'exhaust'],
+  ['W006411', 'tiring', 'adj.', '累人的', 'LI-LV4U13-V101', 144, 'exhausting'],
+  ['W006412', 'grueling', 'adj.', '使人耗費精力的', 'LI-LV4U13-V102', 144, 'exhausting'],
+  ['W006413', 'tiredness', 'n.', '疲勞', 'LI-LV4U13-V103', 144, 'exhaustion'],
+  ['W006414', 'rebellious', 'adj.', '造反的；有叛逆性格的', 'LI-LV4U13-V107', 144, 'rebel'],
+  ['W006415', 'mystical', 'adj.', '神祕的', 'LI-LV4U13-V119', 145, 'mysterious'],
+  ['W006416', 'mystic', 'adj.', '神祕的', 'LI-LV4U13-V120', 145, 'mysterious'],
+  ['W006417', 'mythical', 'adj.', '神話的；虛構的', 'LI-LV4U13-V121', 145, 'mysterious'],
+  ['W006418', 'heavenly', 'adj.', '天堂的', 'LI-LV4U13-V122', 146, 'divine'],
+  ['W006419', 'err', 'vi.', '犯錯', 'LI-LV4U13-V123', 146, 'divine'],
+  ['W006420', 'extravagance', 'n.', '奢侈；浪費', 'LI-LV4U13-V124', 146, 'luxury'],
+  ['W006421', 'extravagant', 'adj.', '奢侈的；浪費的', 'LI-LV4U13-V125', 146, 'luxurious'],
+  ['W005417', 'headphones', 'n.', '（掛在頭上的）耳機（恆用複數）', 'LI-LV4U13-V129', 147, 'earphone'],
+  ['W006422', 'chitchat', 'vi./n.', '閒聊', 'LI-LV4U13-V130', 147, 'chew'],
+  ['W006423', 'chewing gum', 'n.', '口香糖', 'LI-LV4U13-V131', 147, 'chew'],
+  ['W006424', 'lifesaver', 'n.', '救生員', 'LI-LV4U13-V132', 148, 'lifeguard'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -345,6 +381,11 @@ const cases = [
     prior: 115, fullCount: 6388, starterCount: 6099,
     offsets: [47, 54, 55, 56, 62, 62, 75, 78, 80, 81, 83, 87, 92, 92, 97, 100, 100, 100, 103, 103, 104, 104, 114, 115],
   },
+  {
+    unit: 13, entries: entriesU13, proof: proofU13, restore: beforeCardsU13Text, current: (_: string, raw: string) => raw,
+    prior: 101, fullCount: 6418, starterCount: 6129,
+    offsets: [49, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 58, 68, 70, 72, 73, 80, 80, 80, 80, 83, 92, 92, 92, 92, 92, 92, 92, 95, 95, 95, 95],
+  },
 ] as const;
 
 for (const { unit, entries, proof, restore, current, prior, fullCount, starterCount, offsets } of cases) {
@@ -384,6 +425,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       6: ['primarily', 'devoted'],
       9: ['endless'],
       12: ['unusual', 'virtuous'],
+      13: ['devoted', 'fulfil', 'fulfilment'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
@@ -417,7 +459,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
   it(`U${unit} keeps one card per source link in both dictionaries and resolves each import`, () => {
     const input = entries.map(([, word], i) => ({ word, meaning: '', row: i + 2 }));
     const old = JSON.parse(restore(starter, text(starter)));
-    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => ['W001179', 'W002017', 'W001482', 'W001289', 'W003918'].includes(id) || (unit === 10 && id === 'W006293') || (unit === 11 && id === 'W006123') ? 'matched' : 'pending'));
+    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => ['W001179', 'W002017', 'W001482', 'W001289', 'W003918', 'W002521', 'W005417'].includes(id) || (unit === 10 && id === 'W006293') || (unit === 11 && id === 'W006123') ? 'matched' : 'pending'));
     for (const list of [words, pack.words] as WordRecord[][]) {
       expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: unit === 8 ? 1 : 0 });
       for (const [wordId, word, pos, meaningZh, key] of entries) {
@@ -475,6 +517,21 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
           expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
           const withSingular = [...input, { word: 'statistic', meaning: '', row: input.length + 2 }];
           expect(selectedImportIds(matchImportRows(withSingular, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
+        if (wordId === 'W002521' || wordId === 'W005417') {
+          const human = wordId === 'W002521';
+          expect([unit, word, pos, key]).toEqual(human
+            ? [13, 'mankind', 'n.', 'LI-LV4U13-V060']
+            : [13, 'headphones', 'n.', 'LI-LV4U13-V129']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([human
+            ? { wordId, word: 'mankind/humankind', pos, level: 'LV3', wordVariants: ['mankind', 'humankind'] }
+            : { wordId, word: 'headphone(s)', pos, level: 'LV6', wordVariants: ['headphone', 'headphones'] }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const alternate = human ? 'humankind' : 'headphone';
+          const inputWithAlias = [...input, { word: alternate, meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(inputWithAlias, list), {})).toEqual({ ids, duplicates: 1 });
           continue;
         }
         if (wordId === 'W002017') {
