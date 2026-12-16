@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU11Text, beforeHeadwordsU12Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU11Text, beforeHeadwordsU12Text, beforeRelatedU02Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU12Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -40,11 +40,16 @@ it('keeps the unnumbered U11 headwords in source order and read-only', () => {
 
 it('keeps the narrower U02 dictionary origin separate from the U11 reading', () => {
   expect(sha(text('scripts/sources/LV4Unit2.json'))).toBe(proof.originU02LfSha256);
-  const origin = unitItems(2, 'LV4').find(r => r.learningItemId === 'LI-LV4U02-V093');
+  const path = 'src/features/direct/curriculumLV4Unit2.json';
+  const prior = JSON.parse(beforeRelatedU02Text(path, text(path)));
+  const origin = prior.learningItems.find((r: { learningItemId: string }) => r.learningItemId === 'LI-LV4U02-V093');
   expect(origin).toMatchObject({
     displayWord: 'insure', sourcePage: 17, sensePos: 'vt.', targetMeaningZh: '投保', officialWordId: null,
   });
   expect(Object.keys(proof.files)).not.toContain('src/features/direct/curriculumLV4Unit2.json');
+  expect(unitItems(2, 'LV4').find(r => r.learningItemId === 'LI-LV4U02-V093')).toEqual({
+    ...origin, lexemeRef: 'W006154', officialWordId: 'W006154',
+  });
 });
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {

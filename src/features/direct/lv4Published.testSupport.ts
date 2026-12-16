@@ -1,3 +1,4 @@
+import relatedU02 from '../../../docs/issue60/w1/lv4-u02-related.json';
 import relatedU07 from '../../../docs/issue60/w1/lv4-u07-related.json';
 import headwordsU16 from '../../../docs/issue60/w1/lv4-u16-headwords.json';
 import headwordsU15 from '../../../docs/issue60/w1/lv4-u15-headwords.json';
@@ -123,7 +124,9 @@ const headwordsU14Pin='ada5c3ea48c51f23f5a9ccc1e6829a090593e92d4cb874046a8b3fb09
 const headwordsU15Pin='0eff3693a46d1920109d68ec7f52c2c81d9ca31da9dc9d43d94820034a05cca1';
 const headwordsU16Pin='4c34c74d9041cf7b77b91f7c3d4b9d1eb61a05f84876b3452080cc06e571b23f';
 const relatedU07Pin='52d8e9eb080dee835d8a524df765eded2fc1fe5618fd4b9a55887ec616d2eed8';
-const layers=[{unit:46,manifest:relatedU07,pin:relatedU07Pin},
+const relatedU02Pin='8cf07d6e02121e3acfff8a662bb4be6f17bfe5abe6b6a632380c5775a619ad52';
+const layers=[{unit:47,manifest:relatedU02,pin:relatedU02Pin},
+ {unit:46,manifest:relatedU07,pin:relatedU07Pin},
  {unit:45,manifest:headwordsU16,pin:headwordsU16Pin},
  {unit:44,manifest:headwordsU15,pin:headwordsU15Pin},
  {unit:43,manifest:headwordsU14,pin:headwordsU14Pin},
@@ -318,6 +321,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeRelatedU02Text(path:string,text:string):string{
+ return beforeIncrement(path,text,46);
+}
 export function beforeRelatedU07Text(path:string,text:string):string{
  return beforeIncrement(path,text,45);
 }
@@ -396,9 +402,9 @@ export function beforePage228PracticeIds(ids:readonly string[]):string[]{
  assert.deepEqual(afterWordIds.filter(id=>!added.has(id)),beforeWordIds,'U21 page 228 membership inverse drift');
  return [...beforeWordIds];
 }
-// These units have one headword increment after the December mapping.
+// These units have one headword or related-word increment after the December mapping.
 // Use the same authenticated layer for source links, counts and the inverse.
-const singleHeadwordLayers = [
+const singleLinkLayers = [
  [embarrassingU03,embarrassingU03Pin],
  [headwordsU04,headwordsU04Pin],
  [headwordsU05,headwordsU05Pin],
@@ -412,18 +418,21 @@ const singleHeadwordLayers = [
  [headwordsU15,headwordsU15Pin],
  [headwordsU16,headwordsU16Pin],
  [relatedU07,relatedU07Pin],
+ [relatedU02,relatedU02Pin],
  [nylonU24,nylonU24Pin],
 ] as const;
-function singleHeadwordLayer(unit:number){
- const entry=singleHeadwordLayers.find(([layer])=>layer.unit===unit);
- if(entry)assert.equal(hash(JSON.stringify(entry[0])),entry[1],'headword proof drift');
+function singleLinkLayer(unit:number){
+ const entries=singleLinkLayers.filter(([layer])=>layer.unit===unit);
+ assert.ok(entries.length<=1,'multiple LV4 link layers require ordered projection');
+ const entry=entries[0];
+ if(entry)assert.equal(hash(JSON.stringify(entry[0])),entry[1],'LV4 link proof drift');
  return entry;
 }
 export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):string[]{
  const checkpoint=unit===21?[sharedU21,sharedU21Pin] as const
   :unit===22?[disgustingU22,disgustingU22Pin] as const
   :unit===23?[avengeU23,avengeU23Pin] as const
-  :singleHeadwordLayer(unit);
+  :singleLinkLayer(unit);
  if(!checkpoint)return [...ids];
  const [layer,pin]=checkpoint;
  assert.equal(hash(JSON.stringify(layer)),pin,'LV4 mapping proof drift');
@@ -730,8 +739,8 @@ function decemberMappingExpectedSourceRows<T extends {word:string;sourcePage:num
  const mappings=decemberMapping.mappedItems.filter(m=>m.path===`src/features/direct/curriculumLV4Unit${unit}.json`);let used=0;
  const result=rows.map(row=>{const matches=mappings.filter(m=>m.before.displayWord===row.word&&m.before.sourcePage===row.sourcePage);assert.ok(matches.length<=1,'ambiguous mapping');if(!matches.length)return row;const m=matches[0];assert.equal(row.officialWordId,m.before.officialWordId,'mapping source baseline drift');used++;return {...row,officialWordId:m.after.officialWordId};});
  assert.equal(used,mappings.length,'mapping source coverage drift');
- const entry=singleHeadwordLayer(unit);
- if(entry)return applyHeadwordLinks(result,entry[0].links);
+ const entry=singleLinkLayer(unit);
+ if(entry)return applySourceLinks(result,entry[0].links);
  if(unit!==23)return result;
  assert.equal(hash(JSON.stringify(avengeU23)),avengeU23Pin,'U23 mapping proof drift');
  const matches=result.filter(row=>row.word==='avenge'&&row.sourcePage===248);
@@ -739,22 +748,22 @@ function decemberMappingExpectedSourceRows<T extends {word:string;sourcePage:num
  assert.equal(matches[0].officialWordId,null,'U23 source mapping drift');
  const prior=result.map(row=>row===matches[0]?{...row,officialWordId:avengeU23.wordId}:row);
  assert.equal(hash(JSON.stringify(headwordsU23)),headwordsU23Pin,'U23 headwords proof drift');
- return applyHeadwordLinks(prior,headwordsU23.links);
+ return applySourceLinks(prior,headwordsU23.links);
 }
-function applyHeadwordLinks<T extends {word:string;sourcePage:number;officialWordId:string|null}>(
+function applySourceLinks<T extends {word:string;sourcePage:number;officialWordId:string|null}>(
  rows:T[],links:readonly {word:string;sourcePage:number;wordId:string}[]
 ):T[]{
  return links.reduce((current,link)=>{
   const matches=current.filter(row=>row.word===link.word&&row.sourcePage===link.sourcePage);
-  assert.equal(matches.length,1,'headword identity drift');
-  assert.equal(matches[0].officialWordId,null,'headword source mapping drift');
+  assert.equal(matches.length,1,'source link identity drift');
+  assert.equal(matches[0].officialWordId,null,'source link mapping drift');
   return current.map(row=>row===matches[0]?{...row,officialWordId:link.wordId}:row);
  },rows);
 }
 function decemberMappingExpectedPracticeCount(unit:number,baseline:number):number{
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
- const latest=unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:singleHeadwordLayer(unit)?.[0];
+ const latest=unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:singleLinkLayer(unit)?.[0];
  if(!latest)return p.afterWordIds.length;
  const ids=latest.practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'LV4 practice baseline drift');
