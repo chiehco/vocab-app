@@ -75,8 +75,27 @@ function withOriginalU10Items(assertHistorical: () => void) {
   }
 }
 
+const linkedCards = new Map([
+  ['LI-LV3U09-V073', 'W006133'],
+  ['LI-LV3U09-V090', 'W006136'],
+  ['LI-LV3U10-V093', 'W006251'],
+]);
+
+// Rebuild the sealed U09/U10 expectations independently of the manifest inverse.
+// Check both live references before removing just the three new links on a copy.
+function beforeCardLinks<T extends { learningItems: { learningItemId: string; displayWord?: string }[] }>(value: T) {
+  const copy = structuredClone(value);
+  for (const item of copy.learningItems) {
+    const id = linkedCards.get(item.learningItemId);
+    if (!id) continue;
+    expect(item).toMatchObject({ lexemeRef: id, officialWordId: id, officialSenseId: null, practiceMode: 'read_only' });
+    Object.assign(item, { lexemeRef: item.displayWord, officialWordId: null });
+  }
+  return copy;
+}
+
 for (const [source, count, usageCount, mappedCount, headCount] of [
-  [source9, 108, 63, 81, 44], [source10, 132, 53, 93, 46],
+  [source9, 108, 63, 83, 44], [source10, 132, 53, 94, 46],
 ] as const) {
   const unit = findUnit(source.unit, 'LV3')!;
   const vocabulary = unit.items.filter(i => i.kind === 'vocabulary');
@@ -93,8 +112,10 @@ for (const [source, count, usageCount, mappedCount, headCount] of [
       expect(originalItems.filter(i => i.kind === 'grammar').map(i => [i.pattern, i.sourcePage]))
         .toEqual(source.usage.map(i => [i.label, i.sourcePage]));
       expect(new Set(unit.items.map(i => i.learningItemId)).size).toBe(count + usageCount);
+      const printed = originalItems.filter(i => i.kind === 'vocabulary' && !i.officialWordId);
+      expect(printed.map(i => i.displayWord)).toEqual(rows.filter(i => !i.officialWordId).map(i => i.word));
       expect(vocabulary.filter(i => !i.officialWordId).map(i => i.displayWord))
-        .toEqual(rows.filter(i => !i.officialWordId).map(i => i.word));
+        .toEqual(printed.filter(i => !linkedCards.has(i.learningItemId)).map(i => i.displayWord));
     });
 
     it('keeps original dictionary identity, explicit variants and meaning provenance', () => {
@@ -102,7 +123,8 @@ for (const [source, count, usageCount, mappedCount, headCount] of [
         .filter(i => i.kind === 'vocabulary');
       for (const [index, row] of rows.entries()) {
         const item = vocabulary[index];
-        expect(item.officialWordId).toBe(row.officialWordId);
+        expect(originalVocabulary[index].officialWordId).toBe(row.officialWordId);
+        expect(item.officialWordId).toBe(linkedCards.get(item.learningItemId) ?? row.officialWordId);
         if (!row.officialWordId) continue;
         const official = pack.words.find(w => w.wordId === row.officialWordId)!;
         expect(official.word).toBe(row.officialWord);
@@ -182,15 +204,17 @@ it.each([
 it('authenticates the current U09 source corrections and rejects complete-document drift', () => {
   const path = 'src/features/direct/curriculumLV3Unit9.json';
   const delivered = { ...curriculum9, learningItems: findUnit(9, 'LV3')!.items };
-  expect(lv3AfterUnitFile('LV3-U09', path, delivered)).toEqual(delivered);
+  const checkpoint = beforeCardLinks(delivered);
+  expect(lv3AfterUnitFile('LV3-U09', path, delivered)).toEqual(checkpoint);
   // Independently pinned before application, from source-inline-v3 expected-after.
-  expect(auditHash(delivered)).toBe('e62802c55ea73587daaa3cc36c41abf742facce41cb676b202931fd66a63612f');
-  expect(delivered.learningItems.filter(i => i.kind === 'vocabulary' && !i.officialWordId)).toHaveLength(27);
+  expect(auditHash(checkpoint)).toBe('e62802c55ea73587daaa3cc36c41abf742facce41cb676b202931fd66a63612f');
+  expect(checkpoint.learningItems.filter(i => i.kind === 'vocabulary' && !i.officialWordId)).toHaveLength(27);
+  expect(delivered.learningItems.filter(i => i.kind === 'vocabulary' && !i.officialWordId)).toHaveLength(25);
   const supplements = source9.related.filter(i => !i.officialWordId).map(i => i.word);
   expect(supplements).toHaveLength(24);
   const reviewed = delivered.learningItems.filter(i => supplements.includes(i.displayWord ?? ''));
   expect(reviewed.map(i => i.displayWord)).toEqual(supplements);
-  expect(reviewed.every(i => i.officialWordId === null && i.officialSenseId === null
+  expect(reviewed.every(i => i.officialWordId === (linkedCards.get(i.learningItemId) ?? null) && i.officialSenseId === null
     && i.meaningSource === 'textbook_source_review' && i.targetMeaningZh
     && i.targetMeaningZh !== '教材補充詞；義項待核對。' && i.practiceMode === 'read_only')).toBe(true);
   expect(delivered.learningItems.find(i => i.learningItemId === 'LI-LV3U09-V045')).toMatchObject({
@@ -224,7 +248,7 @@ it('authenticates the current U09 source corrections and rejects complete-docume
 
 it('uses all source-reviewed U09 siege clues after the isolated historical test restores current data', () => {
   const delivered = { ...curriculum9, learningItems: findUnit(9, 'LV3')!.items };
-  expect(lv3AfterUnitFile('LV3-U09', 'src/features/direct/curriculumLV3Unit9.json', delivered)).toEqual(delivered);
+  expect(lv3AfterUnitFile('LV3-U09', 'src/features/direct/curriculumLV3Unit9.json', delivered)).toEqual(beforeCardLinks(delivered));
   const words = siegeUnitWords('LV3', 9, []);
   expect(words).toHaveLength(103);
   // Hash covers every spelling, meaning and order. Derived from the independent
@@ -656,8 +680,11 @@ it('authenticates all U10 source documents, all 166 reviewed rows and all 407 fi
   expect(delivered.learningItems).toHaveLength(185);
   expect(delivered.learningItems.filter(item => item.kind === 'vocabulary')).toHaveLength(132);
   expect(delivered.learningItems.filter(item => item.kind === 'grammar')).toHaveLength(53);
-  expect(delivered.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId === null)).toHaveLength(37);
-  expect(new Set(delivered.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId).map(item => item.officialWordId)).size).toBe(93);
+  const checkpoint = beforeCardLinks(delivered);
+  expect(checkpoint.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId === null)).toHaveLength(37);
+  expect(new Set(checkpoint.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId).map(item => item.officialWordId)).size).toBe(93);
+  expect(delivered.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId === null)).toHaveLength(36);
+  expect(new Set(delivered.learningItems.filter(item => item.kind === 'vocabulary' && item.officialWordId).map(item => item.officialWordId)).size).toBe(94);
   expect(manifest.patches.map(patch => patch.dataset + ':' + patch.id).sort())
     .toEqual(u10ExpectedRows.map(row => row.dataset + ':' + row.id).sort());
   expect(manifest.patches).toHaveLength(166);
@@ -724,7 +751,7 @@ it('rejects U10 reviewed-field, untouched-field, identity, order and metadata dr
     expect(() => lv3AfterUnitFile('LV3-U09', path, unknown)).toThrow(/drift/);
     expect(unknown).toEqual(snapshot);
   }
-  expect(auditHash(delivered)).toBe(u10ExpectedDocuments[path]);
+  expect(auditHash(beforeCardLinks(delivered))).toBe(u10ExpectedDocuments[path]);
 });
 
 it('uses every independently expected U10 siege clue after restoring the historical runtime object', () => {
