@@ -24,14 +24,14 @@ function levelNum(level: string): number {
 }
 
 // Compare display labels only. Keep the original records and relation lookup intact.
-function optionKey(value: string): string {
+export function optionKey(value: string): string {
   return value.normalize("NFKC")
     .replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, c => /\s/u.test(c) ? c : "")
     .replace(/\s+/gu, " ").trim().toLowerCase().replace(/[‘’]/g, "'");
 }
 
 // Only these complete labels conflict in a choice set. Keep the displayed senses intact.
-const conflictingLabels = new Map([
+export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   // U01 pp. 1–2 and 8–9 pair these meanings, including info and information.
   [optionKey("能生產的；有生產價值的；多產的；產出性的；富有成效的"), optionKey("多產的")],
   [optionKey("有說服力的；勸誘的；勸導性的"), optionKey("使人信服的")],
