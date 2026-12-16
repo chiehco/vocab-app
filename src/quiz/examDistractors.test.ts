@@ -231,6 +231,11 @@ describe("dictionary choices with two different shared senses", () => {
       { ...word("W000285", "explain", "LV1"), meaningZh: "解釋；說明" },
     ],
     [
+      { ...word("W006457", "restless", "LV4"), meaningZh: "坐不住的；坐立不安的；得不到休息的" },
+      { ...word("W006466", "edgy", "LV4"), meaningZh: "坐立不安的；急躁的" },
+      { ...word("W005483", "irritable", "LV6"), meaningZh: "易怒的；急躁的；應激性的；過敏的" },
+    ],
+    [
       { ...word("W006202", "estimation", "LV4"), meaningZh: "評價；預算" },
       { ...word("W003367", "estimate", "LV4"), meaningZh: "估計；判斷；評價" },
       { ...word("W001482", "judgment/judgement", "LV2"), wordVariants: ["judgment", "judgement"], meaningZh: "裁判；宣告；判決書；判斷；審判" },
@@ -531,6 +536,27 @@ describe("LV4 related choices", () => {
     ["explain", "解釋；說明", "illuminate", "照明；用燈裝飾；闡明；說明", "照明"],
     ["explain", "解釋；說明", "narrate", "說故事；說明；敘述", "敘述"],
     ["explain", "解釋；說明", "statement", "陳述；聲明；說明；（銀行等的）對帳單", "聲明"],
+    ["unlimited", "無限制的", "unconditional", "無條件的；無限制的；絕對的；無保留的", "無條件的"],
+    ["boundless", "無窮的", "infinite", "無限；神；無窮的；無限的", "無限的"],
+    ["endlessly", "不停地", "restlessly", "不安地；不停地", "不安地"],
+    ["edgy", "坐立不安的；急躁的", "restless", "坐不住的；坐立不安的；得不到休息的", "坐不住的"],
+    ["irritable", "易怒的；急躁的；應激性的；過敏的", "edgy", "坐立不安的；急躁的", "坐立不安的"],
+    ["correction", "改正", "correct", "正確的；合適的；改正；訂正", "正確的"],
+    ["correction", "改正", "cure", "治療；治癒；治療法；改正", "治療法"],
+    ["correction", "改正", "reform", "改革；改正；改造；改過", "改造"],
+    ["modification", "修改", "mend", "改進；修補；好轉；修改", "好轉"],
+    ["modification", "修改", "amend", "修改；改善；改良；改過自新", "改善"],
+    ["amendment", "修正", "revise", "校訂；修正；改樣；校正", "校正"],
+    ["amendment", "修正", "revision", "校訂；修正；修訂本；修訂版", "修訂版"],
+    ["amendment", "修正", "modify", "修正；變更；修飾；緩和", "變更"],
+    ["triumphant", "勝利的", "victor", "勝利者；勝利的", "勝利者"],
+    ["adoption", "採用；採納；收養", "adopt", "採用；正式通過；收養；接受", "接受"],
+    ["adopt", "採用；正式通過；收養；接受", "adoption", "採用；採納；收養", "採納"],
+    ["adoption", "採用；採納；收養", "introduce", "介紹；引入；採用；輸入", "引入"],
+    ["adoption", "採用；採納；收養", "introduction", "介紹；傳入；採用；初步；引言；序", "引言"],
+    ["adopt", "採用；正式通過；收養；接受", "affiliate", "使緊密聯繫；使附屬；接納；收養", "接納"],
+    ["rewarding", "有報酬的；值得的", "worth", "價值；財產；值...的；值得的", "財產"],
+    ["rewarding", "有報酬的；值得的", "worthy", "（形容詞）有價值的；可敬的；值得的；（另有名詞用法，常帶詼諧）傑出人物", "可敬的"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -898,6 +924,51 @@ describe("LV4 related choices", () => {
       [157, "fantasize", "幻想"],
       [159, "maid of honor", "（首席）伴娘"],
       [159, "bridesmaid", "伴娘"],
+    ]);
+  });
+
+  it("separates the two shared senses of adopt and adoption", () => {
+    const using = { ...word("I", "introduce"), meaningZh: "介紹；引入；採用；輸入" };
+    const family = { ...word("F", "affiliate"), meaningZh: "使緊密聯繫；使附屬；接納；收養" };
+    for (const target of [
+      { ...word("A", "adopt"), meaningZh: "採用；正式通過；收養；接受" },
+      { ...word("B", "adoption"), meaningZh: "採用；採納；收養" },
+    ]) {
+      expect(pickDistractors(target, [using, family])).toEqual([]);
+      for (const peer of [using, family]) expect(pickDistractors(peer, [target])).toEqual([]);
+    }
+    expect(pickDistractors(using, [family])).toEqual([family]);
+    expect(pickDistractors(family, [using])).toEqual([using]);
+  });
+
+  it("preserves the U15 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "restless", "revise", "revision", "adopt", "unlimited", "boundless",
+      "infinite", "limitless", "restlessly", "edgy", "correct", "modify",
+      "amend", "correction", "modification", "amendment", "triumphant", "adoption",
+      "rewarding",
+    ]);
+    const readings = [...unit15.headwords, ...unit15.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [162, "restless", "坐不住的；坐立不安的；得不到休息的"],
+      [164, "revise", "修正"],
+      [164, "revision", "修訂；修正"],
+      [167, "adopt", "採用；採納；收養"],
+      [162, "unlimited", "無限制的"],
+      [162, "boundless", "無窮的"],
+      [162, "infinite", "無限的"],
+      [162, "limitless", "無限制的"],
+      [162, "restlessly", "不安地；不停地"],
+      [162, "edgy", "坐立不安的；急躁的"],
+      [164, "correct", "改正"],
+      [164, "modify", "修改"],
+      [164, "amend", "修正"],
+      [164, "correction", "改正"],
+      [164, "modification", "修改"],
+      [164, "amendment", "修正"],
+      [166, "triumphant", "勝利的"],
+      [167, "adoption", "採用；採納；收養"],
+      [169, "rewarding", "有報酬的；值得的"],
     ]);
   });
 

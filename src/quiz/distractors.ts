@@ -250,6 +250,28 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("陳述；聲明；說明；（銀行等的）對帳單"), optionKey("解釋；說明")],
   // U14 p. 150 gives both verbs 吹牛. U16 pp. 178–179 uses both as headwords.
   [optionKey("吹牛；自誇；誇口說；自恃有"), optionKey("吹牛")],
+  // U15 pp. 162–171: adopt and adoption each carry both keys. Keep 採用 and 收養 distinct.
+  [optionKey("無條件的；無限制的；絕對的；無保留的"), optionKey("無限制的")],
+  [optionKey("無限；神；無窮的；無限的"), optionKey("無窮的")],
+  [optionKey("不安地；不停地"), optionKey("不停地")],
+  [optionKey("坐不住的；坐立不安的；得不到休息的"), optionKey("坐立不安的；急躁的")],
+  [optionKey("坐立不安的；急躁的"), optionKey("易怒的；急躁的；應激性的；過敏的")],
+  [optionKey("正確的；合適的；改正；訂正"), optionKey("改正")],
+  [optionKey("治療；治癒；治療法；改正"), optionKey("改正")],
+  [optionKey("改革；改正；改造；改過"), optionKey("改正")],
+  [optionKey("改進；修補；好轉；修改"), optionKey("修改")],
+  [optionKey("修改；改善；改良；改過自新"), optionKey("修改")],
+  [optionKey("校訂；修正；改樣；校正"), optionKey("修正")],
+  [optionKey("校訂；修正；修訂本；修訂版"), optionKey("修正")],
+  [optionKey("修正；變更；修飾；緩和"), optionKey("修正")],
+  [optionKey("勝利者；勝利的"), optionKey("勝利的")],
+  [optionKey("採用；正式通過；收養；接受"), optionKey("採用；採納；收養")],
+  [optionKey("採用；採納；收養"), optionKey("採用；正式通過；收養；接受")],
+  [optionKey("介紹；引入；採用；輸入"), optionKey("採用；採納；收養")],
+  [optionKey("介紹；傳入；採用；初步；引言；序"), optionKey("採用；採納；收養")],
+  [optionKey("使緊密聯繫；使附屬；接納；收養"), optionKey("採用；正式通過；收養；接受")],
+  [optionKey("價值；財產；值...的；值得的"), optionKey("有報酬的；值得的")],
+  [optionKey("（形容詞）有價值的；可敬的；值得的；（另有名詞用法，常帶詼諧）傑出人物"), optionKey("有報酬的；值得的")],
   // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.
   [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
