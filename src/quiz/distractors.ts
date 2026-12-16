@@ -31,6 +31,8 @@ const conflictingLabels = new Map([
   [optionKey("因此；從此"), optionKey("因此")],
   [optionKey("最後；終於"), optionKey("最後")],
   [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  // U07 pp. 67–68 explicitly pairs contented with satisfied.
+  [optionKey("感到滿足的"), optionKey("滿足的")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
   [optionKey("絕對；非常"), optionKey("絕對地")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.

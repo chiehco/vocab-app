@@ -3,6 +3,7 @@ import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
+import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
 import unit12 from "../../scripts/sources/LV4Unit12.json";
@@ -166,10 +167,23 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["satisfied", "滿足的", "contented", "感到滿足的", "不滿意的"],
     ["absolutely", "絕對地", "definitely", "絕對；非常", "非常"],
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("retains the related U07 adjective and its separate headword synonym", () => {
+    expect(unit7.related.find(r => r.word === "satisfied")).toMatchObject({
+      sourcePage: 67, parentWord: "content", sourcePos: "adj.", chapterMeaningsZh: "滿足的",
+    });
+    expect(unit7.headwords.find(r => r.word === "contented")).toMatchObject({
+      sourcePage: 68, sourcePos: "adj.", chapterMeaningsZh: "感到滿足的",
+    });
+    expect(unit7.related.find(r => r.word === "dissatisfied")).toMatchObject({
+      sourcePage: 68, parentWord: "content", sourcePos: "adj.", chapterMeaningsZh: "不滿意的",
+    });
+  });
 
   it("retains the shared U14 translation and the two U16 entries", () => {
     for (const word of ["brag", "boast"]) {
