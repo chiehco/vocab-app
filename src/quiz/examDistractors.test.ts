@@ -148,6 +148,16 @@ describe("LV4 U23 verb choices", () => {
 
 describe("dictionary choices with two different shared senses", () => {
   const pairs: [WordRecord, WordRecord, WordRecord][] = [
+      [
+        { ...word("W003235", "courtesy", "LV4"), meaningZh: "禮貌；謙恭；好意；優待" },
+        { ...word("W001526", "manner", "LV2"), meaningZh: "樣子；禮貌；風格；方式" },
+        { ...word("W000455", "kind", "LV1"), meaningZh: "種類；性質；方式；親切的" },
+      ],
+      [
+        { ...word("W001526", "manner", "LV2"), meaningZh: "樣子；禮貌；風格；方式" },
+        { ...word("W000455", "kind", "LV1"), meaningZh: "種類；性質；方式；親切的" },
+        { ...word("W006382", "amicable", "LV4"), meaningZh: "親切的" },
+      ],
     [
       { ...word("W006202", "estimation", "LV4"), meaningZh: "評價；預算" },
       { ...word("W003367", "estimate", "LV4"), meaningZh: "估計；判斷；評價" },
@@ -395,6 +405,10 @@ describe("LV4 related choices", () => {
     ["gratefulness", "感激", "gratitude", "感激之情", "恩惠"],
     ["gratefulness", "感激", "appreciation", "感激；賞識；鑑別；漲價", "漲價"],
     ["gratefulness", "感激", "thankfulness", "感謝", "謝詞"],
+    ["manner", "樣子；禮貌；風格；方式", "courtesy", "禮貌；謙恭；好意；優待", "優待"],
+    ["amicable", "親切的", "kind", "種類；性質；方式；親切的", "種類"],
+    ["amicable", "親切的", "friendly", "友好的；親切的；互助的；友善地", "互助的"],
+    ["amicable", "親切的", "pleasant", "愉快的；可愛的；活潑的；親切的", "活潑的"],
     ["amicable", "親切的", "gracious", "親切的；慈善的", "慈善的"],
     ["immature", "不成熟的", "juvenile", "少年；少年讀物；少年的；不成熟的", "少年讀物"],
     ["immature", "不成熟的", "premature", "早產的；過早的；不成熟的；早產兒", "早產的"],
@@ -669,6 +683,15 @@ describe("LV4 related choices", () => {
       [89, "isolated", "secluded", "與世隔絕的"],
       [89, "welfare", "well-being", "福祉"],
     ]);
+  });
+
+  it("keeps the polite sense tied to the printed U12 plural", () => {
+    expect(unit12.related.find(r => r.word === "kind")).toMatchObject({
+      sourcePage: 131, parentWord: "gracious", sourcePos: "adj.", chapterMeaningsZh: "仁慈的",
+    });
+    expect(unit12.related.filter(r => r.word === "manners")).toMatchObject([{
+      sourcePage: 131, parentWord: "graceful", sourcePos: "n.", chapterMeaningsZh: "禮貌（恆用複數）",
+    }]);
   });
 
   it("keeps the U12 textbook readings distinct from overlapping dictionary labels", () => {
