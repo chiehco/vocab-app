@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
+import unit1 from "../../scripts/sources/LV4Unit1.json";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
@@ -168,12 +169,29 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["prolific", "多產的", "productive", "能生產的；有生產價值的；多產的；產出性的；富有成效的", "富有成效的"],
+    ["convincing", "使人信服的", "persuasive", "有說服力的；勸誘的；勸導性的", "勸誘的"],
+    ["frugal", "節省的", "economical", "節儉的；經濟的；合算的；節約的", "合算的"],
+    ["frugality", "節儉", "economy", "經濟；理財；節約；整體", "經濟"],
+    ["info", "information 的縮寫：消息；資料", "information", "消息；知識；通知；情報", "知識"],
     ["satisfied", "滿足的", "contented", "感到滿足的", "不滿意的"],
     ["absolutely", "絕對地", "definitely", "絕對；非常", "非常"],
     ["continuous", "連續的；繼續的；連續不斷的", "continual", "持續不斷的；繼續的；連續的", "頻頻的"],
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("anchors U01 overlaps to the printed related entries, including the abbreviation", () => {
+    const pairs = ["info", "frugality", "frugal", "prolific", "convincing"];
+    expect(unit1.related.filter(r => pairs.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [1, "information", "info", "information 的縮寫：消息；資料"],
+      [2, "economy", "frugality", "節儉"],
+      [2, "economical", "frugal", "節省的"],
+      [8, "productive", "prolific", "多產的"],
+      [9, "persuasive", "convincing", "使人信服的"],
+    ]);
+  });
 
   it("retains the related U07 adjective and its separate headword synonym", () => {
     expect(unit7.related.find(r => r.word === "satisfied")).toMatchObject({
