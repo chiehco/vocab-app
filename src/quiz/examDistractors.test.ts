@@ -589,6 +589,24 @@ describe("LV4 related choices", () => {
     ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "nasty", "污穢的；下流的；險惡的", "險惡的"],
     ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "spicy", "香的；多香料的；辛辣的；下流的", "辛辣的"],
     ["intuitive", "直覺的", "instinctive", "本能的；天生的；直覺的", "本能的"],
+    ["digit", "（從 0 到 9 的任何一個）數字", "figure", "數字；價格；圖形；形狀", "圖形"],
+    ["digit", "（從 0 到 9 的任何一個）數字", "number", "數；數字；數目；號碼", "號碼"],
+    ["industrious", "勤勞的", "diligent", "勤勉的；用功的", "用功的"],
+    ["industrious", "勤勞的", "assiduous", "勤奮的", "專心的"],
+    ["industrious", "勤勞的", "hardworking", "努力的", "辛苦的"],
+    ["sicken", "使噁心；使厭惡", "disgust", "厭惡；嫌惡；令人厭惡；使作嘔", "嫌惡"],
+    ["sickening", "令人作嘔的", "disgusting", "令人厭惡的（修飾事物）", "令人震驚的"],
+    ["sickening", "令人作嘔的", "sick", "（形容詞）有病的；不舒服的；噁心的；厭倦的（sick of）；（the sick，形容詞名詞化）病人", "有病的"],
+    ["sickening", "令人作嘔的", "lousy", "差勁的；糟糕的；污穢的；噁心的；生蝨的", "差勁的"],
+    ["miserly", "吝嗇的", "shabby", "衣衫襤褸的；低劣的；破舊的；吝嗇的", "破舊的"],
+    ["miserly", "吝嗇的", "stingy", "（讀音 /ˈstɪndʒi/）小氣的；吝嗇的；缺乏的；（另一讀音 /ˈstɪŋi/，非正式）有刺的（指會刺痛、能蜇人的）", "有刺的"],
+    ["miserly", "吝嗇的", "tight", "緊的；密封的；吝嗇的；嚴厲的", "密封的"],
+    ["miserly", "吝嗇的", "mean", "表示；意指；打算；對某人重要；低劣的；卑賤的；簡陋的；吝嗇的；刻薄的", "意指"],
+    ["copter", "直昇機", "helicopter", "直升機；由直升機運送；乘直升機", "運送"],
+    ["copter", "直昇機", "chopper", "直昇機（非正式說法）", "切肉刀"],
+    ["fishbowl", "（小型如碗狀的）魚缸", "aquarium", "水族館；水族箱；養魚池；水草缸；培養缸", "水族館"],
+    ["motherland", "祖國", "land", "陸地；地面；地界；地產；祖國；降落", "降落"],
+    ["motherland", "祖國", "homeland", "本國；故國；祖國；故鄉", "故鄉"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -1054,6 +1072,38 @@ describe("LV4 related choices", () => {
       [233, "burglary", "盜竊"],
       [233, "vulgar", "粗俗的；下流的"],
       [233, "intuitive", "直覺的"],
+    ]);
+  });
+
+  it("preserves the U22 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "diligent", "disgust", "disgusting", "stingy", "helicopter", "aquarium",
+      "homeland", "digit", "industrious", "assiduous", "hardworking", "sicken",
+      "sickening", "miserly", "chopper", "copter", "whirlybird", "fishbowl",
+      "motherland", "fatherland",
+    ]);
+    const readings = [...unit22.headwords, ...unit22.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [236, "diligent", "勤勉的"],
+      [236, "disgust", "厭惡；使人厭惡；使人噁心"],
+      [237, "disgusting", "令人厭惡的（修飾事物）"],
+      [239, "stingy", "小器的"],
+      [241, "helicopter", "直昇機"],
+      [244, "aquarium", "水族館；水族箱"],
+      [244, "homeland", "祖國；故鄉"],
+      [236, "digit", "（從 0 到 9 的任何一個）數字"],
+      [236, "industrious", "勤勞的"],
+      [236, "assiduous", "勤奮的"],
+      [236, "hardworking", "努力的"],
+      [236, "sicken", "使噁心；使厭惡"],
+      [237, "sickening", "令人作嘔的"],
+      [239, "miserly", "吝嗇的"],
+      [241, "chopper", "直昇機（非正式說法）"],
+      [241, "copter", "直昇機"],
+      [241, "whirlybird", "直昇機"],
+      [244, "fishbowl", "（小型如碗狀的）魚缸"],
+      [244, "motherland", "祖國"],
+      [244, "fatherland", "祖國"],
     ]);
   });
 
