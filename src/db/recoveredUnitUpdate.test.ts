@@ -146,7 +146,7 @@ it('updates the published 5779-word starter to U03 coverage while retaining all 
   await expect(updateDictionaryContent()).resolves.toMatchObject({scope:'starter',status:'updated'});
   expect(await contentDb.words.count()).toBe(publishedCurrentPack.words.length);
   const ids=findUnit(3,'LV3')!.items.flatMap(i=>i.kind==='vocabulary'&&i.officialWordId?[i.officialWordId]:[]);
-  expect(ids).toHaveLength(98);
+  expect(ids).toHaveLength(116);
   expect(ids).toEqual(expect.arrayContaining(['W006096','W006099']));
   expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
   expect(await snapshot()).toEqual(before);

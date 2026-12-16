@@ -1,4 +1,4 @@
-import {beforeNextPartialDataText} from './lv4Published.testSupport';
+import {beforeNextPartialDataText,beforeLV3U03CardsText} from './lv4Published.testSupport';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it} from 'vitest';
@@ -23,8 +23,9 @@ it('makes all 24 LV3 units available and retains the recovered 35 main words and
 });
 
 it('links only two existing LV3 cards and restores the recovered lesson byte for byte',()=>{
-  const original=structuredClone(pack);
-  const ids=groupWordIds(templateGroup(3,'LV3'));
+  const path='src/features/direct/curriculumLV3Unit3.json';
+  const original=JSON.parse(beforeLV3U03CardsText(path,JSON.stringify(pack,null,2)+'\n')) as typeof pack;
+  const ids=original.learningItems.flatMap(r=>r.officialWordId?[r.officialWordId]:[]);
   for(const [word,id,page,pos,meaning,index,photo] of [
     ['notwithstanding','W006096',26,'prep.','儘管',47,'ac2d4b7b71be6d03e238a878ac0a56f2b0a58eeeadabe59d2c25697431bfc31c'],
     ['eventually','W006099',27,'adv.','最後',54,'128fcb3879ba6eb75e7e0cfcf29cf80cfcb814ae3e72d7f49b31a511edaaeb29'],
@@ -55,14 +56,14 @@ it('links only two existing LV3 cards and restores the recovered lesson byte for
     .toBe('c7bbf7549fe0ee8377a87a6a6def39c8b0c6f64f96c46110de8865d8f906b3dc');
 });
 
-it('provides all 98 mappings on a fresh starter installation',()=>{
+it('provides all 116 mappings on a fresh starter installation',()=>{
   const ids=groupWordIds(templateGroup(3,'LV3'));
-  expect(ids).toHaveLength(98);
+  expect(ids).toHaveLength(116);
   expect(ids.every(id=>starter.words.some(w=>w.wordId===id))).toBe(true);
   for(const id of ids)expect(starter.words.find(w=>w.wordId===id)).toEqual(words.find(w=>w.wordId===id));
   expect(JSON.parse(beforeNextPartialDataText('public/data/v1/sa-pack.json',readFileSync('public/data/v1/sa-pack.json','utf8').replace(/\r\n/g,'\n'))).words).toHaveLength(5798);
   expect(extension.addedRows.words).toHaveLength(19);
-  expect(pack.learningItems.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(18);
+  expect(pack.learningItems.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(0);
 });
 
 it('restores the exact preceding starter without altering the current pack',()=>{

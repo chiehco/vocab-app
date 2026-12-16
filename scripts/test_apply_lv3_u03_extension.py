@@ -36,7 +36,10 @@ class U03HistoricalExtensionTests(unittest.TestCase):
 
     def test_u03_links_restore_the_exact_recovered_lesson(self):
         path = self.root / extension.UNIT
-        lesson = json.loads(path.read_bytes())
+        import lv4_published_fixture as fixture
+        prior = fixture.project_layer(ROOT, extension.UNIT, path.read_bytes().replace(b'\r\n', b'\n'), *fixture.LV3_U03_CARDS)
+        self.assertEqual(extension.digest(prior), 'e06717118fc0e3ebec0c7515554ab96968bdc11f2c9945411408190bcadd22ad')
+        lesson = json.loads(prior)
         for word, word_id in [('notwithstanding', 'W006096'), ('eventually', 'W006099')]:
             row, = [r for r in lesson['learningItems'] if r['learningItemId'] == 'LI-LV3U03-' + word]
             self.assertEqual((row['lexemeRef'], row['officialWordId']), (word_id, word_id))
