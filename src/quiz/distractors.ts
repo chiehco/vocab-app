@@ -161,6 +161,12 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("感激；賞識；鑑別；漲價"), optionKey("感激")],
   [optionKey("感謝"), optionKey("感激")],
   [optionKey("親切的；慈善的"), optionKey("親切的")],
+  // U12 p. 131: manners uses manner. Keep 禮貌, 方式 and 親切的 as separate overlaps.
+  [optionKey("禮貌；謙恭；好意；優待"), optionKey("樣子；禮貌；風格；方式")],
+  [optionKey("樣子；禮貌；風格；方式"), optionKey("種類；性質；方式；親切的")],
+  [optionKey("種類；性質；方式；親切的"), optionKey("親切的")],
+  [optionKey("友好的；親切的；互助的；友善地"), optionKey("親切的")],
+  [optionKey("愉快的；可愛的；活潑的；親切的"), optionKey("親切的")],
   [optionKey("少年；少年讀物；少年的；不成熟的"), optionKey("不成熟的")],
   [optionKey("早產的；過早的；不成熟的；早產兒"), optionKey("不成熟的")],
   [optionKey("精確；正確；準確度"), optionKey("準確")],
