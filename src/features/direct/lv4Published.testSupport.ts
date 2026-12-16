@@ -367,6 +367,25 @@ const projections=new BoundedTextCache();
 export function beforeLV4LaterUnitsText(path:string,text:string,unit:number):string{
  // Authenticate proofs and hash the entire current input on EVERY call, including hits.
  authenticate();
+ return projectAuthenticated(path,text,unit);
+}
+
+/** Compare both sides of a single historical release against the same input bytes. */
+export function lv4ReleaseSnapshot(release:'nextPartial'|'decemberMapping',documents:Record<string,string>){
+ // Capture primitive strings before authentication. No caller code or file reads
+ // are needed between the one chain check and the last projection.
+ const entries=Object.entries(documents);
+ for(const [,raw] of entries)assert.equal(typeof raw,'string','expected LV4 source text');
+ const unit=release==='nextPartial'?25:27;
+ authenticate();
+ return Object.fromEntries(entries.map(([path,raw])=>{
+  const after=projectAuthenticated(path,raw,unit);
+  const before=projectAuthenticated(path,after,unit-1);
+  return [path,{after,before}] as const;
+ }));
+}
+
+function projectAuthenticated(path:string,text:string,unit:number):string{
  if(!Number.isFinite(unit))return projectUncached(path,text,unit);
  const inputHash=hash(text);const key=JSON.stringify([path,unit,layers.map(layer=>layer.pin),inputHash]);
  const cached=projections.get(key);if(cached!==undefined)return cached;
