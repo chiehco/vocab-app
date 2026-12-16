@@ -12,6 +12,7 @@ import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
 import unit9 from "../../scripts/sources/LV4Unit9.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
+import unit11 from "../../scripts/sources/LV4Unit11.json";
 import unit12 from "../../scripts/sources/LV4Unit12.json";
 import unit14 from "../../scripts/sources/LV4Unit14.json";
 import unit15 from "../../scripts/sources/LV4Unit15.json";
@@ -337,6 +338,15 @@ describe("LV4 related choices", () => {
     ["perpetual", "永遠的", "permanent", "永久的；不變的；固定的；持久的", "固定的"],
     ["fortress", "要塞", "fort", "堡壘；要塞；易貨站；設要塞保衛", "易貨站"],
     ["primeval", "原始的", "primitive", "（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家", "簡陋的"],
+    ["pocket money", "零用錢（英）", "allowance", "津貼；零用錢；限額；折扣", "折扣"],
+    ["unlucky", "不幸的", "unfortunate", "不幸的；倒楣的", "悲傷的"],
+    ["fictional", "虛構的", "imaginary", "想像的；虛構的；假想的", "假想的"],
+    ["fictional", "虛構的", "imaginative", "有想像力的；想像的；虛構的", "有想像力的"],
+    ["entertaining", "有娛樂性；令人愉快的", "enjoyable", "可從中得到樂趣的；令人愉快的", "可從中得到樂趣的"],
+    ["entertaining", "有娛樂性；令人愉快的", "agreeable", "隨和的；令人愉快的；同意的；合適的", "隨和的"],
+    ["entertaining", "有娛樂性；令人愉快的", "delightful", "令人愉快的；可愛的", "可愛的"],
+    ["frail", "虛弱的", "fragile", "易碎的；脆的；脆弱的", "易碎的"],
+    ["frail", "虛弱的", "weak", "不牢固的；弱的；虛弱的；軟弱的；薄弱的；不擅長的；（茶等）淡的", "不擅長的"],
     ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
     ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
     ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
@@ -593,6 +603,26 @@ describe("LV4 related choices", () => {
       [87, "consultant", "adviser", "顧問（advisor 的另一拼法）"],
       [89, "isolated", "secluded", "與世隔絕的"],
       [89, "welfare", "well-being", "福祉"],
+    ]);
+  });
+
+  it("keeps the U11 British allowance variant and the distinct textbook readings", () => {
+    const terms = new Set([
+      "allowance", "pocket money", "fortunately", "luckily", "unfortunate", "unlucky",
+      "fictional", "entertaining", "fragile", "frail",
+    ]);
+    const readings = [...unit11.headwords, ...unit11.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [115, "allowance", "零用錢（美，＝pocket money［英］）；顧慮"],
+      [116, "fortunately", "幸運地"],
+      [116, "unfortunate", "不幸的；倒楣的"],
+      [121, "fragile", "脆弱的"],
+      [115, "pocket money", "零用錢（英）"],
+      [116, "luckily", "幸運地"],
+      [116, "unlucky", "不幸的"],
+      [120, "fictional", "虛構的"],
+      [120, "entertaining", "有娛樂性；令人愉快的"],
+      [121, "frail", "虛弱的"],
     ]);
   });
 
