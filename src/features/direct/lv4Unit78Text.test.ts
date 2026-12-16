@@ -33,7 +33,8 @@ for (const [source, count, usage, mapped] of [[source7,118,48,95],[source8,121,5
     expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&!reviewedExample(i))).toBe(true);
     expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
     for (const row of rows.filter(r=>r.officialWordId)) {
-      const canonical = source.unit===7 && row.word==='comic' ? 'comic(s)' : row.word;
+      const canonical = source.unit===7 && row.word==='comic' ? 'comic(s)'
+        : source.unit===8 && ['advisor', 'adviser'].includes(row.word) ? 'adviser/advisor' : row.word;
       expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(canonical);
     }
   });
@@ -66,6 +67,6 @@ it('retains distinct content headwords, true blue/black roles and the repaired U
   expect(new Set(content.map(i=>i.learningItemId)).size).toBe(2);
   expect(u7.find(i=>i.displayWord==='zip code')).toMatchObject({sourcePage:72,sourceRole:'unnumbered_headword',officialWordId:'W006246'});
   expect(source7.usage.some(r=>r.parentWord==='constitute')).toBe(false);
-  expect(u8.find(i=>i.displayWord==='attached')).toMatchObject({sourcePage:84,sourceRole:'related',officialWordId:null});
+  expect(u8.find(i=>i.displayWord==='attached')).toMatchObject({sourcePage:84,sourceRole:'related',officialWordId:'W006274'});
   expect(u8.find(i=>i.displayWord==='attachment')).toMatchObject({sourcePage:84,sourceRole:'unnumbered_headword'});
 });

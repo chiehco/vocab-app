@@ -1,3 +1,4 @@
+import cardsU08 from '../../../docs/issue60/w1/lv4-u08-related-cards.json';
 import cardsU07 from '../../../docs/issue60/w1/lv4-u07-related-cards.json';
 import cardsU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
 import pluralU05 from '../../../docs/issue60/w1/lv4-u05-circumstances.json';
@@ -147,7 +148,9 @@ const cardsU05Pin='4817f3fddcada2bf04f21007449e111f47e4e3749532857710cf2d0d62515
 const pluralU05Pin='e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62';
 const cardsU06Pin='81f657cdc548219ce8694675645850cd07f84eb41086bb9f54d32004ac48a1c6';
 const cardsU07Pin='9af0f4e8584607659fe5eecf214ca931b2430bdcc0331c37bf66d989df9c1f59';
-const layers=[{unit:58,manifest:cardsU07,pin:cardsU07Pin},
+const cardsU08Pin='d78ea7fadf49df40824d739a8dd042aaf9f0c74643872a29125ce9a5bafa7d07';
+const layers=[{unit:59,manifest:cardsU08,pin:cardsU08Pin},
+ {unit:58,manifest:cardsU07,pin:cardsU07Pin},
  {unit:57,manifest:cardsU06,pin:cardsU06Pin},
  {unit:56,manifest:pluralU05,pin:pluralU05Pin},
  {unit:55,manifest:cardsU05,pin:cardsU05Pin},
@@ -354,6 +357,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeCardsU08Text(path:string,text:string):string{
+ return beforeIncrement(path,text,58);
+}
 export function beforeCardsU07Text(path:string,text:string):string{
  return beforeIncrement(path,text,57);
 }
@@ -500,6 +506,7 @@ const relatedCards = [
  [pluralU05,pluralU05Pin],
  [cardsU06,cardsU06Pin],
  [cardsU07,cardsU07Pin],
+ [cardsU08,cardsU08Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -509,7 +516,16 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
-  assert.equal(added.size,layer.links.length,'duplicate LV4 link');
+  if(layer===cardsU08){
+   // Two spellings on p. 87 share one existing card and one practice slot.
+   assert.deepEqual(cardsU08.links.filter(link=>link.wordId==='W002017'),[
+    {sourcePage:87,learningItemId:'LI-LV4U08-V103',word:'advisor',wordId:'W002017'},
+    {sourcePage:87,learningItemId:'LI-LV4U08-V104',word:'adviser',wordId:'W002017'},
+   ]);
+   assert.equal(added.size,layer.links.length-1,'unexpected shared U08 link');
+  }else{
+   assert.equal(added.size,layer.links.length,'duplicate LV4 link');
+  }
   assert.equal(new Set(afterWordIds).size,afterWordIds.length,'duplicate LV4 membership');
   assert.equal(afterWordIds.length,beforeWordIds.length+added.size,'missing LV4 link');
   assert.deepEqual(afterWordIds.filter(id=>!added.has(id)),beforeWordIds,'LV4 membership inverse drift');
