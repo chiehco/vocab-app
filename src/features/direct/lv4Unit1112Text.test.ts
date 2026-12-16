@@ -1,4 +1,4 @@
-import {beforePluralU12PracticeIds,nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforePluralU12PracticeIds,beforeSharedAdjectivePracticeIds,nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source11 from '../../../scripts/sources/LV4Unit11.json';
@@ -76,7 +76,7 @@ it('maps only the printed polite plural in U12 to the existing LV2 manner card',
     wordId:'W001526',word:'manner',wordVariants:['manner'],level:'LV2',pos:'n.',status:'reviewed',
     meaningZh:'樣子；禮貌；風格；方式',meaningEn:expect.stringContaining('plural manners'),
   }]);
-  const ids=groupWordIds(templateGroup(12,'LV4'));
+  const ids=beforeSharedAdjectivePracticeIds(12,groupWordIds(templateGroup(12,'LV4')));
   const prior=beforePluralU12PracticeIds(12,ids);
   expect(prior).toHaveLength(139);
   expect(prior).not.toContain('W001526');

@@ -1,4 +1,4 @@
-import {nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforeSharedAdjectivePracticeIds,nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source13 from '../../../scripts/sources/LV4Unit13.json';
@@ -71,7 +71,7 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
 
 it('retains British spellings on page 143 without adding a second card for either headword',()=>{
   const unit=findUnit(13,'LV4')!;
-  const ids=groupWordIds(templateGroup(unit.templateId));
+  const ids=beforeSharedAdjectivePracticeIds(13,groupWordIds(templateGroup(unit.templateId)));
   expect(ids).toHaveLength(133);
   for(const [us,uk,id,gloss] of [
     ['fulfill','fulfil','W003433','實現（英）'],

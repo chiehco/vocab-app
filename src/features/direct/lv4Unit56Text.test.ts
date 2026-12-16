@@ -1,4 +1,4 @@
-import { beforePluralU05PracticeIds, nextPartialExpectedSourceRows, nextPartialExpectedPracticeCount } from './lv4Published.testSupport';
+import { beforePluralU05PracticeIds, beforeSharedAdjectivePracticeIds,nextPartialExpectedSourceRows, nextPartialExpectedPracticeCount } from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source5 from '../../../scripts/sources/LV4Unit5.json';
@@ -65,7 +65,7 @@ it('retains the printed U05 plural and reuses the singular U02 card once',()=>{
   expect(pack.words.filter(w=>w.wordId==='W003148'||w.word==='circumstances')).toMatchObject([{
     wordId:'W003148',word:'circumstance',pos:'n.',usagePattern:'under the circumstances; due to circumstances',
   }]);
-  const ids=groupWordIds(templateGroup(5,'LV4'));
+  const ids=beforeSharedAdjectivePracticeIds(5,groupWordIds(templateGroup(5,'LV4')));
   const prior=beforePluralU05PracticeIds(5,ids);
   expect(prior).toHaveLength(131);
   expect(prior).not.toContain('W003148');

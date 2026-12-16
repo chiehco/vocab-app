@@ -10,6 +10,8 @@ CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
 CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
 def before_december_mapping(path,raw):
+    for layer in fixture.SHARED_ADJECTIVES.values():
+        raw=fixture.project_layer(ROOT,path,raw,*layer)
     raw=fixture.project_layer(ROOT,path,raw,*fixture.REUSE_U23)
     raw=fixture.project_layer(ROOT,path,raw,*fixture.REUSE_U22)
     raw=fixture.project_layer(ROOT,path,raw,*fixture.REUSE_U21)
@@ -40,6 +42,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         proof=json.loads((ROOT/name).read_bytes())
         self.assertEqual(list(proof['files']),[path])
         current=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+        current=fixture.project_layer(ROOT,path,current,*fixture.SHARED_ADJECTIVES[5])
         self.assertEqual(hashlib.sha256(current).hexdigest(),proof['files'][path]['afterHash'])
         prior=fixture.project_layer(ROOT,path,current,name,pin)
         previous=json.loads((ROOT/fixture.CARDS_U05[0]).read_bytes())
@@ -70,6 +73,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         proof=json.loads((ROOT/name).read_bytes())
         self.assertEqual(list(proof['files']),[path])
         current=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+        current=fixture.project_layer(ROOT,path,current,*fixture.SHARED_ADJECTIVES[13])
         self.assertEqual(hashlib.sha256(current).hexdigest(),proof['files'][path]['afterHash'])
         prior=fixture.project_layer(ROOT,path,current,name,pin)
         previous=json.loads((ROOT/fixture.CARDS_U13[0]).read_bytes())
@@ -86,6 +90,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         proof=json.loads((ROOT/name).read_bytes())
         self.assertEqual(list(proof['files']),[path])
         current=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+        current=fixture.project_layer(ROOT,path,current,*fixture.SHARED_ADJECTIVES[12])
         self.assertEqual(hashlib.sha256(current).hexdigest(),proof['files'][path]['afterHash'])
         prior=fixture.project_layer(ROOT,path,current,name,pin)
         previous=json.loads((ROOT/fixture.CARDS_U12[0]).read_bytes())
@@ -153,6 +158,24 @@ class NextPartialProjectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'complete file drift'):
                     fixture.project_layer(ROOT,path,current+b' ',name,pin)
 
+    def test_shared_adjectives_restore_prior_lesson_and_group(self):
+        previous={5:fixture.PLURAL_U05,12:fixture.PLURAL_U12,13:fixture.BRITISH_U13}
+        self.assertEqual(set(fixture.SHARED_ADJECTIVES),set(previous))
+        for unit,(name,pin) in fixture.SHARED_ADJECTIVES.items():
+            with self.subTest(unit=unit):
+                path=f'src/features/direct/curriculumLV4Unit{unit}.json'
+                current=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+                proof=json.loads((ROOT/name).read_bytes())
+                self.assertEqual(list(proof['files']),[path])
+                self.assertEqual(hashlib.sha256(current).hexdigest(),proof['files'][path]['afterHash'])
+                prior=fixture.project_layer(ROOT,path,current,name,pin)
+                predecessor=json.loads((ROOT/previous[unit][0]).read_bytes())
+                self.assertEqual(hashlib.sha256(prior).hexdigest(),predecessor['files'][path]['afterHash'])
+                self.assertEqual(proof['practiceProjection']['beforeWordIds'],predecessor['practiceProjection']['afterWordIds'])
+                self.assertEqual(fixture.project_layer(ROOT,path,prior,name,pin),prior)
+                with self.assertRaisesRegex(ValueError,'complete file drift'):
+                    fixture.project_layer(ROOT,path,current+b' ',name,pin)
+
     def test_related_links_change_only_their_unit_and_restore_exact_bytes(self):
         for (name,pin),unit in fixture.RELATED_LINKS:
             with self.subTest(unit=unit):
@@ -177,7 +200,7 @@ class NextPartialProjectionTests(unittest.TestCase):
 
     def test_increments_have_exact_current_and_prior_bytes(self):
         increments=[(fixture.HEADWORDS_U16,16),(fixture.HEADWORDS_U15,15),(fixture.HEADWORDS_U14,14),(fixture.HEADWORDS_U13,13),(fixture.HEADWORDS_U12,12),(fixture.HEADWORDS_U11,11),(fixture.HEADWORDS_U10,10),(fixture.HEADWORDS_U09,9),(fixture.ISOLATED_U08,8),(fixture.HEADWORDS_U05,5),(fixture.HEADWORDS_U04,4),(fixture.EMBARRASSING_U03,3),(fixture.NYLON_U24,24),(fixture.HEADWORDS_U23,23),(fixture.DISGUSTING_U22,22),(fixture.PAGE228_U21,21),(fixture.AVENGE_U23,23)]
-        successors=[fixture.REUSE_U23,fixture.REUSE_U22,fixture.REUSE_U21,fixture.REUSE_U16,fixture.ALIASES_U14,fixture.BRITISH_U13,fixture.PLURAL_U12,fixture.PLURAL_U05]
+        successors=[*fixture.SHARED_ADJECTIVES.values(),fixture.REUSE_U23,fixture.REUSE_U22,fixture.REUSE_U21,fixture.REUSE_U16,fixture.ALIASES_U14,fixture.BRITISH_U13,fixture.PLURAL_U12,fixture.PLURAL_U05]
         for layer,unit in fixture.RELATED_CARDS:
             self.check_increment(layer,unit,successors)
             successors.append(layer)

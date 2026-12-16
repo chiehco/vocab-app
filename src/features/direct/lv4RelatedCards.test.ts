@@ -26,7 +26,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeCardsU21Text, beforeCardsU22Text, beforeCardsU23Text, beforeCardsU24Text, beforeReuseU23Text, beforeReuseU23PracticeIds, beforeReuseU22Text, beforeReuseU22PracticeIds, beforeReuseU21Text, beforeReuseU21PracticeIds, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeSharedAdjectivePracticeIds, beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeCardsU21Text, beforeCardsU22Text, beforeCardsU23Text, beforeCardsU24Text, beforeReuseU23Text, beforeReuseU23PracticeIds, beforeReuseU22Text, beforeReuseU22PracticeIds, beforeReuseU21Text, beforeReuseU21PracticeIds, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -633,11 +633,10 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     const items = unitItems(unit, 'LV4');
     const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
     const pending: Partial<Record<number, string[]>> = {
-      5: ['convincing', 'notwithstanding'],
+      5: ['notwithstanding'],
       6: ['primarily', 'devoted'],
       9: ['endless'],
-      12: ['unusual', 'virtuous'],
-      13: ['devoted'],
+      12: ['unusual'],
       16: ['accomplished'],
       21: ['extreme sadness', 'wholesaler', 'sugar cane', 'sugarcane', 'cane sugar'],
       22: ['hard work', 'work hard', 'a high-rise building', 'a fish tank'],
@@ -658,11 +657,12 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
 
   it(`preserves U${unit} memberships and inserts the additions in textbook order`, () => {
     const latest = groupWordIds(templateGroup(unit, 'LV4'));
+    const earlier = beforeSharedAdjectivePracticeIds(unit, latest);
     const group = unit === 23 ? beforeReuseU23PracticeIds(latest) :
       unit === 22 ? beforeReuseU22PracticeIds(latest) :
       unit === 21 ? beforeReuseU21PracticeIds(latest) :
       unit === 16 ? beforeReuseU16PracticeIds(latest) :
-      unit === 12 ? beforePluralU12PracticeIds(unit, latest) : beforePluralU05PracticeIds(unit, latest);
+      unit === 12 ? beforePluralU12PracticeIds(unit, earlier) : beforePluralU05PracticeIds(unit, earlier);
     const { beforeWordIds, afterWordIds } = proof.practiceProjection;
     expect(beforeWordIds).toHaveLength(prior);
     const expected = [...beforeWordIds];

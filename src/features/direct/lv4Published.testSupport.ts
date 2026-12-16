@@ -4,6 +4,9 @@ import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
 import reuseU21 from '../../../docs/issue60/w1/lv4-u21-reuse.json';
 import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
+import adjectiveU05 from '../../../docs/issue60/w1/lv4-u05-shared-adjective.json';
+import adjectiveU12 from '../../../docs/issue60/w1/lv4-u12-shared-adjective.json';
+import adjectiveU13 from '../../../docs/issue60/w1/lv4-u13-shared-adjective.json';
 import reuseU23 from '../../../docs/issue60/w1/lv4-u23-reuse.json';
 import cardsU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
 import cardsU23 from '../../../docs/issue60/w1/lv4-u23-related-cards.json';
@@ -187,7 +190,14 @@ const reuseU22Pin='caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb37079
 const cardsU23Pin='0c1ae146d1de0c9f5253ae2435600c3470a4300863b6441b5bd90eab74fe7bdc';
 const cardsU24Pin='146ed4b583f91000dd73807d87f6c257428f56603a8b17c163d8d2891a6cf2e7';
 const reuseU23Pin='60d79fdb326f765aa7dc1490ea695dc264af484366e2012853941543ea8fba4f';
-const layers=[{unit:78,manifest:reuseU23,pin:reuseU23Pin},
+const adjectiveU05Pin='999d1c2809091dfbf58cac50922eab4a0bc60168284ca17a4102974c28a72e7b';
+const adjectiveU12Pin='ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb4bee26f';
+const adjectiveU13Pin='e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2';
+const layers=[
+ {unit:81,manifest:adjectiveU13,pin:adjectiveU13Pin},
+ {unit:80,manifest:adjectiveU12,pin:adjectiveU12Pin},
+ {unit:79,manifest:adjectiveU05,pin:adjectiveU05Pin},
+ {unit:78,manifest:reuseU23,pin:reuseU23Pin},
  {unit:77,manifest:cardsU24,pin:cardsU24Pin},
  {unit:76,manifest:cardsU23,pin:cardsU23Pin},
  {unit:75,manifest:reuseU22,pin:reuseU22Pin},
@@ -640,6 +650,11 @@ const relatedLinks = [
  [relatedU09,relatedU09Pin],
  [relatedU14,relatedU14Pin],
 ] as const;
+const sharedAdjectives = [
+ [adjectiveU05,adjectiveU05Pin],
+ [adjectiveU12,adjectiveU12Pin],
+ [adjectiveU13,adjectiveU13Pin],
+] as const;
 const relatedCards = [
  [cardsU01,cardsU01Pin],
  [cardsU02,cardsU02Pin],
@@ -669,6 +684,7 @@ const relatedCards = [
  [cardsU23,cardsU23Pin],
  [cardsU24,cardsU24Pin],
  [reuseU23,reuseU23Pin],
+ ...sharedAdjectives,
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -721,6 +737,18 @@ function linkLayersFor(unit:number){
   previous=afterWordIds;
  }
  return entries;
+}
+export function beforeSharedAdjectivePracticeIds(unit:number,ids:readonly string[]):string[]{
+ const entry=sharedAdjectives.find(([proof])=>proof.unit===unit);
+ if(!entry)return [...ids];
+ const [layer,pin]=entry;
+ assert.equal(hash(JSON.stringify(layer)),pin,'shared adjective proof drift');
+ const {beforeWordIds,afterWordIds}=layer.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeSharedAdjectiveText(path:string,text:string):string{
+ return beforeIncrement(path,text,78);
 }
 export function beforePluralU05PracticeIds(unit:number,ids:readonly string[]):string[]{
  if(unit!==5)return [...ids];
