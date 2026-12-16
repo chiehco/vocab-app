@@ -64,7 +64,8 @@ CARDS_U08=('docs/issue60/w1/lv4-u08-related-cards.json','d78ea7fadf49df40824d739
 CARDS_U09=('docs/issue60/w1/lv4-u09-related-cards.json','803a12ddea527a9b2cb9622390ac4a59a3c71e72e22cc8b1a9cd1b2797b27991')
 CARDS_U10=('docs/issue60/w1/lv4-u10-related-cards.json','e781e7dc5ba4564e31aff75dbc4f5eb9a504b69ae40a5b9af1aab1eabd66236f')
 CARDS_U11=('docs/issue60/w1/lv4-u11-related-cards.json','b7a9ae74203c41f7968f55b72d833e078105c49924dcc078c4ed503126424732')
-RELATED_CARDS=[(CARDS_U11,11),(CARDS_U10,10),(CARDS_U09,9),(CARDS_U08,8),(CARDS_U07,7),(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
+CARDS_U12=('docs/issue60/w1/lv4-u12-related-cards.json','2bc64f68431db86f594124c43d0887a54018af1ebeb5603d1d7efcc2225facc2')
+RELATED_CARDS=[(CARDS_U12,12),(CARDS_U11,11),(CARDS_U10,10),(CARDS_U09,9),(CARDS_U08,8),(CARDS_U07,7),(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
 LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
 PLURAL_U05=('docs/issue60/w1/lv4-u05-circumstances.json','e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62')
 LAYERS.insert(0,PLURAL_U05)
