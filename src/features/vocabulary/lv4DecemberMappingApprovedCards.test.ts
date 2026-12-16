@@ -7,9 +7,9 @@ import proof from '../../../docs/lv4-releases-20261203/december-mapping-approved
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,additionalCurriculumPictures} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforeDecemberMappingDataText,beforeDecemberMappingPracticeIds,beforeDecemberMappingResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforeLV4LaterUnitsText,beforeDecemberMappingDataText,beforeDecemberMappingPracticeIds,beforeDecemberMappingResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 import {beforeDecemberTailPracticeIds,beforeNextPartialPracticeIds} from '../direct/lv4Published.testSupport';
-const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
+const text=(p:string)=>beforeLV4LaterUnitsText(p,readFileSync(p,'utf8').replaceAll('\r\n','\n'),27);
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 
 it('registers precisely the19 approved D152/D153 pairs with the approved investor revision',()=>{

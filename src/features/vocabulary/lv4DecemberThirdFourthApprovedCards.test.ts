@@ -7,7 +7,7 @@ import previous from './lv4DecemberTwoPacketsApprovedCards.json';
 import proof from '../../../docs/lv4-releases-20261206/december-third-fourth-approved.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,additionalCurriculumPictures} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
-import {unitsFor} from './textbookCatalog';
+import {expectDecemberBaseline} from './lv4DecemberBaseline.testSupport';
 import {beforeDecemberThirdFourthResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
@@ -36,9 +36,7 @@ it('retains legacy fallback pictures and quiz eligibility when a new pair is sec
 });
 it('preserves original source rows, the mother-derived dictionary and all practice memberships',()=>{
  expect(proof.newIds).toBe(0);expect(proof.newMotherWords).toBe(0);
- for(const[path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(path))).toBe(sha);
- const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
- for(const u of proof.practiceBaseline)expect(units.find(x=>x.unit===u.unit)!.wordIds).toEqual(u.wordIds);
+ expectDecemberBaseline(proof);
 });
 it('shares punishment artwork with mess and preserves fourteen prior approved artworks',()=>{
  const punishment=cards.find(c=>c.displayWord==='punishment')!,mess=cards.find(c=>c.displayWord==='mess')!;

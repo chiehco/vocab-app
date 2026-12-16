@@ -6,7 +6,7 @@ import cards from './lv4DecemberKnownApprovedCards.json';
 import proof from '../../../docs/lv4-releases-20261204/december-known-approved.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration,additionalCurriculumPictures} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
-import {unitsFor} from './textbookCatalog';
+import {expectDecemberBaseline} from './lv4DecemberBaseline.testSupport';
 import {beforeDecemberKnownResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
@@ -34,9 +34,7 @@ it('connects exactly D154 seventeen pairs plus ten unchanged existing approvals'
  }
 });
 it('preserves all prior data, original source rows and practice memberships',()=>{
- for(const[path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(path))).toBe(sha);
- const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
- for(const u of proof.practiceBaseline)expect(units.find(x=>x.unit===u.unit)!.wordIds).toEqual(u.wordIds);
+ expectDecemberBaseline(proof);
 });
 it('retains prior default-image eligibility while excluding all newly drawn image paths',()=>{
  for(const c of cards){

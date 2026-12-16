@@ -6,7 +6,7 @@ import proof from '../../../docs/primary-releases-20261214/approved-D194-D195.js
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforePrimaryD194ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforePrimaryD194ResolverSource,beforeLV4LaterUnitsText} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('routes only the 36 D194/D195 approved primary pairs to exact artwork and bilingual captions',()=>{
@@ -37,7 +37,7 @@ it('preserves practice membership and keeps these approved captions out of image
 });
 it('retains dictionary, textbook source, old artwork registrations and their captions',()=>{
  expect(proof.newAppIds).toBe(0);
- for(const[p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(p))).toBe(sha);
+ for(const[p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeLV4LaterUnitsText(p,text(p),27)),p).toBe(sha);
  expect(proof.masterIntake.status).toBe('collected_in_mother');
 });
 it('adds only this verified registry to the previous resolver',()=>{
