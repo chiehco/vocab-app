@@ -557,6 +557,26 @@ describe("LV4 related choices", () => {
     ["adopt", "採用；正式通過；收養；接受", "affiliate", "使緊密聯繫；使附屬；接納；收養", "接納"],
     ["rewarding", "有報酬的；值得的", "worth", "價值；財產；值...的；值得的", "財產"],
     ["rewarding", "有報酬的；值得的", "worthy", "（形容詞）有價值的；可敬的；值得的；（另有名詞用法，常帶詼諧）傑出人物", "可敬的"],
+    ["categorization", "分類", "sort", "（名詞）種類；方式；品質；態度；（動詞）整理；分類", "品質"],
+    ["categorization", "分類", "category", "種類；類項；分類", "類項"],
+    ["categorization", "分類", "classification", "分類；分級；分粒", "分粒"],
+    ["categorization", "分類", "classify", "分類；歸類；分等；分級", "分等"],
+    ["categorization", "分類", "categorize", "將……分類", "歸類標記"],
+    ["fall down", "倒塌", "collapse", "崩潰；倒塌；虛脫；瓦解", "崩潰"],
+    ["man-made", "人造的", "artificial", "人造的；假的；非原地產的；人工的", "假的"],
+    ["man-made", "人造的", "synthetic", "合成物質；綜合(性)的；人造的；合成的", "合成物質"],
+    ["perspiration", "流汗；努力", "effort", "努力；成就", "成就"],
+    ["perspiration", "流汗；努力", "struggle", "（名詞）鬥爭；努力；奮鬥；掙扎；難事；（動詞）努力；奮鬥；掙扎", "掙扎"],
+    ["perspiration", "流汗；努力", "labor", "勞動；努力；工作；勞工", "勞工"],
+    ["perspiration", "流汗；努力", "strive", "努力；奮鬥；鬥爭", "鬥爭"],
+    ["perspiration", "流汗；努力", "endeavor", "努力；盡力", "盡力"],
+    ["penalize", "懲罰", "punish", "（動詞）處罰；懲罰；嚴厲對待；（相關名詞 punishment）刑罰；罰", "嚴厲對待"],
+    ["penalize", "懲罰", "discipline", "訓練；紀律；懲罰", "紀律"],
+    ["penalize", "懲罰", "punishment", "處罰；懲罰；嚴厲對待；刑罰；罰", "刑罰"],
+    ["a rubber band", "橡皮筋", "elastic", "鬆緊帶；橡皮筋；有彈性的；能伸縮的", "有彈性的"],
+    ["charming", "迷人的", "glamorous", "富有魅力的；迷人的", "富有魅力的"],
+    ["charming", "迷人的", "attractive", "吸引人的；有魅力的；有吸引力的；有迷惑力的", "吸引人的"],
+    ["charming", "迷人的", "charismatic", "有魅力的", "具領袖氣質的"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -969,6 +989,34 @@ describe("LV4 related choices", () => {
       [166, "triumphant", "勝利的"],
       [167, "adoption", "採用；採納；收養"],
       [169, "rewarding", "有報酬的；值得的"],
+    ]);
+  });
+
+  it("preserves the U16 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "classify", "classification", "collapse", "strive", "artificial", "elastic",
+      "categorize", "categorization", "fall down", "man-made", "perspiration", "penalize",
+      "punishment", "a rubber band", "attractive", "charming", "charismatic",
+    ]);
+    const readings = [...unit16.headwords, ...unit16.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [173, "classify", "分類；歸類"],
+      [173, "classification", "分類（不可數）；類別（可數）"],
+      [174, "collapse", "崩塌"],
+      [175, "strive", "力爭；奮鬥"],
+      [175, "artificial", "人造的；虛偽的；不真誠的"],
+      [178, "elastic", "有彈性的；橡皮筋（可數）；鬆緊帶（不可數）"],
+      [173, "categorize", "分類"],
+      [173, "categorization", "分類"],
+      [174, "fall down", "倒塌"],
+      [175, "man-made", "人造的"],
+      [175, "perspiration", "流汗；努力"],
+      [177, "penalize", "懲罰"],
+      [177, "punishment", "處罰"],
+      [178, "a rubber band", "橡皮筋"],
+      [179, "attractive", "迷人的"],
+      [179, "charming", "迷人的"],
+      [179, "charismatic", "有魅力的"],
     ]);
   });
 
