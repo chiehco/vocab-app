@@ -15,6 +15,8 @@ const starter: WordRecord[] = JSON.parse(text('public/data/v1/sa-pack.json')).wo
 // Exact dictionary labels where the textbook retains a usage note, lists
 // the two parts of speech in reverse order, or quotes only one listed sense.
 const cardReadings = new Map([
+  ['W006121', { pos: 'n.', meaning: 'information 的縮寫：消息；資料' }],
+  ['W006543', { pos: 'a.', meaning: '粗俗的；下流的' }],
   ['W006399', { pos: 'n.', meaning: '人類' }],
   ['W006389', { pos: 'n.', meaning: '紗；紗線' }],
   ['W006422', { pos: 'vi./n.', meaning: '閒聊' }],
@@ -46,8 +48,18 @@ for (const unit of new Set(proof.links.map(link => link.unit))) {
         word, sourcePage: page, officialWordId: null,
       }]);
       const card = cardReadings.get(wordId) ?? { pos, meaning };
-      expect(pos.split('/').sort()).toEqual(card.pos.split('/').sort());
-      expect(card.meaning.split('；')).toContain(meaning.split('（')[0]);
+      if (wordId === 'W006121') {
+        expect([word, pos, meaning]).toEqual(['info', 'n.', '消息；資料（information 的縮寫）']);
+        expect(source.related).toContainEqual(expect.objectContaining({ word, role: 'abbreviation', printedLabel: '縮寫' }));
+      } else {
+        if (wordId === 'W006543') {
+          expect([word, pos, card.pos]).toEqual(['vulgar', 'adj.', 'a.']);
+          expect(source.related).toContainEqual(expect.objectContaining({ word, role: 'starred_supplement', printedLabel: '*' }));
+        } else {
+          expect(pos.split('/').sort()).toEqual(card.pos.split('/').sort());
+        }
+        expect(card.meaning.split('；')).toContain(meaning.split('（')[0]);
+      }
       const origin = JSON.parse(text('scripts/sources/LV4Unit' + lv4Unit + '.json'));
       expect(origin.related).toContainEqual(expect.objectContaining({
         word, sourcePage: lv4Page, sourcePos: card.pos, chapterMeaningsZh: card.meaning,
