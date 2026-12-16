@@ -181,12 +181,38 @@
       "photoSha256": "5b0ef197aef9f57041853b113339f12e37a238882aee14b1931266a27bbff706",
       "lv4Unit": 5,
       "lv4Page": 53
+    },
+    {
+      "unit": 4,
+      "page": 36,
+      "word": "info",
+      "wordId": "W006121",
+      "item": "LI-LV3U04-V076",
+      "pos": "n.",
+      "meaning": "消息；資料（information 的縮寫）",
+      "sourceSha256": "844d5df7f2d2fcb5d4880f653cc78221ba4e73f5d282e7490366348efb676421",
+      "photoSha256": "4bc08487a821076e1efce5f472bd82d23d842f11559b04b0691ccf8ae77cf387",
+      "lv4Unit": 1,
+      "lv4Page": 1
+    },
+    {
+      "unit": 4,
+      "page": 37,
+      "word": "vulgar",
+      "wordId": "W006543",
+      "item": "LI-LV3U04-V082",
+      "pos": "adj.",
+      "meaning": "粗俗的",
+      "sourceSha256": "844d5df7f2d2fcb5d4880f653cc78221ba4e73f5d282e7490366348efb676421",
+      "photoSha256": "0345d81229ce24ed9adae8cd7b13c8e7a334a3ee981b95bfec7cfb1cbd5f934a",
+      "lv4Unit": 21,
+      "lv4Page": 233
     }
   ],
   "files": {
     "src/features/direct/curriculumLV3Unit4.json": {
       "beforeHash": "f1c62911e7505192d90a5431211b0ec1c3bf19d8c817ea379d0c5c3c2ea1b708",
-      "afterHash": "c8d2484ba73079dcd31bc46a2281596be207e8f3763926c2027326bd30f20708",
+      "afterHash": "c6ae05e28df8d91414ad86c1291045250016c48ee2f4a3edb2b0569760e69ecf",
       "indent": 2,
       "finalNewline": true,
       "operations": [
@@ -205,6 +231,38 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006159"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U04-V076"
+          },
+          "field": "lexemeRef",
+          "before": "info",
+          "after": "W006121"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U04-V076"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006121"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U04-V082"
+          },
+          "field": "lexemeRef",
+          "before": "vulgar",
+          "after": "W006543"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U04-V082"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006543"
         }
       ]
     },

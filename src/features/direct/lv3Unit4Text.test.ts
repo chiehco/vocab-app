@@ -35,7 +35,7 @@ describe('LV3 U4 checked text delivery', () => {
     expect(new Set(unit.items.map(i => i.learningItemId)).size).toBe(183);
     expect(vocabulary.filter(i => !i.officialWordId).map(i => i.displayWord)).toEqual([
       'awareness', 'elective', 'experimentation', 'unaware', 'consciousness',
-      'replaceable', 'info', 'vulgar', 'civilized', 'editor-in-chief', 'unfamiliar',
+      'replaceable', 'civilized', 'editor-in-chief', 'unfamiliar',
       'explorer', 'top-notch', 'spoken', 'prawn',
     ]);
   });
@@ -58,9 +58,12 @@ describe('LV3 U4 checked text delivery', () => {
     const group = templateGroup(unit.templateId);
     expect(validGroup(group)).toBe(true);
     expect(group.itemIds).toHaveLength(183);
-    expect(mapped).toHaveLength(107);
+    expect(mapped).toHaveLength(109);
+    // The abbreviation has its own dictionary card. Keep both spellings.
+    expect(mapped).toEqual(expect.arrayContaining(['W002437', 'W006121', 'W006543']));
+    expect(vocabulary.filter(i => !i.officialWordId)).toHaveLength(13);
     expect((await contentDb.words.bulkGet(mapped)).every(Boolean)).toBe(true);
-    expect(resolveGroupWords(group, await contentDb.words.toArray())).toHaveLength(107);
+    expect(resolveGroupWords(group, await contentDb.words.toArray())).toHaveLength(109);
     for (const item of vocabulary.filter(i => i.officialWordId)) {
       expect((await contentDb.words.get(item.officialWordId!))?.word).toBe(item.displayWord);
     }
