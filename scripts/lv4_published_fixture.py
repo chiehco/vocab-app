@@ -89,6 +89,8 @@ REUSE_U21=('docs/issue60/w1/lv4-u21-reuse.json','b526612bd673c984c77e4ef6a0702ce
 LAYERS.insert(0,REUSE_U21)
 REUSE_U22=('docs/issue60/w1/lv4-u22-reuse.json','caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9')
 LAYERS.insert(0,REUSE_U22)
+REUSE_U23=('docs/issue60/w1/lv4-u23-reuse.json','60d79fdb326f765aa7dc1490ea695dc264af484366e2012853941543ea8fba4f')
+LAYERS.insert(0,REUSE_U23)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

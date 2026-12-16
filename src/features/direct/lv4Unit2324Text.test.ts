@@ -37,6 +37,9 @@ for (const [source, count, usage, mapped] of [[source23,117,44,93],[source24,104
       if (row.officialWordId==='W003923') {
         expect([source.unit,row.sourcePage,row.word]).toEqual([23,253,'stocking']);
         expect(record).toMatchObject({word:'stocking(s)',wordVariants:['stocking','stockings']});
+      } else if (row.officialWordId==='W001818') {
+        expect([source.unit,row.sourcePage,row.word]).toEqual([23,253,'sock']);
+        expect(record).toMatchObject({word:'sock(s)',wordVariants:['sock','socks']});
       } else expect(record?.word).toBe(row.word);
     }
   });
