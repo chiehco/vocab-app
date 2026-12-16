@@ -53,6 +53,30 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
   };
 }
 
+describe("LV4 adjective choices", () => {
+  const adjective = (id: string, value: string, pos: string) => ({
+    ...word(id, value, "LV4"), pos, posAll: [pos],
+  });
+  const others = ["ambitious", "brilliant", "elegant"].map(w => adjective(w, w, "adj."));
+  const noun = word("N", "handwriting", "LV4");
+
+  it.each([
+    adjective("W006522", "penniless", "a."),
+    adjective("W006546", "disgusted", "a."),
+    adjective("W006547", "disgusting", "a."),
+  ])("matches both adjective labels in either direction for $word", target => {
+    // A fallback to the whole level would pick the noun first.
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      expect(pickDistractors(target, [noun, ...others])).toEqual(others);
+      expect(pickDistractors(others[0], [noun, target], 1)).toEqual([target]);
+      expect(target).toMatchObject({ pos: "a.", posAll: ["a."] });
+    } finally {
+      random.mockRestore();
+    }
+  });
+});
+
 describe("LV4 U23 verb choices", () => {
   const verb = (id: string, value: string, pos = "v.") => ({
     ...word(id, value, "LV4"), pos, posAll: pos.split("/"),

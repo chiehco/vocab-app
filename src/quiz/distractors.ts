@@ -9,8 +9,9 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-// Group verb subtypes only when ranking choices. Keep the printed POS on the card.
+// Match equivalent POS labels only when ranking choices. Keep the printed POS on the card.
 function choicePos(pos: string): string {
+  if (pos === "a.") return "adj.";
   return pos === "vt." || pos === "vi." ? "v." : pos;
 }
 
