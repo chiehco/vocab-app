@@ -2,8 +2,13 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { VitePWA } from 'vite-plugin-pwa';
+import '../vite.config.ts';
 import { verifyOfflineBuild } from './verifyOfflineBuild.mjs';
+
+// Capture the options passed by the real config without generating a service worker.
+vi.mock('vite-plugin-pwa', () => ({ VitePWA: vi.fn(() => []) }));
 
 const entry = 'assets/index-abc12345.js';
 const lazy = 'assets/town-abc12345.js';
@@ -82,7 +87,12 @@ it('rejects a missing lazy chunk and a changed worker format', async () => {
   await expect(verifyOfflineBuild(dir)).rejects.toThrow(/precacheAndRoute/);
 });
 
-it('keeps the existing per-file budget even if a larger file is listed', async () => {
-  truncateSync(join(dir, entry), 13 * 1024 * 1024 + 1);
+it('enforces the same per-file limit as the Workbox build at both sides of the boundary', async () => {
+  expect(VitePWA).toHaveBeenCalledOnce();
+  const limit = vi.mocked(VitePWA).mock.calls[0][0]?.workbox?.maximumFileSizeToCacheInBytes ?? 0;
+  expect(limit).toBe(13 * 1024 * 1024);
+  truncateSync(join(dir, entry), limit);
+  await expect(verifyOfflineBuild(dir)).resolves.toMatchObject({ headroomBytes: 0 });
+  truncateSync(join(dir, entry), limit + 1);
   await expect(verifyOfflineBuild(dir)).rejects.toThrow(/exceeds 13 MiB/);
 });
