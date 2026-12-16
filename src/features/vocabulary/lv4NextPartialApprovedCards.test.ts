@@ -1,4 +1,4 @@
-import {beforeDecemberTailDataText,beforeDecemberTailPracticeIds} from '../direct/lv4Published.testSupport';
+import {lv4ReleaseSnapshot,beforeDecemberTailDataText,beforeDecemberTailPracticeIds} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -43,15 +43,23 @@ it('publishes only D148 thirty approved pairings and two exact approved reuses',
 });
 
 it('restores exact old source files while preserving all unrelated rows and fields',()=>{
+ const paths=[...Object.keys(proof.files),...Object.keys(proof.protectedSourceLfHashes)];
+ const snapshot=lv4ReleaseSnapshot('nextPartial',Object.fromEntries(
+  paths.map(path=>[path,readFileSync(path,'utf8').replaceAll('\r\n','\n')]),
+ ));
  for(const [path,spec]of Object.entries(proof.files)){
-  const current=text(path);expect(hash(current)).toBe(spec.afterHash);expect(hash(beforeNextPartialDataText(path,current))).toBe(spec.beforeHash);
+  expect(hash(snapshot[path].after)).toBe(spec.afterHash);
+  expect(hash(snapshot[path].before)).toBe(spec.beforeHash);
  }
- for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(path))).toBe(sha);
- const pack=JSON.parse(text('public/data/v1/sa-pack.json'));
+ for(const [path,sha]of Object.entries(proof.protectedSourceLfHashes)){
+  expect(hash(snapshot[path].after)).toBe(sha);
+  expect(snapshot[path].before).toBe(snapshot[path].after);
+ }
+ const pack=JSON.parse(snapshot['public/data/v1/sa-pack.json'].after);
  for(const word of proof.newWords)expect(pack.words.find((w:{wordId:string})=>w.wordId===word.wordId)).toEqual(word);
- for(const item of proof.mappedItems){const unit=JSON.parse(text(item.path));expect(unit.learningItems.find((r:{learningItemId:string})=>r.learningItemId===item.learningItemId)).toEqual(item.after);expect(item.after.officialSenseId).toBeNull();}
- const original=JSON.parse(beforeNextPartialDataText('public/data/v1/words.json',text('public/data/v1/words.json')));expect(original).toHaveLength(6090);
- const altered=JSON.parse(text('public/data/v1/words.json'));altered[0].meaningZh='unapproved';expect(()=>beforeNextPartialDataText('public/data/v1/words.json',JSON.stringify(altered,null,2)+'\n')).toThrow();
+ for(const item of proof.mappedItems){const unit=JSON.parse(snapshot[item.path].after);expect(unit.learningItems.find((r:{learningItemId:string})=>r.learningItemId===item.learningItemId)).toEqual(item.after);expect(item.after.officialSenseId).toBeNull();}
+ const original=JSON.parse(snapshot['public/data/v1/words.json'].before);expect(original).toHaveLength(6090);
+ const altered=JSON.parse(snapshot['public/data/v1/words.json'].after);altered[0].meaningZh='unapproved';expect(()=>beforeNextPartialDataText('public/data/v1/words.json',JSON.stringify(altered,null,2)+'\n')).toThrow();
 });
 
 it('adds precisely eleven unique practice memberships without dropping existing words',()=>{
