@@ -101,6 +101,7 @@ class NextPartialProjectionTests(unittest.TestCase):
                 spec=proof['files'][path]
                 original=(ROOT/path).read_bytes()
                 current=original.replace(b'\r\n',b'\n')
+                current=fixture.project_layer(ROOT,path,current,*fixture.ALIASES_U14)
                 for layer,_ in fixture.RELATED_CARDS:
                     current=fixture.project_layer(ROOT,path,current,*layer)
                 self.assertEqual(hashlib.sha256(current).hexdigest(),spec['afterHash'])
