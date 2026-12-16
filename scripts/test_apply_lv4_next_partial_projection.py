@@ -45,7 +45,7 @@ class NextPartialProjectionTests(unittest.TestCase):
 
     def test_increments_have_exact_current_and_prior_bytes(self):
         increments=[(fixture.HEADWORDS_U16,16),(fixture.HEADWORDS_U15,15),(fixture.HEADWORDS_U14,14),(fixture.HEADWORDS_U13,13),(fixture.HEADWORDS_U12,12),(fixture.HEADWORDS_U11,11),(fixture.HEADWORDS_U10,10),(fixture.HEADWORDS_U09,9),(fixture.ISOLATED_U08,8),(fixture.HEADWORDS_U05,5),(fixture.HEADWORDS_U04,4),(fixture.EMBARRASSING_U03,3),(fixture.NYLON_U24,24),(fixture.HEADWORDS_U23,23),(fixture.DISGUSTING_U22,22),(fixture.PAGE228_U21,21),(fixture.AVENGE_U23,23)]
-        successors=[]
+        successors=[layer for layer,_ in fixture.RELATED_LINKS]
         for layer,unit in increments:
             self.check_increment(layer,unit,successors)
             successors.append(layer)
