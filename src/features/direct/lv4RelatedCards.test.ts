@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
 import proofU09 from '../../../docs/issue60/w1/lv4-u09-related-cards.json';
 import proofU08 from '../../../docs/issue60/w1/lv4-u08-related-cards.json';
 import proofU07 from '../../../docs/issue60/w1/lv4-u07-related-cards.json';
@@ -15,7 +16,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -206,6 +207,30 @@ const entriesU09 = [
   ['W006312', 'categorize', 'vt.', '將……分類', 'LI-LV4U09-V119', 100, 'category'],
 ] as const;
 
+const entriesU10 = [
+  ['W006320', 'demerit', 'n.', '缺點', 'LI-LV4U10-V046', 101, 'merit'],
+  ['W006321', 'seniority', 'n.', '年資；資歷', 'LI-LV4U10-V047', 101, 'merit'],
+  ['W006322', 'dignitary', 'n.', '權貴顯要', 'LI-LV4U10-V048', 101, 'dignity'],
+  ['W006323', 'self-esteem', 'n.', '自尊', 'LI-LV4U10-V049', 101, 'dignity'],
+  ['W006324', 'differently', 'adv.', '不同地', 'LI-LV4U10-V051', 102, 'differ'],
+  ['W006325', 'differential', 'adj.', '差異的', 'LI-LV4U10-V053', 102, 'differ'],
+  ['W006326', 'troubling', 'adj.', '令人煩惱的', 'LI-LV4U10-V066', 103, 'disturbing'],
+  ['W006327', 'worrying', 'adj.', '令人擔憂的', 'LI-LV4U10-V067', 103, 'disturbing'],
+  ['W006329', 'predictable', 'adj.', '可預測的', 'LI-LV4U10-V069', 104, 'predict'],
+  ['W006330', 'foretell', 'vt.', '預言', 'LI-LV4U10-V070', 104, 'predict'],
+  ['W006293', 'ceaselessly', 'adv.', '不停地', 'LI-LV4U10-V072', 104, 'cease'],
+  ['W006333', 'implementation', 'n.', '實施；執行', 'LI-LV4U10-V082', 106, 'enforcement'],
+  ['W006334', 'epoch', 'n.', '時代', 'LI-LV4U10-V086', 106, 'era'],
+  ['W006335', 'dependant', 'n.', '扶養親屬；眷屬（英式拼法）', 'LI-LV4U10-V087', 107, 'dependent'],
+  ['W006336', 'frequently', 'adv.', '經常地', 'LI-LV4U10-V093', 107, 'frequency'],
+  ['W006337', 'reasoning', 'n.', '推理', 'LI-LV4U10-V094', 108, 'logic'],
+  ['W001482', 'judgment', 'n.', '判斷', 'LI-LV4U10-V095', 108, 'logic'],
+  ['W006338', 'illogically', 'adv.', '不合邏輯地', 'LI-LV4U10-V099', 108, 'illogical'],
+  ['W006339', 'irrational', 'adj.', '無理的', 'LI-LV4U10-V100', 108, 'illogical'],
+  ['W006340', 'unreasonable', 'adj.', '不講理的', 'LI-LV4U10-V101', 108, 'illogical'],
+  ['W006341', 'admittance', 'n.', '（常指實際或實體的）進入（非抽象的進入）', 'LI-LV4U10-V105', 109, 'admission'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -248,9 +273,14 @@ const cases = [
     offsets: [46, 46, 51, 51, 63, 69, 69, 72, 74, 81, 82, 91, 96, 97, 97, 99, 100],
   },
   {
-    unit: 9, entries: entriesU09, proof: proofU09, restore: beforeCardsU09Text, current: (_: string, raw: string) => raw,
+    unit: 9, entries: entriesU09, proof: proofU09, restore: beforeCardsU09Text, current: beforeCardsU10Text,
     prior: 96, fullCount: 6327, starterCount: 6038,
     offsets: [49, 49, 49, 53, 57, 57, 66, 67, 69, 69, 69, 77, 77, 81, 84, 85, 87, 88, 88, 96],
+  },
+  {
+    unit: 10, entries: entriesU10, proof: proofU10, restore: beforeCardsU10Text, current: (_: string, raw: string) => raw,
+    prior: 92, fullCount: 6346, starterCount: 6057,
+    offsets: [45, 45, 45, 45, 46, 47, 59, 59, 60, 60, 61, 68, 71, 71, 76, 76, 76, 79, 79, 79, 82],
   },
 ] as const;
 
@@ -323,10 +353,32 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
   it(`U${unit} keeps one card per source link in both dictionaries and resolves each import`, () => {
     const input = entries.map(([, word], i) => ({ word, meaning: '', row: i + 2 }));
     const old = JSON.parse(restore(starter, text(starter)));
-    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => id === 'W001179' || id === 'W002017' ? 'matched' : 'pending'));
+    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => ['W001179', 'W002017', 'W001482'].includes(id) || (unit === 10 && id === 'W006293') ? 'matched' : 'pending'));
     for (const list of [words, pack.words] as WordRecord[][]) {
       expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: unit === 8 ? 1 : 0 });
       for (const [wordId, word, pos, meaningZh, key] of entries) {
+        if (wordId === 'W006293' && unit === 10) {
+          expect([word, pos, key]).toEqual(['ceaselessly', 'adv.', 'LI-LV4U10-V072']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word, pos, meaningZh, level: 'LV4', status: 'draft',
+            sourceNote: expect.stringContaining('LI-LV4U09-V052'),
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          continue;
+        }
+        if (wordId === 'W001482') {
+          expect([unit, word, pos, meaningZh, key]).toEqual([10, 'judgment', 'n.', '判斷', 'LI-LV4U10-V095']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'judgment/judgement', pos, level: 'LV2', wordVariants: ['judgment', 'judgement'],
+            meaningZh: '裁判；宣告；判決書；判斷；審判', status: 'draft',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const withVariant = [...input, { word: 'judgement', meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(withVariant, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
         if (wordId === 'W002017') {
           expect(unit).toBe(8);
           const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
