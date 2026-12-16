@@ -12,6 +12,30 @@ for (const file of ["words", "sa-pack"]) {
     const rows: WordRecord[] = file === "words" ? data : data.words;
     const byId = new Map(rows.map(row => [row.wordId, row]));
 
+    it("excludes overlapping U05 choices using the actual cross-level labels", () => {
+      const group = [
+        ["W001901", "therefore"], ["W001907", "thus"], ["W004436", "hence"],
+        ["W004907", "thereby"], ["W005021", "accordingly"],
+      ];
+      if (hasU12 || byId.has("W006196")) group.push(["W006196", "consequently"]);
+      for (const [id, word] of group) {
+        const target = byId.get(id)!;
+        expect(target.word).toBe(word);
+        expect(target.meaningZh).toContain("因此");
+        const peers = group.filter(([key]) => key !== id).map(([key]) => byId.get(key)!);
+        expect(pickDistractors(target, peers)).toEqual([]);
+      }
+      const naughty = byId.get("W001569")!;
+      expect(naughty.word).toBe("naughty");
+      expect(conflictingLabels.get(optionKey(naughty.meaningZh!))).toBe(optionKey("不適當的"));
+      if (hasU12 || byId.has("W006198")) {
+        const inadequate = byId.get("W006198")!;
+        expect(inadequate.word).toBe("inadequate");
+        expect(pickDistractors(naughty, [inadequate])).toEqual([]);
+        expect(pickDistractors(inadequate, [naughty])).toEqual([]);
+      }
+    });
+
     it("keeps the wind terms tied to their real dictionary entries", () => {
       const tornado = byId.get("W005931")!;
       expect(tornado.word).toBe("tornado");

@@ -379,8 +379,23 @@ describe("LV4 U05 ambiguous dictionary choices", () => {
     ["eventually", "最後", "finally", "最後；終於"],
     ["consequently", "因此；所以", "hence", "因此；從此"],
     ["consequently", "因此；所以", "thereby", "因此"],
+    ["therefore", "因此；所以", "thus", "如此；因此；到如此程度"],
+    ["consequently", "因此；所以", "thus", "如此；因此；到如此程度"],
+    ["thereby", "因此", "accordingly", "相應地；因此；於是"],
+    ["thus", "如此；因此；到如此程度", "accordingly", "相應地；因此；於是"],
+    ["inadequate", "不適當的", "naughty", "頑皮的；沒規矩的；不適當的；下流的"],
   ];
   const alternatives = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
+
+  it("keeps narrow readings that do not share the conflicting sense", () => {
+    const therefore = { ...word("W001901", "therefore"), meaningZh: "因此；所以" };
+    const thus = { ...word("W001907", "thus"), meaningZh: "如此" };
+    const accordingly = { ...word("W005021", "accordingly"), meaningZh: "相應地" };
+    const inadequate = { ...word("W006198", "inadequate"), meaningZh: "不適當的" };
+    const naughty = { ...word("W001569", "naughty"), meaningZh: "頑皮的" };
+    expect(pickDistractors(therefore, [thus, accordingly])).toHaveLength(2);
+    expect(pickDistractors(inadequate, [naughty])).toEqual([naughty]);
+  });
 
   it("pins the textbook readings independently of the dictionary display labels", () => {
     const terms = [...unit5.headwords, ...unit5.related].filter(r =>
