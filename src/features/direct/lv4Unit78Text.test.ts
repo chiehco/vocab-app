@@ -33,7 +33,8 @@ for (const [source, count, usage, mapped] of [[source7,118,48,95],[source8,121,5
     expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&!reviewedExample(i))).toBe(true);
     expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
     for (const row of rows.filter(r=>r.officialWordId)) {
-      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(row.word);
+      const canonical = source.unit===7 && row.word==='comic' ? 'comic(s)' : row.word;
+      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(canonical);
     }
   });
   it(`LV4 U${source.unit} resolves all cards after an empty one-fetch installation`, async () => {
