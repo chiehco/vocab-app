@@ -127,6 +127,10 @@ const conflictingLabels = new Map([
   [optionKey("邏輯；邏輯學；推理的方法；推理"), optionKey("推理")],
   [optionKey("殘忍的；野蠻的；不講理的"), optionKey("不講理的")],
   [optionKey("准許進入；入場費；錄用；承認"), optionKey("（常指實際或實體的）進入（非抽象的進入）")],
+  // judgment shares 判斷 with estimate, while estimation only shares 評價 with estimate.
+  [optionKey("裁判；宣告；判決書；判斷；審判"), optionKey("估計；判斷；評價")],
+  // inspired and prominent share 卓越的. The separate eminent reading is still available.
+  [optionKey("受到啟發的；卓越的"), optionKey("卓越的；顯著的；突出的；凸出的")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
@@ -154,9 +158,12 @@ const conflictingLabels = new Map([
   [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
 ]);
 
-function meaningKey(word: WordRecord): string {
+// Keep the label itself and its direct group. Do not follow a second link:
+// two different senses of the same word need not overlap with each other.
+function meaningKeys(word: WordRecord): string[] {
   const label = optionKey(word.meaningZh ?? "");
-  return conflictingLabels.get(label) ?? label;
+  const group = conflictingLabels.get(label);
+  return group ? [label, group] : [label];
 }
 
 function optionForms(word: WordRecord): string[] {
@@ -181,19 +188,19 @@ export function pickDistractors(
   const picked: WordRecord[] = [];
   const usedIds = new Set([target.wordId]);
   const usedForms = new Set(optionForms(target).filter(Boolean));
-  const meanings = new Set([meaningKey(target)]);
+  const meanings = new Set(meaningKeys(target));
 
   // Check at selection time so two candidates in the same shuffle cannot collide.
   function consider(w: WordRecord) {
     if (usedIds.has(w.wordId)) return;
-    const meaning = meaningKey(w);
-    if (!meaning || meanings.has(meaning)) return;
+    const keys = meaningKeys(w);
+    if (!keys[0] || keys.some(key => meanings.has(key))) return;
     const forms = optionForms(w);
     if (!forms[0] || forms.some(form => usedForms.has(form))) return;
     picked.push(w);
     usedIds.add(w.wordId);
     for (const form of forms) if (form) usedForms.add(form);
-    meanings.add(meaning);
+    for (const key of keys) meanings.add(key);
   }
 
   for (const w of preferred) {
