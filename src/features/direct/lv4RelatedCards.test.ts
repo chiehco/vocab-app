@@ -1,0 +1,162 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import proofU02 from '../../../docs/issue60/w1/lv4-u02-related-cards.json';
+import proofU01 from '../../../docs/issue60/w1/lv4-u01-related-cards.json';
+import type { WordRecord } from '../../db/types';
+import { practiceIds } from '../vocabulary/model';
+import { unitsFor } from '../vocabulary/textbookCatalog';
+import { groupWordIds } from './groupScope';
+import { matchImportRows, selectedImportIds } from './groupImport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { templateGroup, unitItems } from './model';
+
+const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const sha = (value: string) => createHash('sha256').update(value).digest('hex');
+const full = 'public/data/v1/words.json';
+const starter = 'public/data/v1/sa-pack.json';
+const entriesU01 = [
+  ['W006121', 'info', 'n.', 'information 的縮寫：消息；資料', 'LI-LV4U01-V050', 1, 'information'],
+  ['W006122', 'illuminating', 'adj.', '有啟發性的', 'LI-LV4U01-V052', 1, 'informative'],
+  ['W006123', 'inspiring', 'adj.', '激勵人心的', 'LI-LV4U01-V053', 1, 'informative'],
+  ['W006124', 'frugality', 'n.', '節儉', 'LI-LV4U01-V054', 2, 'economy'],
+  ['W006125', 'frugal', 'adj.', '節省的', 'LI-LV4U01-V055', 2, 'economical'],
+  ['W006126', 'evidently', 'adv.', '明顯地', 'LI-LV4U01-V056', 3, 'evident'],
+  ['W006127', 'established', 'adj.', '名聲穩固的', 'LI-LV4U01-V059', 3, 'establish'],
+  ['W006128', 'excluding', 'prep.', '不包括（= exclusive of）', 'LI-LV4U01-V063', 3, 'including'],
+  ['W006129', 'conducive', 'adj.', '有益的', 'LI-LV4U01-V071', 5, 'researcher'],
+  ['W006130', 'mentally', 'adv.', '心理上', 'LI-LV4U01-V073', 6, 'physically'],
+  ['W006131', 'laborer', 'n.', '勞動者', 'LI-LV4U01-V079', 7, 'labor'],
+  ['W006132', 'toil', 'n./vi.', '辛苦工作；苦幹', 'LI-LV4U01-V081', 7, 'labor'],
+  ['W006133', 'prolific', 'adj.', '多產的', 'LI-LV4U01-V092', 8, 'productive'],
+  ['W006134', 'acquired', 'adj.', '後天習得的；後天獲得的', 'LI-LV4U01-V095', 8, 'acquire'],
+  ['W006135', 'merely', 'adv.', '僅僅', 'LI-LV4U01-V096', 8, 'mere'],
+  ['W006136', 'convincing', 'adj.', '使人信服的', 'LI-LV4U01-V097', 9, 'persuasive'],
+] as const;
+const entriesU02 = [
+  ['W006138', 'observance', 'n.', '遵守；慶祝', 'LI-LV4U02-V049', 11, 'observation'],
+  ['W006139', 'proceedings', 'n.', '（一系列的）活動／事件；會議紀錄（皆用複數）', 'LI-LV4U02-V051', 11, 'proceed'],
+  ['W006140', 'proceeds', 'n.', '收益（複數）', 'LI-LV4U02-V052', 11, 'proceed'],
+  ['W006145', 'publishing', 'n.', '出版業', 'LI-LV4U02-V074', 14, 'publish'],
+  ['W006146', 'alcoholism', 'n.', '酗酒', 'LI-LV4U02-V076', 14, 'aspect'],
+  ['W006147', 'outdistance', 'vt.', '超越', 'LI-LV4U02-V077', 14, 'aspect'],
+  ['W006148', 'advertising', 'n.', '廣告', 'LI-LV4U02-V080', 15, 'publicity'],
+  ['W006149', 'writings', 'n.', '（文學）作品（複數）', 'LI-LV4U02-V081', 15, 'literature'],
+  ['W006150', 'consistency', 'n.', '一致', 'LI-LV4U02-V084', 16, 'consistent'],
+  ['W006151', 'consistently', 'adv.', '一致地；一向', 'LI-LV4U02-V085', 16, 'consistent'],
+  ['W006152', 'inconsistent', 'adj.', '不一致的', 'LI-LV4U02-V086', 16, 'consistent'],
+  ['W006153', 'self-confidence', 'n.', '自信', 'LI-LV4U02-V092', 17, 'assurance'],
+  ['W006155', 'contributor', 'n.', '捐助者；投稿人', 'LI-LV4U02-V102', 18, 'contribute'],
+  ['W006156', 'broker', 'n.', '經紀人；掮客', 'LI-LV4U02-V103', 18, 'agent'],
+  ['W006157', 'mildew', 'n.', '黴', 'LI-LV4U02-V118', 20, 'atmosphere'],
+  ['W006158', 'immeasurable', 'adj.', '無法測量的', 'LI-LV4U02-V123', 21, 'measurable'],
+  ['W006159', 'occasionally', 'adv.', '偶爾', 'LI-LV4U02-V125', 21, 'occasional'],
+  ['W006160', 'irregular', 'adj.', '不常的', 'LI-LV4U02-V126', 21, 'occasional'],
+] as const;
+
+const cases = [
+  {
+    unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
+    prior: 84, fullCount: 6188, starterCount: 5899,
+    offsets: [48, 49, 49, 49, 49, 49, 51, 54, 61, 62, 67, 68, 78, 80, 80, 80],
+  },
+  {
+    unit: 2, entries: entriesU02, proof: proofU02, restore: beforeCardsU02Text, current: (_: string, raw: string) => raw,
+    prior: 107, fullCount: 6206, starterCount: 5917,
+    offsets: [48, 49, 49, 69, 70, 70, 72, 72, 74, 74, 74, 79, 88, 88, 102, 105, 106, 106],
+  },
+] as const;
+
+for (const { unit, entries, proof, restore, current, prior, fullCount, starterCount, offsets } of cases) {
+  const cache = new Map<string, string>();
+  const text = (path: string) => {
+    if (!cache.has(path)) cache.set(path, current(path, read(path)));
+    return cache.get(path)!;
+  };
+  const words: WordRecord[] = JSON.parse(text(full));
+  const pack = JSON.parse(text(starter));
+  const ids: string[] = entries.map(([id]) => id);
+
+  it(`links the exact U${unit} related entries without changing the textbook readings`, () => {
+    const source = text(`scripts/sources/LV4Unit${unit}.json`);
+    expect(sha(source)).toBe(proof.sourceLfSha256);
+    const { related } = JSON.parse(source);
+    const path = `src/features/direct/curriculumLV4Unit${unit}.json`;
+    const original = JSON.parse(restore(path, text(path)));
+    for (const [id, word, pos, meaning, key, page, parentWord] of entries) {
+      expect(related.filter((r: { word: string }) => r.word === word)).toMatchObject([{
+        word, sourcePage: page, sourcePos: pos, chapterMeaningsZh: meaning, parentWord, officialWordId: null,
+      }]);
+      const rows = original.learningItems.filter((r: { learningItemId: string }) => r.learningItemId === key);
+      expect(rows).toMatchObject([{
+        displayWord: word, sourcePage: page, sensePos: pos, targetMeaningZh: meaning, chapterMeaningsZh: meaning,
+        sourceRole: 'related', lexemeRef: word, officialWordId: null, officialSenseId: null,
+        practiceMode: 'read_only', review: 'source_checked_text_only',
+      }]);
+      Object.assign(rows[0], { lexemeRef: id, officialWordId: id });
+    }
+    expect(JSON.parse(text(path))).toEqual(original);
+    const items = unitItems(unit, 'LV4');
+    expect(items.filter(r => r.sourceRole === 'related' && !r.officialWordId)).toHaveLength(0);
+    expect(practiceIds(items)).toEqual([]);
+    expect(proof.links).toEqual(entries.map(([wordId, word, , , learningItemId, sourcePage]) =>
+      ({ wordId, word, learningItemId, sourcePage })));
+  });
+
+  it(`preserves U${unit} memberships and inserts the additions in textbook order`, () => {
+    const group = groupWordIds(templateGroup(unit, 'LV4'));
+    const { beforeWordIds, afterWordIds } = proof.practiceProjection;
+    expect(beforeWordIds).toHaveLength(prior);
+    const expected = [...beforeWordIds];
+    offsets.forEach((offset, i) => expected.splice(offset + i, 0, ids[i]));
+    expect(group).toEqual(expected);
+    expect(group).toEqual(afterWordIds);
+    expect(new Set(group).size).toBe(prior + entries.length);
+    expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(group);
+    expect(beforeRelatedCardsPracticeIds(unit, group)).toEqual(beforeWordIds);
+    expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeSharedU21PracticeIds(unit, beforeWordIds));
+    for (const id of ids) expect(() => beforeSharedU21PracticeIds(unit, group.filter(x => x !== id))).toThrow('unrecorded');
+    expect(() => beforeSharedU21PracticeIds(unit, [...group, ids[0]])).toThrow('unrecorded');
+  });
+
+  it(`U${unit} keeps exactly one traced draft card in both dictionaries and resolves each import`, () => {
+    const input = entries.map(([, word], i) => ({ word, meaning: '', row: i + 2 }));
+    const old = JSON.parse(restore(starter, text(starter)));
+    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(ids.map(() => 'pending'));
+    for (const list of [words, pack.words] as WordRecord[][]) {
+      expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: 0 });
+      for (const [wordId, word, pos, meaningZh, key] of entries) {
+        expect(list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word))).toMatchObject([{
+          wordId, word, pos, meaningZh, wordVariants: [word], level: 'LV4', status: 'draft',
+          sourceNote: expect.stringContaining(key),
+        }]);
+      }
+    }
+  });
+
+  it(`U${unit} authenticates the five payloads and restores their exact predecessors`, () => {
+    for (const [path, spec] of Object.entries(proof.files)) {
+      const actual = text(path);
+      expect(sha(actual), path).toBe(spec.afterHash);
+      expect(sha(restore(path, actual)), path).toBe(spec.beforeHash);
+      expect(() => restore(path, actual + ' ')).toThrow('drift');
+    }
+  });
+
+  it(`U${unit} matches full and starter metadata to their current records`, () => {
+    const meta = JSON.parse(text('public/data/v1/meta.json'));
+    const digest = createHash('sha256');
+    for (const name of ['words', 'senses', 'examples', 'relations', 'morphemes', 'notes', 'exam_priority', 'hooks', 'media']) {
+      digest.update(text('public/data/v1/' + name + '.json'));
+    }
+    expect(words).toHaveLength(fullCount);
+    expect(meta.counts.words).toBe(words.length);
+    expect(meta.wordsHash).toBe(sha(text(full)));
+    expect(meta.contentHash).toBe(digest.digest('hex'));
+    const { meta: compact, ...datasets } = pack;
+    expect(pack.words).toHaveLength(starterCount);
+    expect(compact.counts.words).toBe(pack.words.length);
+    expect(compact.wordsHash).toBe('sa:' + sha(JSON.stringify(pack.words)));
+    expect(compact.contentHash).toBe('sa:' + sha(JSON.stringify({ sourceHash: meta.contentHash, datasets })));
+  });
+}

@@ -54,7 +54,9 @@ RELATED_U14=('docs/issue60/w1/lv4-u14-related.json','cf98366f1fe97e97e7aab90c57f
 RELATED_LINKS=[(RELATED_U14,14),(RELATED_U09,9),(RELATED_U08,8),(RELATED_U02,2),(RELATED_U07,7)]
 LAYERS[:0]=[layer for layer,_ in RELATED_LINKS]
 CARDS_U01=('docs/issue60/w1/lv4-u01-related-cards.json','f94b8b03e439b6949c84c981bc4d4d598989e32b96a650ac341c414e6a9e7a1d')
-LAYERS.insert(0,CARDS_U01)
+CARDS_U02=('docs/issue60/w1/lv4-u02-related-cards.json','53b8cabc5a2ddab46bb4bc521643df3529228b17fed8462a1effda718c44b3eb')
+RELATED_CARDS=[(CARDS_U02,2),(CARDS_U01,1)]
+LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

@@ -1,3 +1,4 @@
+import cardsU02 from '../../../docs/issue60/w1/lv4-u02-related-cards.json';
 import cardsU01 from '../../../docs/issue60/w1/lv4-u01-related-cards.json';
 import relatedU14 from '../../../docs/issue60/w1/lv4-u14-related.json';
 import relatedU09 from '../../../docs/issue60/w1/lv4-u09-related.json';
@@ -133,7 +134,9 @@ const relatedU08Pin='20f8f0fc9f3e16864a71f58f37bc75e84ee16de3ca672c60bc9b26bfc27
 const relatedU09Pin='c8db54fe52232061e0de0f3cff0651f4d8bc79d7ca64f0f3f174ab3aaf9b02e9';
 const relatedU14Pin='cf98366f1fe97e97e7aab90c57fff58ca783e195053e0f6a782e2331d955a991';
 const cardsU01Pin='f94b8b03e439b6949c84c981bc4d4d598989e32b96a650ac341c414e6a9e7a1d';
-const layers=[{unit:51,manifest:cardsU01,pin:cardsU01Pin},
+const cardsU02Pin='53b8cabc5a2ddab46bb4bc521643df3529228b17fed8462a1effda718c44b3eb';
+const layers=[{unit:52,manifest:cardsU02,pin:cardsU02Pin},
+ {unit:51,manifest:cardsU01,pin:cardsU01Pin},
  {unit:50,manifest:relatedU14,pin:relatedU14Pin},
  {unit:49,manifest:relatedU09,pin:relatedU09Pin},
  {unit:48,manifest:relatedU08,pin:relatedU08Pin},
@@ -333,6 +336,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeCardsU02Text(path:string,text:string):string{
+ return beforeIncrement(path,text,51);
+}
 export function beforeCardsU01Text(path:string,text:string):string{
  return beforeIncrement(path,text,50);
 }
@@ -448,10 +454,13 @@ const relatedLinks = [
  [relatedU08,relatedU08Pin],
  [relatedU09,relatedU09Pin],
  [relatedU14,relatedU14Pin],
+] as const;
+const relatedCards = [
  [cardsU01,cardsU01Pin],
+ [cardsU02,cardsU02Pin],
 ] as const;
 function linkLayersFor(unit:number){
- const entries=[...headwordLinks,...relatedLinks].filter(([layer])=>layer.unit===unit);
+ const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
  let previous:readonly string[]|undefined;
  for(const [layer,pin] of entries){
   assert.equal(hash(JSON.stringify(layer)),pin,'LV4 link proof drift');
@@ -466,9 +475,18 @@ function linkLayersFor(unit:number){
  }
  return entries;
 }
+export function beforeRelatedCardsPracticeIds(unit:number,ids:readonly string[]):string[]{
+ for(const [layer] of linkLayersFor(unit).reverse()){
+  if(!relatedCards.some(([card])=>card===layer))continue;
+  const {beforeWordIds,afterWordIds}=layer.practiceProjection;
+  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+  ids=beforeWordIds;
+ }
+ return [...ids];
+}
 export function beforeRelatedPracticeIds(unit:number,ids:readonly string[]):string[]{
- const entry=linkLayersFor(unit).at(-1);
- assert.ok(entry && relatedLinks.some(([layer])=>layer===entry[0]),'missing related link proof');
+ const entry=linkLayersFor(unit).reverse().find(([layer])=>relatedLinks.some(([link])=>link===layer));
+ assert.ok(entry,'missing related link proof');
  const {beforeWordIds,afterWordIds}=entry[0].practiceProjection;
  if(JSON.stringify(ids)!==JSON.stringify(beforeWordIds)){
   assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');

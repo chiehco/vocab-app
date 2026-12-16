@@ -10,7 +10,8 @@ CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
 CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
 def before_december_mapping(path,raw):
-    raw=fixture.project_layer(ROOT,path,raw,*fixture.CARDS_U01)
+    for layer,_ in fixture.RELATED_CARDS:
+        raw=fixture.project_layer(ROOT,path,raw,*layer)
     for layer,_ in fixture.RELATED_LINKS:
         raw=fixture.project_layer(ROOT,path,raw,*layer)
     for name,pin in (fixture.HEADWORDS_U16,fixture.HEADWORDS_U15,fixture.HEADWORDS_U14,fixture.HEADWORDS_U13,fixture.HEADWORDS_U12,fixture.HEADWORDS_U11,fixture.HEADWORDS_U10,fixture.HEADWORDS_U09,fixture.ISOLATED_U08,fixture.HEADWORDS_U05,fixture.HEADWORDS_U04,fixture.EMBARRASSING_U03,fixture.NYLON_U24,fixture.HEADWORDS_U23,fixture.DISGUSTING_U22,fixture.PAGE228_U21,fixture.AVENGE_U23,fixture.SHARED_U21,(CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)):
@@ -36,6 +37,8 @@ class NextPartialProjectionTests(unittest.TestCase):
                 spec=proof['files'][path]
                 original=(ROOT/path).read_bytes()
                 current=original.replace(b'\r\n',b'\n')
+                for layer,_ in fixture.RELATED_CARDS:
+                    current=fixture.project_layer(ROOT,path,current,*layer)
                 self.assertEqual(hashlib.sha256(current).hexdigest(),spec['afterHash'])
                 prior=fixture.project_layer(ROOT,path,current,name,pin)
                 self.assertEqual(hashlib.sha256(prior).hexdigest(),spec['beforeHash'])
@@ -46,8 +49,11 @@ class NextPartialProjectionTests(unittest.TestCase):
 
     def test_increments_have_exact_current_and_prior_bytes(self):
         increments=[(fixture.HEADWORDS_U16,16),(fixture.HEADWORDS_U15,15),(fixture.HEADWORDS_U14,14),(fixture.HEADWORDS_U13,13),(fixture.HEADWORDS_U12,12),(fixture.HEADWORDS_U11,11),(fixture.HEADWORDS_U10,10),(fixture.HEADWORDS_U09,9),(fixture.ISOLATED_U08,8),(fixture.HEADWORDS_U05,5),(fixture.HEADWORDS_U04,4),(fixture.EMBARRASSING_U03,3),(fixture.NYLON_U24,24),(fixture.HEADWORDS_U23,23),(fixture.DISGUSTING_U22,22),(fixture.PAGE228_U21,21),(fixture.AVENGE_U23,23)]
-        self.check_increment(fixture.CARDS_U01,1)
-        successors=[fixture.CARDS_U01]+[layer for layer,_ in fixture.RELATED_LINKS]
+        successors=[]
+        for layer,unit in fixture.RELATED_CARDS:
+            self.check_increment(layer,unit,successors)
+            successors.append(layer)
+        successors.extend(layer for layer,_ in fixture.RELATED_LINKS)
         for layer,unit in increments:
             self.check_increment(layer,unit,successors)
             successors.append(layer)
