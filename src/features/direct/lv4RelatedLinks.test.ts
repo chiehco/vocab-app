@@ -4,11 +4,15 @@ import { expect, it } from 'vitest';
 import relatedU02 from '../../../docs/issue60/w1/lv4-u02-related.json';
 import relatedU07 from '../../../docs/issue60/w1/lv4-u07-related.json';
 import relatedU08 from '../../../docs/issue60/w1/lv4-u08-related.json';
+import relatedU09 from '../../../docs/issue60/w1/lv4-u09-related.json';
 import type { WordRecord } from '../../db/types';
 import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
-import { beforeRelatedU02Text, beforeRelatedU07Text, beforeRelatedU08Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import {
+  beforeRelatedU02Text, beforeRelatedU07Text, beforeRelatedU08Text, beforeRelatedU09Text,
+  beforeRelatedPracticeIds, beforeSharedU21PracticeIds,
+} from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -35,7 +39,25 @@ const cases = [
       ['LI-LV4U08-V092', 85, 'definitely', 'absolutely', 'adv.', '絕對地', 'W006278', 81],
     ],
   },
+  {
+    unit: 9, proof: relatedU09, restore: beforeRelatedU09Text, priorCount: 95, unlinked: 21,
+    entries: [
+      ['LI-LV4U09-V049', 91, 'continuous', 'endless', 'adj.', '不停的', 'W006290', 48],
+    ],
+  },
 ] as const;
+
+it('keeps the second U09 occurrence under permanent outside the continuous mapping', () => {
+  const { related } = JSON.parse(read('scripts/sources/LV4Unit9.json'));
+  expect(related.filter((r: { word: string }) => r.word === 'endless')).toMatchObject([
+    { sourcePage: 91, parentWord: 'continuous', chapterMeaningsZh: '不停的', officialWordId: null },
+    { sourcePage: 97, parentWord: 'permanent', chapterMeaningsZh: '無盡的', officialWordId: null },
+  ]);
+  expect(unitItems(9, 'LV4').filter(r => r.displayWord === 'endless')).toMatchObject([
+    { learningItemId: 'LI-LV4U09-V049', sourcePage: 91, lexemeRef: 'W006290', officialWordId: 'W006290' },
+    { learningItemId: 'LI-LV4U09-V091', sourcePage: 97, lexemeRef: 'endless', officialWordId: null },
+  ]);
+});
 
 for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
   const path = `src/features/direct/curriculumLV4Unit${unit}.json`;
@@ -51,7 +73,8 @@ for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
     const { related } = JSON.parse(source);
     const expected = JSON.parse(restore(path, current));
     for (const [learningItemId, sourcePage, parentWord, word, pos, meaningZh, wordId] of entries) {
-      expect(related.filter((r: { word: string }) => r.word === word)).toMatchObject([{
+      expect(related.filter((r: { word: string; sourcePage: number }) =>
+        r.word === word && r.sourcePage === sourcePage)).toMatchObject([{
         word, sourcePage, parentWord, sourcePos: pos, chapterMeaningsZh: meaningZh, officialWordId: null,
       }]);
       for (const list of [words, starter]) {
