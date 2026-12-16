@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
 import proofU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
 import proofU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
 import proofU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
@@ -22,7 +23,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeCardsU21Text, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -405,6 +406,28 @@ const entriesU16 = [
   ['W006510', 'suspiciously', 'adv.', '可疑地；鬼鬼祟祟地；懷疑地', 'LI-LV4U16-V120', 182, 'suspicious'],
 ] as const;
 
+const entriesU21 = [
+  ['W006523', 'wreckage', 'n.', '殘骸', 'LI-LV4U21-V047', 225, 'wreck'],
+  ['W006524', 'shipwreck', 'n.', '船難；海難', 'LI-LV4U21-V050', 225, 'wreck'],
+  ['W006526', 'sorceress', 'n.', '女術士；女魔法師', 'LI-LV4U21-V055', 225, 'witch'],
+  ['W006527', 'sorcerer', 'n.', '男術士；男魔法師', 'LI-LV4U21-V057', 225, 'wizard'],
+  ['W006528', 'cloak', 'n.', '披風；斗篷', 'LI-LV4U21-V058', 225, 'wizard'],
+  ['W006529', 'praiseworthy', 'a.', '值得稱讚的', 'LI-LV4U21-V062', 226, 'admirable'],
+  ['W006530', 'toupee', 'n.', '（男士用的）假髮', 'LI-LV4U21-V068', 227, 'bald'],
+  ['W006531', 'broken', 'a.', '破損的', 'LI-LV4U21-V070', 228, 'broke'],
+  ['W006532', 'biologist', 'n.', '生物學家', 'LI-LV4U21-V074', 228, 'biology'],
+  ['W006533', 'precipice', 'n.', '斷崖', 'LI-LV4U21-V076', 230, 'cliff'],
+  ['W006534', 'politeness', 'n.', '禮貌', 'LI-LV4U21-V082', 231, 'courtesy'],
+  ['W006535', 'thorny', 'a.', '棘手的', 'LI-LV4U21-V083', 231, 'troublesome'],
+  ['W006537', 'dodgeball', 'n.', '躲避球', 'LI-LV4U21-V088', 232, 'dodge'],
+  ['W006538', 'wording', 'n.', '措詞', 'LI-LV4U21-V090', 232, 'ambiguous'],
+  ['W006541', 'burglary', 'n.', '盜竊', 'LI-LV4U21-V094', 233, 'burglar'],
+  ['W006542', 'burglarize', 'vt.', '破門盜竊', 'LI-LV4U21-V095', 233, 'burglar'],
+  ['W006543', 'vulgar', 'a.', '粗俗的；下流的', 'LI-LV4U21-V099', 233, 'coarse'],
+  ['W006544', 'waters', 'n.', '（某個國家的）水域（恆用複數）', 'LI-LV4U21-V102', 233, 'radar'],
+  ['W006545', 'intuitive', 'a.', '直覺的', 'LI-LV4U21-V103', 233, 'intuition'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -486,6 +509,11 @@ const cases = [
     prior: 97, fullCount: 6491, starterCount: 6202,
     offsets: [48, 49, 49, 49, 49, 51, 53, 54, 54, 56, 58, 62, 62, 65, 70, 72, 72, 78, 78, 89, 92, 93],
   },
+  {
+    unit: 21, entries: entriesU21, proof: proofU21, restore: beforeCardsU21Text, current: (_: string, raw: string) => raw,
+    prior: 79, fullCount: 6510, starterCount: 6221,
+    offsets: [45, 47, 50, 51, 51, 54, 58, 59, 62, 63, 67, 67, 70, 71, 71, 71, 74, 76, 76],
+  },
 ] as const;
 
 for (const { unit, entries, proof, restore, current, prior, fullCount, starterCount, offsets } of cases) {
@@ -527,6 +555,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       12: ['unusual', 'virtuous'],
       13: ['devoted'],
       16: ['accomplished'],
+      21: ['extreme sadness', 'bacterium', 'congratulations', 'wholesaler', 'sugar cane', 'sugarcane', 'cane sugar'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {

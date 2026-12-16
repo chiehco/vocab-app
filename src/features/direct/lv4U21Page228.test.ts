@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { matchImportRows, selectedImportIds } from './groupImport';
 import { groupWordIds } from './groupScope';
-import { beforeDisgustingU22Text, beforePage228PracticeIds, beforePage228Text } from './lv4Published.testSupport';
+import { beforeDisgustingU22Text, beforePage228PracticeIds, beforeRelatedCardsPracticeIds, beforePage228Text } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeDisgustingU22Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -40,13 +40,14 @@ it('connects exactly two unnumbered entries without releasing questions or sense
 });
 
 it('keeps all prior cards in order, including just one shared witch/wizard card', () => {
-  const ids = groupWordIds(templateGroup(21, 'LV4'));
+  const latest = groupWordIds(templateGroup(21, 'LV4'));
+  const ids = beforeRelatedCardsPracticeIds(21, latest);
   const { beforeWordIds, afterWordIds } = proof.practiceProjection;
   expect(beforeWordIds).toHaveLength(77);
   expect(ids).toEqual([...beforeWordIds.slice(0, 15), 'W006521', 'W003113', 'W006522', ...beforeWordIds.slice(16)]);
   expect(ids.filter(id => id === 'W004001')).toHaveLength(1);
   expect(ids).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 21)!.wordIds).toEqual(ids);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 21)!.wordIds).toEqual(latest);
   expect(beforePage228PracticeIds(ids)).toEqual(beforeWordIds);
   for (const omit of ['W006521', 'W003113', 'W006522']) {
     expect(() => beforePage228PracticeIds(ids.filter(id => id !== omit))).toThrow('unrecorded');
