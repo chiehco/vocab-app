@@ -12,6 +12,42 @@ for (const file of ["words", "sa-pack"]) {
     const rows: WordRecord[] = file === "words" ? data : data.words;
     const byId = new Map(rows.map(row => [row.wordId, row]));
 
+    it("excludes the LV3 readings in both directions, including preferred options", () => {
+      const groups = [
+        [["W002081", "besides"], ["W003439", "furthermore"], ["W003658", "moreover"]],
+        [["W002226", "decorate"], ["W003260", "decoration"]],
+        [["W002727", "request"], ["W006025", "require"]],
+        [["W002448", "investigate"], ["W003570", "investigation"]],
+        [["W002069", "barely"], ["W001427", "hardly"], ["W003878", "scarcely"]],
+        [["W002956", "vanish"], ["W001260", "disappear"]],
+        [["W002971", "vivid"], ["W002501", "lively"]],
+        [["W005784", "roam"], ["W005881", "stroll"]],
+        [["W006048", "amazement"], ["W006072", "astonishment"]],
+        [["W002439", "inn"], ["W000413", "hotel"]],
+        [["W002432", "indoor"], ["W002433", "indoors"]],
+        [["W002451", "jail"], ["W001674", "prison"]],
+        [["W002513", "luggage"], ["W002063", "baggage"]],
+        [["W002574", "necktie"], ["W000892", "tie"]],
+        [["W002658", "pollute"], ["W002659", "pollution"]],
+        [["W002379", "hairdresser"], ["W001072", "barber"]],
+      ];
+      let comparisons = 0;
+      for (const group of groups) {
+        const cards = group.map(([id, spelling]) => {
+          const card = byId.get(id)!;
+          expect(card.word).toBe(spelling);
+          return card;
+        });
+        for (const target of cards) {
+          const peers = cards.filter(card => card !== target);
+          expect(pickDistractors(target, peers)).toEqual([]);
+          expect(pickDistractors(target, [], 3, peers)).toEqual([]);
+          comparisons += peers.length;
+        }
+      }
+      expect(comparisons).toBe(40);
+    });
+
     it("excludes overlapping U05 choices using the actual cross-level labels", () => {
       const group = [
         ["W001901", "therefore"], ["W001907", "thus"], ["W004436", "hence"],
