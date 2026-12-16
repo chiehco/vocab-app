@@ -69,6 +69,8 @@ RELATED_CARDS=[(CARDS_U12,12),(CARDS_U11,11),(CARDS_U10,10),(CARDS_U09,9),(CARDS
 LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
 PLURAL_U05=('docs/issue60/w1/lv4-u05-circumstances.json','e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62')
 LAYERS.insert(0,PLURAL_U05)
+PLURAL_U12=('docs/issue60/w1/lv4-u12-manners.json','6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf99651857')
+LAYERS.insert(0,PLURAL_U12)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
