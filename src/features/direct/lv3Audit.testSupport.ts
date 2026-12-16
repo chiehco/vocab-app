@@ -3251,7 +3251,10 @@ function rowsAtCheckpoint<T>({later}:ReturnType<typeof checkpoint>,dataset:strin
  // still require a copy before the in-place LV3 inverse.
  const projected=beforeLV4Rows(name,value);
  let copy=projected===value?structuredClone(value):projected;
- for(const x of [...later].reverse())if(!isMigration(x.manifest))copy=reverseRows(x.manifest,name,copy,options.allowMissing??false);
+ // This private array only undergoes indexed replacements. Keep the
+ // lookup in sync across units and discard it with this projection.
+ const lookup=rowLookup();
+ for(const x of [...later].reverse())if(!isMigration(x.manifest))copy=reverseRows(x.manifest,name,copy,options.allowMissing??false,false,lookup);
  return copy;
 }
 export function lv3AfterUnit1Rows<T>(dataset:string,value:T,options:{allowMissing?:boolean}={}):T {
