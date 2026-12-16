@@ -274,6 +274,27 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("（形容詞）有價值的；可敬的；值得的；（另有名詞用法，常帶詼諧）傑出人物"), optionKey("有報酬的；值得的")],
   // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.
   [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
+  // U16 pp. 173–179: attractive is 迷人的 in print and includes 有魅力的 on the card.
+  [optionKey("（名詞）種類；方式；品質；態度；（動詞）整理；分類"), optionKey("分類")],
+  [optionKey("種類；類項；分類"), optionKey("分類")],
+  [optionKey("分類；分級；分粒"), optionKey("分類")],
+  [optionKey("分類；歸類；分等；分級"), optionKey("分類")],
+  [optionKey("將……分類"), optionKey("分類")],
+  [optionKey("崩潰；倒塌；虛脫；瓦解"), optionKey("倒塌")],
+  [optionKey("人造的；假的；非原地產的；人工的"), optionKey("人造的")],
+  [optionKey("合成物質；綜合(性)的；人造的；合成的"), optionKey("人造的")],
+  [optionKey("努力；成就"), optionKey("流汗；努力")],
+  [optionKey("（名詞）鬥爭；努力；奮鬥；掙扎；難事；（動詞）努力；奮鬥；掙扎"), optionKey("流汗；努力")],
+  [optionKey("勞動；努力；工作；勞工"), optionKey("流汗；努力")],
+  [optionKey("努力；奮鬥；鬥爭"), optionKey("流汗；努力")],
+  [optionKey("努力；盡力"), optionKey("流汗；努力")],
+  [optionKey("（動詞）處罰；懲罰；嚴厲對待；（相關名詞 punishment）刑罰；罰"), optionKey("懲罰")],
+  [optionKey("訓練；紀律；懲罰"), optionKey("懲罰")],
+  [optionKey("處罰；懲罰；嚴厲對待；刑罰；罰"), optionKey("懲罰")],
+  [optionKey("鬆緊帶；橡皮筋；有彈性的；能伸縮的"), optionKey("橡皮筋")],
+  [optionKey("富有魅力的；迷人的"), optionKey("迷人的")],
+  [optionKey("吸引人的；有魅力的；有吸引力的；有迷惑力的"), optionKey("迷人的")],
+  [optionKey("有魅力的"), optionKey("迷人的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.
