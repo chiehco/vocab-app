@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU04 from '../../../docs/issue60/w1/lv4-u04-related-cards.json';
 import proofU03 from '../../../docs/issue60/w1/lv4-u03-related-cards.json';
 import proofU02 from '../../../docs/issue60/w1/lv4-u02-related-cards.json';
 import proofU01 from '../../../docs/issue60/w1/lv4-u01-related-cards.json';
@@ -9,7 +10,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -71,6 +72,24 @@ const entriesU03 = [
   ['W006176', 'motivated', 'adj.', '有動機的；積極的', 'LI-LV4U03-V103', 31, 'ambitious'],
 ] as const;
 
+const entriesU04 = [
+  ['W006180', 'basically', 'adv.', '基本上', 'LI-LV4U04-V057', 34, 'essentially'],
+  ['W006181', 'fundamentally', 'adv.', '基本上', 'LI-LV4U04-V058', 34, 'essentially'],
+  ['W006182', 'adept', 'adj.', '熟練的', 'LI-LV4U04-V065', 34, 'accomplished'],
+  ['W006183', 'proficient', 'adj.', '精通的', 'LI-LV4U04-V066', 34, 'accomplished'],
+  ['W006184', 'intentionally', 'adv.', '有意地；故意地', 'LI-LV4U04-V069', 35, 'intention'],
+  ['W006185', 'submerge', 'vi.', '沉入', 'LI-LV4U04-V071', 35, 'emerge'],
+  ['W006186', 'thinker', 'n.', '思想家', 'LI-LV4U04-V079', 36, 'philosopher'],
+  ['W006187', 'introverted', 'adj.', '內向的', 'LI-LV4U04-V083', 36, 'contrast'],
+  ['W006188', 'extroverted', 'adj.', '外向的', 'LI-LV4U04-V084', 36, 'contrast'],
+  ['W006189', 'companionship', 'n.', '友誼（不可數）', 'LI-LV4U04-V086', 37, 'companion'],
+  ['W006190', 'schoolwork', 'n.', '課堂作業', 'LI-LV4U04-V090', 38, 'assignment'],
+  ['W006191', 'cadet', 'n.', '軍校生', 'LI-LV4U04-V093', 38, 'assign'],
+  ['W006192', 'preservative', 'adj./n.', '防腐的；保存的；防腐劑', 'LI-LV4U04-V095', 39, 'preservation'],
+  ['W006193', 'pastor', 'n.', '牧師', 'LI-LV4U04-V121', 42, 'minister'],
+  ['W006194', 'potentially', 'adv.', '潛在地', 'LI-LV4U04-V122', 42, 'potential'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -83,9 +102,14 @@ const cases = [
     offsets: [48, 49, 49, 69, 70, 70, 72, 72, 74, 74, 74, 79, 88, 88, 102, 105, 106, 106],
   },
   {
-    unit: 3, entries: entriesU03, proof: proofU03, restore: beforeCardsU03Text, current: (_: string, raw: string) => raw,
+    unit: 3, entries: entriesU03, proof: proofU03, restore: beforeCardsU03Text, current: beforeCardsU04Text,
     prior: 92, fullCount: 6219, starterCount: 5930,
     offsets: [58, 58, 69, 71, 72, 73, 77, 86, 86, 89, 89, 89, 89],
+  },
+  {
+    unit: 4, entries: entriesU04, proof: proofU04, restore: beforeCardsU04Text, current: (_: string, raw: string) => raw,
+    prior: 108, fullCount: 6234, starterCount: 5945,
+    offsets: [56, 56, 62, 62, 64, 65, 72, 75, 75, 76, 79, 81, 82, 107, 107],
   },
 ] as const;
 
