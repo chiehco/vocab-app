@@ -202,7 +202,7 @@ const notwithstandingU05Pin='7c4c911d8eba963afc6dbbb77427f852c1113039f343072712d
 const endlessU09Pin='0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173';
 const supplementsU19Pin='ba5e9bb382377901f1bbbd22be0ee264e0dba5485594b81eac74f94aaadbe064';
 const layers=[
- {unit:86,manifest:lv3ExistingCards,pin:'e28dccad163373c3cf0c05a690a927c37786a3339fa26815a92298a0f0a66a4c'},
+ {unit:86,manifest:lv3ExistingCards,pin:'e68ef733266e99371b172802f2eef811d73b97a3e05252aa01e218324671b130'},
  {unit:85,manifest:lv3U03Cards,pin:'2aff59a77207c78f4281dfabe4a8bc9dbf5ad5fbc87da1bc752e4344293fc271'},
  {unit:84,manifest:supplementsU19,pin:supplementsU19Pin},
  {unit:83,manifest:endlessU09,pin:endlessU09Pin},

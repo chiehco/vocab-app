@@ -12,6 +12,32 @@
       "photoSha256": "b22e6897a96a7e35b422c00f2544fba58968d385b14f2bb3178fbc7aa51b971e",
       "lv4Unit": 2,
       "lv4Page": 21
+    },
+    {
+      "unit": 7,
+      "page": 63,
+      "word": "charming",
+      "wordId": "W006506",
+      "item": "LI-LV3U07-V048",
+      "pos": "adj.",
+      "meaning": "迷人的",
+      "sourceSha256": "6382eda65497a2ed77f755ab6577e2139ad511de34cd3ca2a3f63435ef677e6a",
+      "photoSha256": "5e92c5b94ebf2d8f61d2fc190ab3f3454c42bb274763ecc16908af65558a6be6",
+      "lv4Unit": 16,
+      "lv4Page": 179
+    },
+    {
+      "unit": 16,
+      "page": 164,
+      "word": "charming",
+      "wordId": "W006506",
+      "item": "LI-LV3U16-V007",
+      "pos": "adj.",
+      "meaning": "迷人的",
+      "sourceSha256": "5b4a44db190faed3c33c610835d78bec57ca0eaa512da864e0a2fe8172702cc2",
+      "photoSha256": "b3ab559d1a7f551ef410309dd6024ebcbe09c3e690cbb8a13bcce83d14cba4cc",
+      "lv4Unit": 16,
+      "lv4Page": 179
     }
   ],
   "files": {
@@ -36,6 +62,54 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006159"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit7.json": {
+      "beforeHash": "5f69e130e4c37dfa45ba7aa926081fd396e35a8ee1ed97d2e0522ad25841ce8c",
+      "afterHash": "d8af866bcfe50fd99a05d6b40f3577aa31f88e9057708831bcb0e8c398ab7d0f",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U07-V048"
+          },
+          "field": "lexemeRef",
+          "before": "charming",
+          "after": "W006506"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U07-V048"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006506"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit16.json": {
+      "beforeHash": "c1b15bc3318bf783bf7e09b9aae6caf8f706db1e92fb13f944c0ec9cea2d7f86",
+      "afterHash": "4d6c56f9df3acad7b87728b5eb95a3bcbc723b4295cbf36b16820f518da8387d",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U16-V007"
+          },
+          "field": "lexemeRef",
+          "before": "charming",
+          "after": "W006506"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U16-V007"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006506"
         }
       ]
     }

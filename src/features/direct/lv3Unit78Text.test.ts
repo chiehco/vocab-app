@@ -38,7 +38,7 @@ function originalU8Items() {
 }
 
 for (const [source, count, usageCount, mappedCount] of [
-  [source7, 100, 53, 84], [source8, 98, 49, 81],
+  [source7, 100, 53, 85], [source8, 98, 49, 81],
 ] as const) {
   const unit = findUnit(source.unit, 'LV3')!;
   const vocabulary = unit.items.filter(i => i.kind === 'vocabulary');
@@ -55,8 +55,11 @@ for (const [source, count, usageCount, mappedCount] of [
       expect(originalItems.filter(i => i.kind === 'grammar').map(i => [i.pattern, i.sourcePage]))
         .toEqual(source.usage.map(i => [i.label, i.sourcePage]));
       expect(new Set(unit.items.map(i => i.learningItemId)).size).toBe(count + usageCount);
-      expect(vocabulary.filter(i => !i.officialWordId).map(i => i.displayWord))
-        .toEqual(rows.filter(i => !i.officialWordId).map(i => i.word));
+      const printedGaps = rows.filter(i => !i.officialWordId).map(i => i.word);
+      expect(originalItems.filter(i => i.kind === 'vocabulary' && !i.officialWordId).map(i => i.displayWord))
+        .toEqual(printedGaps);
+      const remaining = source.unit === 7 ? printedGaps.filter(word => word !== 'charming') : printedGaps;
+      expect(vocabulary.filter(i => !i.officialWordId).map(i => i.displayWord)).toEqual(remaining);
     });
 
     it('keeps original dictionary identity, explicit variants and meaning provenance', () => {
@@ -64,7 +67,13 @@ for (const [source, count, usageCount, mappedCount] of [
         .filter(i => i.kind === 'vocabulary');
       for (const [index, row] of rows.entries()) {
         const item = vocabulary[index];
-        expect(item.officialWordId).toBe(row.officialWordId);
+        if (item.learningItemId === 'LI-LV3U07-V048') {
+          expect(row).toMatchObject({ word: 'charming', sourcePage: 63, officialWordId: null });
+          expect(originalVocabulary[index].officialWordId).toBeNull();
+          expect(item.officialWordId).toBe('W006506');
+        } else {
+          expect(item.officialWordId).toBe(row.officialWordId);
+        }
         if (!row.officialWordId) continue;
         const official = pack.words.find(w => w.wordId === row.officialWordId)!;
         expect(official.word).toBe(row.officialWord);
