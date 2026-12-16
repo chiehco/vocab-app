@@ -73,11 +73,14 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("示範；實證；示教；實物教授"), optionKey("試聽帶；示範（是 demonstration 的簡寫）")],
   [optionKey("競爭者；爭辯者"), optionKey("競爭者")],
   [optionKey("不合適的"), optionKey("不適當的")],
-  // U05 pp. 45–50. These full dictionary labels share the same first translation.
+  // U05 pp. 45–50. The shared sense can appear inside a longer cross-level label.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
+  [optionKey("如此；因此；到如此程度"), optionKey("因此")],
+  [optionKey("相應地；因此；於是"), optionKey("因此")],
   [optionKey("最後；終於"), optionKey("最後")],
   [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  [optionKey("頑皮的；沒規矩的；不適當的；下流的"), optionKey("不適當的")],
   // U06 pp. 56, 59, 64 and 66. Keep full dictionary labels distinct from printed glosses.
   [optionKey("加強的；內涵的；集中的；加強器"), optionKey("集中的")],
   [optionKey("大量地；很多地；大半地"), optionKey("主要地")],
