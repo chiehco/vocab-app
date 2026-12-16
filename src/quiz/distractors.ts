@@ -36,6 +36,10 @@ const conflictingLabels = new Map([
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
+  // U14 p. 150 gives both verbs 吹牛. U16 pp. 178–179 uses both as headwords.
+  [optionKey("吹牛；自誇；誇口說；自恃有"), optionKey("吹牛")],
+  // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.
+  [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.

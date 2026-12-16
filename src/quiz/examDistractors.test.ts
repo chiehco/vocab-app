@@ -6,6 +6,9 @@ import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
 import unit12 from "../../scripts/sources/LV4Unit12.json";
+import unit14 from "../../scripts/sources/LV4Unit14.json";
+import unit15 from "../../scripts/sources/LV4Unit15.json";
+import unit16 from "../../scripts/sources/LV4Unit16.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
@@ -164,7 +167,30 @@ describe("LV4 related choices", () => {
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
     ["absolutely", "絕對地", "definitely", "絕對；非常", "非常"],
+    ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
+    ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("retains the shared U14 translation and the two U16 entries", () => {
+    for (const word of ["brag", "boast"]) {
+      expect(unit14.related.find(r => r.word === word && r.parentWord === "exaggerate"))
+        .toMatchObject({ sourcePage: 150, sourcePos: "vi.", chapterMeaningsZh: "吹牛" });
+    }
+    expect(unit16.headwords.find(r => r.word === "boast")).toMatchObject({
+      sourcePage: 178, chapterMeaningsZh: "自誇；以擁有……而自豪；引以為榮的事物",
+    });
+    expect(unit16.headwords.find(r => r.word === "brag")).toMatchObject({
+      sourcePage: 179, chapterMeaningsZh: "自誇；吹噓；吹噓說",
+    });
+  });
+
+  it("retains the narrower repetitive reading alongside repeated on U15 p. 166", () => {
+    expect(unit15.headwords.filter(r => ["repetitive", "repeated"].includes(r.word))
+      .map(r => [r.word, r.sourcePage, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      ["repetitive", 166, "adj.", "（工作、動作等以乏味方式）重複的"],
+      ["repeated", 166, "adj.", "重複的；屢次的"],
+    ]);
+  });
 
   it("keeps the U08 adverb labels distinct from the broader U12 textbook gloss", () => {
     expect(unit8.headwords.find(r => r.word === "definitely")).toMatchObject({
