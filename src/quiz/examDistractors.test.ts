@@ -52,6 +52,73 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
   };
 }
 
+describe("LV4 U23 verb choices", () => {
+  const verb = (id: string, value: string, pos = "v.") => ({
+    ...word(id, value, "LV4"), pos, posAll: pos.split("/"),
+  });
+  const avenge = { ...verb("W006576", "avenge", "vt."), meaningZh: "報仇" };
+  const revenge = { ...verb("W003860", "revenge", "n./v."), meaningZh: "報仇；復仇；報復" };
+  const others = [verb("A", "build"), verb("B", "carry"), verb("C", "write")];
+  const noun = word("N", "handwriting", "LV4");
+
+  it("keeps the printed labels distinct from the dictionary labels", () => {
+    expect(unit23.headwords.filter(w => w.sourcePage === 248 && ["avenge", "revenge"].includes(w.word))
+      .map(w => [w.word, w.sourcePos, w.chapterMeaningsZh])).toEqual([
+      ["revenge", "n./vt.", "報復；為……報仇"],
+      ["avenge", "vt.", "報仇"],
+    ]);
+  });
+
+  it.each([avenge, verb("W006185", "submerge", "vi.")])(
+    "prefers three verbs for $word before falling back to nouns", target => {
+      // Keep the noun first if the picker falls through to the unrestricted tier.
+      const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+      try {
+        expect(pickDistractors(target, [noun, ...others])).toEqual(others);
+        expect(pickDistractors(others[0], [noun, target], 1)).toEqual([target]);
+      } finally {
+        random.mockRestore();
+      }
+    },
+  );
+
+  it("preserves both original parts of speech for a mixed noun and verb", () => {
+    const toil = verb("W006132", "toil", "n./vi.");
+    const adjective = { ...word("D", "ambitious", "LV4"), pos: "adj.", posAll: ["adj."] };
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const choices = [noun, avenge, others[0]];
+      expect(pickDistractors(toil, [adjective, ...choices])).toEqual(choices);
+      expect(toil.posAll).toEqual(["n.", "vi."]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it.each([[avenge, revenge], [revenge, avenge]])(
+    "excludes the other answer in direction %# even when explicitly preferred", (target, peer) => {
+      const pool = [peer, ...others];
+      for (const relations of [[], [relation(target.word, peer.word)]]) {
+        expect(buildChoiceQuestion(target, pool.slice(0, 3), relations)).toBeNull();
+        const question = buildChoiceQuestion(target, pool, relations);
+        expect(question?.options).toHaveLength(4);
+        expect(question?.options).not.toContain(peer);
+        expect(question?.options.every(w => w.posAll.includes("v.") || w === target)).toBe(true);
+      }
+    },
+  );
+
+  it("also keeps avenge and revenge apart as alternatives to a third word", () => {
+    const target = others[0];
+    const pool = [avenge, revenge, ...others.slice(1)];
+    const preferred = [avenge, revenge].map(w => relation(target.word, w.word));
+    const picked = pickExamDistractors(target, pool, preferred);
+    expect(picked).toHaveLength(3);
+    expect(picked).toContain(avenge);
+    expect(picked).not.toContain(revenge);
+  });
+});
+
 describe("LV4 U21 page 228 equivalent translations", () => {
   const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
   const penniless = { ...word("W006522", "penniless", "LV4"), meaningZh: "身無分文的", pos: "a.", posAll: ["a."] };
