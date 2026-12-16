@@ -1,0 +1,43 @@
+{
+  "links": [
+    {
+      "unit": 4,
+      "page": 33,
+      "word": "occasionally",
+      "wordId": "W006159",
+      "item": "LI-LV3U04-V052",
+      "pos": "adv.",
+      "meaning": "偶爾",
+      "sourceSha256": "844d5df7f2d2fcb5d4880f653cc78221ba4e73f5d282e7490366348efb676421",
+      "photoSha256": "b22e6897a96a7e35b422c00f2544fba58968d385b14f2bb3178fbc7aa51b971e",
+      "lv4Unit": 2,
+      "lv4Page": 21
+    }
+  ],
+  "files": {
+    "src/features/direct/curriculumLV3Unit4.json": {
+      "beforeHash": "f1c62911e7505192d90a5431211b0ec1c3bf19d8c817ea379d0c5c3c2ea1b708",
+      "afterHash": "c8d2484ba73079dcd31bc46a2281596be207e8f3763926c2027326bd30f20708",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U04-V052"
+          },
+          "field": "lexemeRef",
+          "before": "occasionally",
+          "after": "W006159"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U04-V052"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006159"
+        }
+      ]
+    }
+  }
+}
