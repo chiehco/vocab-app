@@ -5,13 +5,14 @@ import relatedU02 from '../../../docs/issue60/w1/lv4-u02-related.json';
 import relatedU07 from '../../../docs/issue60/w1/lv4-u07-related.json';
 import relatedU08 from '../../../docs/issue60/w1/lv4-u08-related.json';
 import relatedU09 from '../../../docs/issue60/w1/lv4-u09-related.json';
+import relatedU14 from '../../../docs/issue60/w1/lv4-u14-related.json';
 import type { WordRecord } from '../../db/types';
 import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import {
   beforeRelatedU02Text, beforeRelatedU07Text, beforeRelatedU08Text, beforeRelatedU09Text,
-  beforeRelatedPracticeIds, beforeSharedU21PracticeIds,
+  beforeRelatedU14Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds,
 } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
@@ -43,6 +44,12 @@ const cases = [
     unit: 9, proof: relatedU09, restore: beforeRelatedU09Text, priorCount: 95, unlinked: 21,
     entries: [
       ['LI-LV4U09-V049', 91, 'continuous', 'endless', 'adj.', '不停的', 'W006290', 48],
+    ],
+  },
+  {
+    unit: 14, proof: relatedU14, restore: beforeRelatedU14Text, priorCount: 97, unlinked: 27,
+    entries: [
+      ['LI-LV4U14-V061', 150, 'exaggerate', 'brag', 'vi.', '吹牛', 'W006436', 53],
     ],
   },
 ] as const;

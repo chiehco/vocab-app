@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU16Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU16Text, beforeRelatedU14Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -37,10 +37,16 @@ it('keeps the unnumbered U16 headwords in source order and read-only', () => {
 
 it('keeps the U14 dictionary origin independent of the broader U16 reading', () => {
   expect(sha(text('scripts/sources/LV4Unit14.json'))).toBe(proof.originU14LfSha256);
-  expect(unitItems(14, 'LV4').find(r => r.learningItemId === 'LI-LV4U14-V061')).toMatchObject({
+  const path = 'src/features/direct/curriculumLV4Unit14.json';
+  const prior = JSON.parse(beforeRelatedU14Text(path, text(path)));
+  const origin = prior.learningItems.find((r: { learningItemId: string }) => r.learningItemId === 'LI-LV4U14-V061');
+  expect(origin).toMatchObject({
     displayWord: 'brag', sourcePage: 150, sensePos: 'vi.', targetMeaningZh: '吹牛', officialWordId: null,
   });
   expect(Object.keys(proof.files)).not.toContain('src/features/direct/curriculumLV4Unit14.json');
+  expect(unitItems(14, 'LV4').find(r => r.learningItemId === 'LI-LV4U14-V061')).toEqual({
+    ...origin, lexemeRef: 'W006436', officialWordId: 'W006436',
+  });
 });
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {
