@@ -40,6 +40,12 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
       }else if(row.officialWordId==='W003112'){
         expect([source.unit,row.sourcePage,row.word]).toEqual([14,159,'bridegroom']);
         expect(record).toMatchObject({word:'bridegroom/groom',wordVariants:['bridegroom','groom']});
+      }else if(row.officialWordId==='W002521'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([13,139,'mankind']);
+        expect(record).toMatchObject({word:'mankind/humankind',wordVariants:['mankind','humankind']});
+      }else if(row.officialWordId==='W005417'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([13,147,'headphones']);
+        expect(record).toMatchObject({word:'headphone(s)',wordVariants:['headphone','headphones']});
       }else expect(record?.word).toBe(row.word);
     }
   });
@@ -70,7 +76,13 @@ it('keeps visually checked U13/U14 boundaries, headword roles and annotations',(
   }
   expect(source14.boundaryEvidence).toMatchObject({notesPage:160,nextUnitPrintedUnit:'Unit 15'});
   const u13=findUnit(13,'LV4')!.items,u14=findUnit(14,'LV4')!.items;
-  expect(u13.find(i=>i.displayWord==='chewing gum')).toMatchObject({sourcePage:147,sourceRole:'related',officialWordId:null,chapterMeaningsZh:'口香糖'});
+  expect(source13.related.find(r=>r.word==='chewing gum')).toMatchObject({
+    sourcePage:147,parentWord:'chew',officialWordId:null,chapterMeaningsZh:'口香糖',
+  });
+  expect(u13.find(i=>i.displayWord==='chewing gum')).toMatchObject({
+    sourcePage:147,sourceRole:'related',chapterMeaningsZh:'口香糖',
+    lexemeRef:'W006423',officialWordId:'W006423',officialSenseId:null,practiceMode:'read_only',
+  });
   expect(u13.find(i=>i.kind==='grammar'&&i.pattern==='give off...')).toMatchObject({sourcePage:144,explanationZh:'釋放／排放（氣體）。'});
   expect(u14.filter(i=>i.displayWord==='obstacle').map(i=>i.sourceRole)).toEqual(['unnumbered_headword','related']);
   expect(groupWordIds(templateGroup(findUnit(14,'LV4')!.templateId)).filter(id=>id===u14.find(i=>i.displayWord==='obstacle')!.officialWordId)).toHaveLength(1);
