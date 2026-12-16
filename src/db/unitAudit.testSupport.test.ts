@@ -122,7 +122,7 @@ import {expect,it} from 'vitest';
 import baseline from '../../scripts/fixtures/recovered-unit-integration-baseline.json';
 import u1 from '../../docs/unit-audit-20261105/LV1-U01-patches.json';
 import starterBaseline from '../../scripts/fixtures/lv4-u2-notes-confirmation-baseline.json';
-import {beforeUnitAudit,restoreRecordedAuditPatch} from './unitAudit.testSupport';
+import {beforeStarterRowAudit,beforeUnitAudit,restoreRecordedAuditPatch} from './unitAudit.testSupport';
 import forms from '../../docs/unit-audit-20261105/LV1-U01-U02-verb-forms-followup.json';
 import translations from '../../docs/unit-audit-20261105/LV1-verified-translations-followup.json';
 import followups from '../../docs/unit-audit-20261105/LV1-U03-U04-verified-forms-patches.json';
@@ -199,6 +199,28 @@ it('rejects an unexpected after value and duplicate audited identity',()=>{
  expect(()=>beforeUnitAudit('examples',rows)).toThrow();
  const original=examples.find(r=>r[audit.key]===audit.id)!;
  expect(()=>beforeUnitAudit('examples',[...examples,original])).toThrow('duplicate');
+});
+
+it('restores starter rows together without sharing mutable data with the caller',()=>{
+ const patch=u1.patches.find(p=>p.dataset==='examples')!;
+ const example=examples.find(row=>row[patch.key]===patch.id)!;
+ const input={examples:[example],notes:[{noteId:'test-note',tags:['keep']}]};
+ const saved=structuredClone(input);
+ const result=beforeStarterRowAudit(input);
+ expect(result.examples).toEqual(beforeUnitAudit('examples',[example]));
+ expect(result.examples).toMatchObject([patch.before]);
+ expect(result.notes).toEqual(saved.notes);
+ (result.notes as typeof input.notes)[0].tags.push('changed');
+ expect(input).toEqual(saved);
+});
+
+it('rejects a repeated audited ID in a later dataset without mutating the input',()=>{
+ const patch=u1.patches.find(p=>p.dataset==='examples')!;
+ const example=examples.find(row=>row[patch.key]===patch.id)!;
+ const input={notes:[],examples:[example,structuredClone(example)]};
+ const saved=structuredClone(input);
+ expect(()=>beforeStarterRowAudit(input)).toThrow('duplicate');
+ expect(input).toEqual(saved);
 });
 
 it('allows omitted full-dictionary rows in starter subsets without claiming completeness',()=>{
