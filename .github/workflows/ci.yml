@@ -61,3 +61,5 @@ jobs:
       - run: npm run build
         env:
           VITE_ASSET_REVISION: ${{ github.sha }}
+      - name: Check the deployed-format offline shell and Workbox revisions
+        run: node scripts/verifyOfflineBuild.mjs
