@@ -3,6 +3,7 @@ import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit1 from "../../scripts/sources/LV4Unit1.json";
+import unit2 from "../../scripts/sources/LV4Unit2.json";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
 import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
@@ -169,6 +170,13 @@ describe("LV4 related choices", () => {
   const pairs = [
     ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
     ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["advertising", "廣告", "publicity", "名聲；宣傳；公開場合；廣告", "名聲"],
+    ["advertising", "廣告", "literature", "文學；文藝；著作；廣告", "文學"],
+    ["observance", "遵守；慶祝", "observe", "覺察到；遵守；注意到；慶祝", "覺察到"],
+    ["consistency", "一致", "consist", "組成；存在於；一致", "組成"],
+    ["self-confidence", "自信", "assurance", "保證；把握；信心；保險", "保險"],
+    ["broker", "經紀人；掮客", "agent", "代理商；政府代表；動原；媒介", "政府代表"],
+    ["irregular", "不常的", "occasional", "偶然的；臨時的；特殊場合的", "特殊場合的"],
     ["prolific", "多產的", "productive", "能生產的；有生產價值的；多產的；產出性的；富有成效的", "富有成效的"],
     ["convincing", "使人信服的", "persuasive", "有說服力的；勸誘的；勸導性的", "勸誘的"],
     ["frugal", "節省的", "economical", "節儉的；經濟的；合算的；節約的", "合算的"],
@@ -180,6 +188,32 @@ describe("LV4 related choices", () => {
     ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
     ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("traces the U02 related entries without replacing narrower textbook readings with dictionary labels", () => {
+    const related = ["observance", "advertising", "consistency", "self-confidence", "broker", "irregular"];
+    expect(unit2.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [11, "observation", "observance", "遵守；慶祝"],
+      [15, "publicity", "advertising", "廣告"],
+      [16, "consistent", "consistency", "一致"],
+      [17, "assurance", "self-confidence", "自信"],
+      [18, "agent", "broker", "經紀人；掮客"],
+      [21, "occasional", "irregular", "不常的"],
+    ]);
+    expect(unit2.related.find(r => r.word === "observe")).toMatchObject({
+      sourcePage: 11, parentWord: "observation", chapterMeaningsZh: "觀察；遵守",
+    });
+    const headwords = ["publicity", "literature", "consist", "assurance", "agent", "occasional"];
+    expect(unit2.headwords.filter(r => headwords.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [15, "publicity", "名氣；（公眾的）關注；宣傳"],
+      [15, "literature", "文學（不可數）；文獻"],
+      [16, "consist", "由……組成（與介詞 of 並用）；在於……（與介詞 in 並用）"],
+      [17, "assurance", "保證；自信；把握；胸有成竹"],
+      [18, "agent", "代理商；經紀人"],
+      [21, "occasional", "偶爾的"],
+    ]);
+  });
 
   it("anchors U01 overlaps to the printed related entries, including the abbreviation", () => {
     const pairs = ["info", "frugality", "frugal", "prolific", "convincing"];
