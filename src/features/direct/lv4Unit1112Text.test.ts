@@ -37,6 +37,9 @@ for (const [source, count, usage, mapped] of [[source11,103,38,74],[source12,143
       if(row.officialWordId==='W001289'){
         expect([source.unit,row.sourcePage,row.word]).toEqual([11,114,'earring']);
         expect(record).toMatchObject({word:'earring(s)',wordVariants:['earring','earrings']});
+      }else if(row.officialWordId==='W003918'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([12,133,'statistics']);
+        expect(record).toMatchObject({word:'statistic(s)',wordVariants:['statistic','statistics']});
       }else expect(record?.word).toBe(row.word);
     }
   });

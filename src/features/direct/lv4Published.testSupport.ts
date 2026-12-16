@@ -1,3 +1,4 @@
+import cardsU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import cardsU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
 import cardsU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
 import cardsU09 from '../../../docs/issue60/w1/lv4-u09-related-cards.json';
@@ -155,7 +156,9 @@ const cardsU08Pin='d78ea7fadf49df40824d739a8dd042aaf9f0c74643872a29125ce9a5bafa7
 const cardsU09Pin='803a12ddea527a9b2cb9622390ac4a59a3c71e72e22cc8b1a9cd1b2797b27991';
 const cardsU10Pin='e781e7dc5ba4564e31aff75dbc4f5eb9a504b69ae40a5b9af1aab1eabd66236f';
 const cardsU11Pin='b7a9ae74203c41f7968f55b72d833e078105c49924dcc078c4ed503126424732';
-const layers=[{unit:62,manifest:cardsU11,pin:cardsU11Pin},
+const cardsU12Pin='2bc64f68431db86f594124c43d0887a54018af1ebeb5603d1d7efcc2225facc2';
+const layers=[{unit:63,manifest:cardsU12,pin:cardsU12Pin},
+ {unit:62,manifest:cardsU11,pin:cardsU11Pin},
  {unit:61,manifest:cardsU10,pin:cardsU10Pin},
  {unit:60,manifest:cardsU09,pin:cardsU09Pin},
  {unit:59,manifest:cardsU08,pin:cardsU08Pin},
@@ -366,6 +369,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeCardsU12Text(path:string,text:string):string{
+ return beforeIncrement(path,text,62);
+}
 export function beforeCardsU11Text(path:string,text:string):string{
  return beforeIncrement(path,text,61);
 }
@@ -528,6 +534,7 @@ const relatedCards = [
  [cardsU09,cardsU09Pin],
  [cardsU10,cardsU10Pin],
  [cardsU11,cardsU11Pin],
+ [cardsU12,cardsU12Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);

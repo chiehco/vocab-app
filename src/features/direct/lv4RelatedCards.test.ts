@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import proofU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
 import proofU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
 import proofU09 from '../../../docs/issue60/w1/lv4-u09-related-cards.json';
@@ -17,7 +18,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -256,6 +257,33 @@ const entriesU11 = [
   ['W006365', 'macaroni', 'n.', '（義大利）通心粉／麵', 'LI-LV4U11-V103', 122, 'pasta'],
 ] as const;
 
+const entriesU12 = [
+  ['W006367', 'apprehension', 'n.', '憂慮', 'LI-LV4U12-V049', 123, 'anxiety'],
+  ['W006369', 'disciplined', 'adj.', '（人）有紀律的', 'LI-LV4U12-V057', 123, 'discipline'],
+  ['W006370', 'spoiled', 'adj.', '被寵壞的', 'LI-LV4U12-V059', 123, 'discipline'],
+  ['W006371', 'incompetence', 'n.', '不適任；無能力', 'LI-LV4U12-V061', 124, 'dismiss'],
+  ['W006372', 'retrieval', 'n.', '找回', 'LI-LV4U12-V068', 126, 'recovery'],
+  ['W006373', 'recuperation', 'n.', '復元', 'LI-LV4U12-V069', 126, 'recovery'],
+  ['W006374', 'repute', 'n.', '名譽（不可數）', 'LI-LV4U12-V084', 127, 'reputation'],
+  ['W006375', 'completely', 'adv.', '徹底地', 'LI-LV4U12-V088', 127, 'absolutely'],
+  ['W006376', 'withdrawal', 'n.', '提款；撤退；收回', 'LI-LV4U12-V091', 127, 'withdraw'],
+  ['W006377', 'monumental', 'adj.', '巨大的', 'LI-LV4U12-V093', 128, 'monument'],
+  ['W006378', 'conveyor belt', 'n.', '輸送帶', 'LI-LV4U12-V096', 129, 'convey'],
+  ['W006379', 'tortilla', 'n.', '玉米薄餅', 'LI-LV4U12-V101', 129, 'grind'],
+  ['W006380', 'gratefulness', 'n.', '感激', 'LI-LV4U12-V107', 130, 'gratitude'],
+  ['W006381', 'thankfulness', 'n.', '感謝', 'LI-LV4U12-V108', 130, 'gratitude'],
+  ['W006382', 'amicable', 'adj.', '親切的', 'LI-LV4U12-V115', 131, 'gracious'],
+  ['W006383', 'immature', 'adj.', '不成熟的', 'LI-LV4U12-V119', 132, 'maturity'],
+  ['W006384', 'neglectful', 'adj.', '疏忽的', 'LI-LV4U12-V120', 132, 'neglect'],
+  ['W006385', 'negligent', 'adj.', '疏忽的', 'LI-LV4U12-V121', 132, 'neglect'],
+  ['W006386', 'exactness', 'n.', '準確', 'LI-LV4U12-V125', 133, 'accuracy'],
+  ['W003918', 'statistics', 'n.', '統計數字（恆用複數）；統計學（不可數）', 'LI-LV4U12-V126', 133, 'accuracy'],
+  ['W006387', 'enduring', 'adj.', '持久的；永久的', 'LI-LV4U12-V128', 134, 'endure'],
+  ['W006388', 'endurable', 'adj.', '可忍受的', 'LI-LV4U12-V129', 134, 'endure'],
+  ['W006389', 'yarn', 'n.', '紗；紗線', 'LI-LV4U12-V140', 135, 'yawn'],
+  ['W006390', 'aristocratic', 'adj.', '貴族的', 'LI-LV4U12-V143', 135, 'noble'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -308,9 +336,14 @@ const cases = [
     offsets: [45, 45, 45, 45, 46, 47, 59, 59, 60, 60, 61, 68, 71, 71, 76, 76, 76, 79, 79, 79, 82],
   },
   {
-    unit: 11, entries: entriesU11, proof: proofU11, restore: beforeCardsU11Text, current: (_: string, raw: string) => raw,
+    unit: 11, entries: entriesU11, proof: proofU11, restore: beforeCardsU11Text, current: beforeCardsU12Text,
     prior: 80, fullCount: 6365, starterCount: 6076,
     offsets: [50, 52, 52, 55, 57, 57, 57, 57, 57, 59, 59, 71, 71, 71, 72, 72, 72, 73, 74, 75, 80],
+  },
+  {
+    unit: 12, entries: entriesU12, proof: proofU12, restore: beforeCardsU12Text, current: (_: string, raw: string) => raw,
+    prior: 115, fullCount: 6388, starterCount: 6099,
+    offsets: [47, 54, 55, 56, 62, 62, 75, 78, 80, 81, 83, 87, 92, 92, 97, 100, 100, 100, 103, 103, 104, 104, 114, 115],
   },
 ] as const;
 
@@ -350,6 +383,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       5: ['convincing', 'notwithstanding'],
       6: ['primarily', 'devoted'],
       9: ['endless'],
+      12: ['unusual', 'manners', 'virtuous'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
@@ -383,7 +417,7 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
   it(`U${unit} keeps one card per source link in both dictionaries and resolves each import`, () => {
     const input = entries.map(([, word], i) => ({ word, meaning: '', row: i + 2 }));
     const old = JSON.parse(restore(starter, text(starter)));
-    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => ['W001179', 'W002017', 'W001482', 'W001289'].includes(id) || (unit === 10 && id === 'W006293') || (unit === 11 && id === 'W006123') ? 'matched' : 'pending'));
+    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => ['W001179', 'W002017', 'W001482', 'W001289', 'W003918'].includes(id) || (unit === 10 && id === 'W006293') || (unit === 11 && id === 'W006123') ? 'matched' : 'pending'));
     for (const list of [words, pack.words] as WordRecord[][]) {
       expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: unit === 8 ? 1 : 0 });
       for (const [wordId, word, pos, meaningZh, key] of entries) {
@@ -429,6 +463,18 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
           expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
           const withPlural = [...input, { word: 'earrings', meaning: '', row: input.length + 2 }];
           expect(selectedImportIds(matchImportRows(withPlural, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
+        if (wordId === 'W003918') {
+          expect([unit, word, pos, key]).toEqual([12, 'statistics', 'n.', 'LI-LV4U12-V126']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'statistic(s)', pos, level: 'LV4', wordVariants: ['statistic', 'statistics'],
+            meaningZh: '統計量；統計的；統計學的；統計學；統計資料',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const withSingular = [...input, { word: 'statistic', meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(withSingular, list), {})).toEqual({ ids, duplicates: 1 });
           continue;
         }
         if (wordId === 'W002017') {
