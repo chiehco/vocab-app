@@ -374,6 +374,15 @@ export function beforeLV4LaterUnitsText(path:string,text:string,unit:number):str
  return projectAuthenticated(path,text,unit);
 }
 
+/** Capture immutable file contents before checking the shared release manifests. */
+export function beforeLV4PublishedTexts(documents:Record<string,string>):Record<string,string>{
+ const entries=Object.entries(documents);
+ for(const [,raw] of entries)assert.equal(typeof raw,'string','expected LV4 source text');
+ if(!entries.length)return {};
+ authenticate();
+ return Object.fromEntries(entries.map(([path,raw])=>[path,projectAuthenticated(path,raw,0)]));
+}
+
 /** Compare both sides of a single historical release against the same input bytes. */
 export function lv4ReleaseSnapshot(release:'nextPartial'|'decemberMapping',documents:Record<string,string>){
  // Capture primitive strings before authentication. No caller code or file reads
