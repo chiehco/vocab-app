@@ -5,6 +5,7 @@
   let registration;
   let lastCheck = 0;
   let checking = false;
+  let reportResult = false;
   let updateReady = false;
   let notice;
   function show(message, ready = false) {
@@ -34,16 +35,23 @@
   async function check(manual = false) {
     if (updateReady) { show('新版已備妥，學習紀錄會保留。', true); return; }
     if (!registration) { if (manual) show('更新服務尚未連線，請確認網路後重新開啟網頁。'); return; }
+    // A manual request can join an automatic check already in progress.
+    if (manual) {
+      reportResult = true;
+      show('正在檢查更新…');
+    }
     if (checking || (!manual && Date.now() - lastCheck < 60000)) return;
     checking = true;
     lastCheck = Date.now();
-    if (manual) show('正在檢查更新…');
     try {
       await registration.update();
-      if (manual && !updateReady) show(registration.installing ? '新版下載中，完成後會提示更新。' : '已完成版本檢查，目前沒有待更新版本。');
+      if (reportResult && !updateReady) show(registration.installing ? '新版下載中，完成後會提示更新。' : '已完成版本檢查，目前沒有待更新版本。');
     } catch {
-      if (manual) show('暫時無法取得更新，請確認網路後再試。');
-    } finally { checking = false; }
+      if (reportResult && !updateReady) show('暫時無法取得更新，請確認網路後再試。');
+    } finally {
+      checking = false;
+      reportResult = false;
+    }
   }
   window.addEventListener('vocab-check-update', () => { void check(true); });
   document.addEventListener('visibilitychange', () => {
