@@ -1,4 +1,4 @@
-import {lv3BeforeAudit,lv3BeforeAuditStarter} from '../features/direct/lv3Audit.testSupport';
+import {lv3BeforeAudit,lv3BeforeAuditDatasets,lv3BeforeAuditStarter} from '../features/direct/lv3Audit.testSupport';
 import {beforeLV4Published} from '../features/direct/lv4Published.testSupport';
 import lv2u45Wicked from '../../docs/unit-audit-20261105/LV2-U45-wicked-usage-followup.json';
 import lv2u41Usage from '../../docs/unit-audit-20261105/LV2-U41-usage-followup.json';
@@ -313,6 +313,17 @@ export function restoreRecordedAuditPatch(name:string,row:Row,patch:Patch):void{
   if(key==='verbForms'&&JSON.stringify(patch.before[key])===JSON.stringify({$absent:true}))delete row[key];
   else row[key]=patch.before[key];
  }
+}
+
+// Share a fresh LV3 checkpoint across the row sets of one starter snapshot.
+// Whole-file and metadata validation stay in beforeUnitAudit.
+export function beforeStarterRowAudit(datasets:Record<string,unknown>) {
+  const restored=lv3BeforeAuditDatasets(datasets,{allowMissing:true});
+  for(const [name,rows] of Object.entries(restored)){
+    assert.ok(Array.isArray(rows),'expected starter rows');
+    restored[name]=restoreEarlierAuditRows(name,rows);
+  }
+  return restored;
 }
 
 // Keep the historical payload hashes intact. Check each explicitly recorded new
