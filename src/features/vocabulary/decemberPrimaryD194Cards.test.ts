@@ -6,7 +6,7 @@ import proof from '../../../docs/primary-releases-20261214/approved-D194-D195.js
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforePrimaryD194ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforePrimaryD197ResolverSource,beforePrimaryD194ResolverSource} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('routes only the 36 D194/D195 approved primary pairs to exact artwork and bilingual captions',()=>{
@@ -41,7 +41,7 @@ it('retains dictionary, textbook source, old artwork registrations and their cap
  expect(proof.masterIntake.status).toBe('collected_in_mother');
 });
 it('adds only this verified registry to the previous resolver',()=>{
- const current=text(proof.path);expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
+ const current=beforePrimaryD197ResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);
  expect(beforePrimaryD194ResolverSource(proof.path,current)).toBe(proof.beforeText);
 });
 it('uses the D195 approved slender-leg crab revision and preserves all 35 D194 pairs',()=>{
