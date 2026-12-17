@@ -14,6 +14,14 @@ const U24_REGISTRY_SHA256='14e07bfa69ab869576dcf8e3aa6d4080db06b8f999158afada2b2
 export function beforeU16ExampleImageSource(path:string,value:string){
  validateU16ImageSourceProof();
  let text=beforeLV4ResolverSource(path,value.replace(/\r\n/g,'\n'));
+ // Reverse only the exact build-only card projection before checking the older budget.
+ if(path==='vite.config.ts' && hash(text)==='827f8d26757862968c27724d4ebe9057730329c432c3c3ceba2f0375d177f289'){
+  text=text.replace("import { omitCardApprovals } from './scripts/omitCardApprovals.ts';\n",'')
+    .replace('    omitCardApprovals(),\n','')
+    .replace('// Keep the shell within the existing offline budget as new cards arrive.',
+      '// Starter union: 9.49 MiB; the approved-card shell now slightly exceeds 12 MiB.');
+  assert.equal(hash(text),primaryCardShellBudget.afterLfSha256,'Card projection predecessor drift');
+ }
  if(path===primaryCardShellBudget.path && hash(text)===primaryCardShellBudget.afterLfSha256){
   assert.equal(hash(JSON.stringify(primaryCardShellBudget)),'ff6f89482dee7ad9cc42c927a349438b8cd734a4889429782ee625c7fdb58ab1','Primary card shell budget proof drift');
   text=text.replace(primaryCardShellBudget.after,primaryCardShellBudget.before);
