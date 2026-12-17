@@ -26,19 +26,29 @@ export default function PlacementScreen() {
   const [answered, setAnswered] = useState<string | null>(null);
   const [correctByLevel, setCorrectByLevel] = useState<Map<string, number>>(new Map());
   const [applied, setApplied] = useState(false);
+  const [startError, setStartError] = useState(false);
   const navigate = useNavigate();
   const allWords = useLiveQuery(() => contentDb.words.toArray(), []);
 
   function start() {
     if (!allWords) return;
-    setQuestions(buildPlacementQuiz(allWords)); setIndex(0); setAnswered(null);
+    const next = buildPlacementQuiz(allWords);
+    if (!next.length) {
+      setStartError(true);
+      return;
+    }
+    setStartError(false);
+    setQuestions(next); setIndex(0); setAnswered(null);
     setCorrectByLevel(new Map()); setApplied(false); setStage("quiz");
   }
+
+  const warning = startError && <p role="alert">目前的單字資料無法組成 24 題四選一測驗，請更新詞庫後再試。</p>;
 
   if (stage === "intro") {
     return (
       <div className="realm-page placement-page">
         <PlacementHeader stage="intro" />
+        {warning}
         <section className="placement-intro">
           <h2>看測驗建議你目前的程度</h2>
           <span>LV1–LV6 各取四個單字，由易至難完成 24 題。</span>
@@ -58,6 +68,7 @@ export default function PlacementScreen() {
     return (
       <div className="realm-page placement-result-page">
         <PlacementHeader stage="result" />
+        {warning}
         <section className="placement-verdict">
           <div className="placement-rank"><small>建議等級</small><span>{recommendedLevel}</span><b>建議從這個等級開始</b></div>
           <p>{recommendedLevel === "LV1" ? "建議從 LV1 開始建立基礎。" : `${recommendedLevel} 以前的單字已相當熟悉，從這個等級開始最有效率。`}</p>
