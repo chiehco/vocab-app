@@ -31,6 +31,9 @@ const conflictingLabels = new Map([
   [optionKey("因此；從此"), optionKey("因此")],
   [optionKey("最後；終於"), optionKey("最後")],
   [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
+  [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
+  [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
