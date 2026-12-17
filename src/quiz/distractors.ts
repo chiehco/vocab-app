@@ -24,6 +24,13 @@ function optionKey(value: string): string {
     .replace(/\s+/gu, " ").trim().toLowerCase().replace(/[‘’]/g, "'");
 }
 
+// LV4 U21 p. 228 gives broke and penniless the same adjective gloss.
+// Compare the two complete labels together without changing what the card displays.
+function meaningKey(word: WordRecord): string {
+  const label = optionKey(word.meaningZh ?? "");
+  return label === "一文不名的" ? "身無分文的" : label;
+}
+
 function optionForms(word: WordRecord): string[] {
   return [word.word, ...(word.wordVariants ?? [])].map(optionKey);
 }
@@ -46,12 +53,12 @@ export function pickDistractors(
   const picked: WordRecord[] = [];
   const usedIds = new Set([target.wordId]);
   const usedForms = new Set(optionForms(target).filter(Boolean));
-  const meanings = new Set([optionKey(target.meaningZh ?? "")]);
+  const meanings = new Set([meaningKey(target)]);
 
   // Check at selection time so two candidates in the same shuffle cannot collide.
   function consider(w: WordRecord) {
     if (usedIds.has(w.wordId)) return;
-    const meaning = optionKey(w.meaningZh ?? "");
+    const meaning = meaningKey(w);
     if (!meaning || meanings.has(meaning)) return;
     const forms = optionForms(w);
     if (!forms[0] || forms.some(form => usedForms.has(form))) return;

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
-import { pickExamDistractors } from "./examDistractors";
+import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
+import unit21 from "../../scripts/sources/LV4Unit21.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
   return {
@@ -36,6 +37,42 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
     status: "draft",
   };
 }
+
+describe("LV4 U21 page 228 equivalent translations", () => {
+  const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
+  const penniless = { ...word("W006522", "penniless", "LV4"), meaningZh: "身無分文的", pos: "a.", posAll: ["a."] };
+  const others = [word("A", "basin"), word("B", "biology"), word("C", "blend")];
+
+  it("keeps the two source entries separate while recognizing their shared classroom meaning", () => {
+    const entries = unit21.headwords.filter(row => row.sourcePage === 228 && ["broke", "penniless"].includes(row.word));
+    expect(entries.map(row => [row.word, row.sourcePos, row.chapterMeaningsZh])).toEqual([
+      ["broke", "a.", "身無分文的"], ["penniless", "a.", "身無分文的"],
+    ]);
+  });
+
+  it.each([[broke, penniless], [penniless, broke]])("does not offer a second valid translation in either direction (%#)", (target, peer) => {
+    const pool = [peer, ...others];
+    const relations = [relation(target.word, peer.word)];
+    for (const picked of [pickDistractors(target, pool), pickExamDistractors(target, pool, relations)]) {
+      expect(picked).toHaveLength(3);
+      expect(picked).not.toContain(peer);
+    }
+    expect(buildChoiceQuestion(target, [peer, ...others.slice(0, 2)], relations)).toBeNull();
+    expect(buildChoiceQuestion(target, pool, relations)?.options).toContain(target);
+  });
+
+  it("keeps the first preferred label and fills the duplicate slot with another choice", () => {
+    const target = word("T", "blink");
+    const pool = [broke, penniless, ...others];
+    const picked = pickExamDistractors(target, pool, [relation("blink", "broke"), relation("blink", "penniless")]);
+    expect(picked[0]).toBe(broke);
+    expect(picked[0].meaningZh).toBe("一文不名的");
+    expect(picked).toHaveLength(3);
+    expect(picked).not.toContain(penniless);
+    const distinct = { ...broke, meaningZh: "打破（break 的過去式）" };
+    expect(pickDistractors(penniless, [distinct])).toEqual([distinct]);
+  });
+});
 
 describe("distinct quiz options", () => {
   it("excludes shared spellings in either direction even without exam relations", () => {
