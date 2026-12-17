@@ -1,0 +1,75 @@
+async (page) => {
+  // Run against the production build served at http://127.0.0.1:4186/.
+  // Use a fresh origin store, never the calling page's caches or learning data.
+  const context = await page.context().browser().newContext({ serviceWorkers: 'allow' });
+  try {
+    const tab = await context.newPage();
+    await tab.goto('http://127.0.0.1:4186/favicon.svg');
+    // Use different real WebPs so a successful response alone cannot hide stale bytes.
+    const card = '/wordbeast/s/W000041.webp';
+    const expired = '/wordbeast/s/W000119.webp';
+    const cacheName = 'wordbeast-images-v1';
+    const expected = await tab.evaluate(async ({ card, expired, cacheName }) => {
+      const cache = await caches.open(cacheName);
+      const load = async path => {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (!res.ok || !res.headers.get('content-type')?.includes('image/webp')) {
+          throw Error('Missing WebP fixture: ' + path);
+        }
+        return res.arrayBuffer();
+      };
+      const digest = async data => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)));
+      const old = await load('/wordbeast/s/W000071.webp');
+      const current = await load(card);
+      const seed = (path, days) => cache.put(path, new Response(old, { headers: {
+        'Content-Type': 'image/webp', Date: new Date(Date.now() - days * 86400000).toUTCString(),
+      } }));
+      await seed(card + '?v=old', 1);
+      await seed(expired + '?v=old', 31);
+      await navigator.serviceWorker.register('/sw.js');
+      return { old: await digest(old), current: await digest(current) };
+    }, { card, expired, cacheName });
+    if (String(expected.old) === String(expected.current)) throw Error('Fixtures must differ');
+    await tab.waitForFunction(async () =>
+      (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated',
+      undefined, { timeout: 60000 });
+    await tab.reload();
+    await tab.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+
+    const check = async (path, ...allowed) => {
+      const result = await tab.evaluate(async path => {
+        const res = await fetch(path, { cache: 'no-store' }).catch(() => null);
+        if (!res) return null;
+        if (!res.ok) throw Error('Unexpected HTTP status ' + res.status);
+        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer())));
+      }, path);
+      const label = value => value === null ? 'miss'
+        : String(value) === String(expected.old) ? 'old'
+        : String(value) === String(expected.current) ? 'current' : 'unknown';
+      if (!allowed.some(value => String(value) === String(result))) {
+        throw Error(path + ' expected ' + allowed.map(label).join(' or ') + ', got ' + label(result));
+      }
+    };
+    const next = card + '?v=next';
+    await context.setOffline(true);
+    await check(next, expected.old);
+    await check(expired + '?v=next', null);
+    await check('/wordbeast/s/W000134.webp?v=next', null);
+
+    await context.setOffline(false);
+    await check(next, expected.old, expected.current);
+    // StaleWhileRevalidate returns before the network write finishes.
+    await tab.waitForFunction(async ({ cacheName, next }) =>
+      !!await (await caches.open(cacheName)).match(next), { cacheName, next });
+    await context.setOffline(true);
+    await check(next, expected.current);
+    await check(card + '?v=old', expected.old);
+    await check(card + '?v=unseen', expected.current);
+    await check(card, expected.current);
+    await check(card + '?size=small&v=next', null);
+    await check(card + '?v=next&size=small', null);
+    return { offlineFallback: true, revalidated: true, exactRevision: true, queryIsolation: true, expiredMiss: true };
+  } finally {
+    await context.close();
+  }
+}
