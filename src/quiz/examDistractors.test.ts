@@ -3,6 +3,7 @@ import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
+import unit23 from "../../scripts/sources/LV4Unit23.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
   return {
@@ -71,6 +72,40 @@ describe("LV4 U21 page 228 equivalent translations", () => {
     expect(picked).not.toContain(penniless);
     const distinct = { ...broke, meaningZh: "打破（break 的過去式）" };
     expect(pickDistractors(penniless, [distinct])).toEqual([distinct]);
+  });
+});
+
+describe("LV4 U23 page 252 wind terms", () => {
+  const cyclone = { ...word("W006578", "cyclone", "LV4"), meaningZh: "旋風；氣旋" };
+  const tornado = { ...word("W005931", "tornado", "LV6"), meaningZh: "旋風；龍捲風；大雷雨" };
+  const safe = [word("A", "bandage"), word("B", "plum"), word("C", "stocking")];
+
+  it("keeps the distinct source glosses separate from the overlapping dictionary labels", () => {
+    const terms = [...unit23.headwords, ...unit23.related].filter(r => r.sourcePage === 252 && ["cyclone", "tornado"].includes(r.word));
+    expect(terms.map(r => [r.word, r.role, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      ["cyclone", "unnumbered_headword", "n.", "旋風；氣旋"], ["tornado", "related", "n.", "龍捲風"],
+    ]);
+    expect(pickDistractors(cyclone, [{ ...tornado, meaningZh: "龍捲風" }])).toHaveLength(1);
+    expect(pickDistractors(tornado, [{ ...cyclone, meaningZh: "氣旋" }])).toHaveLength(1);
+  });
+
+  it.each([[cyclone, tornado], [tornado, cyclone]])("avoids two answers starting with 旋風 (%#)", (target, peer) => {
+    const preferred = [relation(target.word, peer.word)];
+    const limited = [peer, ...safe.slice(0, 2)];
+    expect(buildChoiceQuestion(target, limited)).toBeNull();
+    expect(buildChoiceQuestion(target, limited, preferred)).toBeNull();
+    expect(pickExamDistractors(target, [peer, ...safe], preferred)).toEqual(expect.arrayContaining(safe));
+    expect(pickDistractors(target, [peer, ...safe])).toEqual(expect.arrayContaining(safe));
+  });
+
+  it("retains the first preferred label and uses a distinct fallback", () => {
+    const target = word("T", "bandage");
+    const pool = [cyclone, tornado, ...safe.slice(1)];
+    const picked = pickExamDistractors(target, pool, [relation("bandage", "tornado"), relation("bandage", "cyclone")]);
+    expect(picked).toHaveLength(3);
+    expect(picked[0]).toBe(tornado);
+    expect(picked[0].meaningZh).toBe("旋風；龍捲風；大雷雨");
+    expect(picked).not.toContain(cyclone);
   });
 });
 
