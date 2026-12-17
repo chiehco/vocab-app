@@ -36,6 +36,8 @@ HEADWORDS_U10=('docs/issue60/w1/lv4-u10-headwords.json','4c393eddfae465a91ce9330
 LAYERS.insert(0,HEADWORDS_U10)
 HEADWORDS_U11=('docs/issue60/w1/lv4-u11-headwords.json','f5516bdb466e40fecb44e959fcac4f0876b73702a4621ac9aa50cd0e1f832c94')
 LAYERS.insert(0,HEADWORDS_U11)
+HEADWORDS_U12=('docs/issue60/w1/lv4-u12-headwords.json','90b889080f240514cee10a3a854253ea10b5e06c278069e0b28a507e43e5afa1')
+LAYERS.insert(0,HEADWORDS_U12)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

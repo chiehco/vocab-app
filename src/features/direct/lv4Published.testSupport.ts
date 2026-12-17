@@ -1,3 +1,4 @@
+import headwordsU12 from '../../../docs/issue60/w1/lv4-u12-headwords.json';
 import headwordsU11 from '../../../docs/issue60/w1/lv4-u11-headwords.json';
 import headwordsU10 from '../../../docs/issue60/w1/lv4-u10-headwords.json';
 import headwordsU09 from '../../../docs/issue60/w1/lv4-u09-headwords.json';
@@ -111,7 +112,9 @@ const isolatedU08Pin='e40b6a731a22a7b1f64d293e459dfc1624bc6f99833ed429c0ab9fd3eb
 const headwordsU09Pin='5059beb7ff24b5ac7d5dfd6e6450b99f33d91598089eaf20d8581ef5a7d5d28e';
 const headwordsU10Pin='4c393eddfae465a91ce9330d9cb39c2a3a5e473d689025db4377def340176e58';
 const headwordsU11Pin='f5516bdb466e40fecb44e959fcac4f0876b73702a4621ac9aa50cd0e1f832c94';
-const layers=[{unit:40,manifest:headwordsU11,pin:headwordsU11Pin},
+const headwordsU12Pin='90b889080f240514cee10a3a854253ea10b5e06c278069e0b28a507e43e5afa1';
+const layers=[{unit:41,manifest:headwordsU12,pin:headwordsU12Pin},
+ {unit:40,manifest:headwordsU11,pin:headwordsU11Pin},
  {unit:39,manifest:headwordsU10,pin:headwordsU10Pin},
  {unit:38,manifest:headwordsU09,pin:headwordsU09Pin},
  {unit:37,manifest:isolatedU08,pin:isolatedU08Pin},
@@ -133,11 +136,29 @@ export function isLV4PublishedAfterText(path:string,text:string):boolean{
  authenticate();return layers.some(layer=>(layer.manifest.files as Record<string,File>)[path]?.afterHash===hash(text));
 }
 function authenticate(){for(const layer of layers)assert.equal(hash(JSON.stringify(layer.manifest)),layer.pin,`LV4 U${layer.unit} manifest drift`);}
+// Traverse each occurrence, including aliases, without allocating an array per
+// scalar field. The order is the original depth-first, own-key order.
+function visitRows(value:unknown, visit:(row:Row)=>void):void{
+ if(!value||typeof value!=='object')return;
+ if(Array.isArray(value)){
+  for(const child of value)visitRows(child,visit);
+  return;
+ }
+ const row=value as Row;
+ visit(row);
+ for(const key in row){
+  if(!Object.hasOwn(row,key))continue;
+  const child=row[key];
+  if(child&&typeof child==='object')visitRows(child,visit);
+ }
+}
 function find(value:unknown,selector:Row):Row[]{
- if(Array.isArray(value))return value.flatMap(v=>find(v,selector));
- if(value&&typeof value==='object'){
-  const row=value as Row;return [...(Object.entries(selector).every(([k,v])=>row[k]===v)?[row]:[]),...Object.values(row).flatMap(v=>find(v,selector))];
- }return [];
+ const entries=Object.entries(selector), matches:Row[]=[];
+ visitRows(value,row=>{
+  for(const [key,wanted]of entries)if(row[key]!==wanted)return;
+  matches.push(row);
+ });
+ return matches;
 }
 function matchingFor(operations:Operation[]){
  // Index only keys that stay immutable throughout this inverse step. Rebuild
@@ -153,11 +174,8 @@ function matchingFor(operations:Operation[]){
   let root=roots.get(value);
   if(!root){
    const rows:Row[]=[];
-   const visit=(item:unknown):void=>{
-    if(Array.isArray(item)){for(const child of item)visit(child);}
-    else if(item&&typeof item==='object'){rows.push(item as Row);for(const child of Object.values(item))visit(child);}
-   };
-   visit(value);root={rows,keys:new Map()};roots.set(value,root);
+   visitRows(value,row=>rows.push(row));
+   root={rows,keys:new Map()};roots.set(value,root);
   }
   const [key,wanted]=primary;let index=root.keys.get(key);
   if(!index){
@@ -285,6 +303,9 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeHeadwordsU12Text(path:string,text:string):string{
+ return beforeIncrement(path,text,40);
+}
 export function beforeHeadwordsU11Text(path:string,text:string):string{
  return beforeIncrement(path,text,39);
 }
@@ -355,6 +376,7 @@ const singleHeadwordLayers = [
  [headwordsU09,headwordsU09Pin],
  [headwordsU10,headwordsU10Pin],
  [headwordsU11,headwordsU11Pin],
+ [headwordsU12,headwordsU12Pin],
  [nylonU24,nylonU24Pin],
 ] as const;
 function singleHeadwordLayer(unit:number){
