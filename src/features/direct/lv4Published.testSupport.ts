@@ -1,3 +1,4 @@
+import primaryD198 from '../../../docs/primary-releases-20261215/approved-D198.json';
 import primaryD197 from '../../../docs/primary-releases-20261215/approved-D197.json';
 import primaryD194 from '../../../docs/primary-releases-20261214/approved-D194-D195.json';
 import primaryDecember31 from '../../../docs/primary-releases-20261214/approved31.json';
@@ -323,7 +324,17 @@ export function beforeDecemberFortyThreeResolverSource(path:string,text:string):
  assert.equal(previous,decemberFortyThree.beforeText,'LV4 predecessor drift');return previous;
 }
 
+export function beforePrimaryD198ResolverSource(path:string,text:string):string{
+ if(path!==primaryD198.path)return text;
+ assert.equal(hash(JSON.stringify(primaryD198)),'86383a385137f05255b6dcd3937ab3dbc98cde90c39b5ef838da609f5766c82a','Primary D198 proof drift');
+ if(hash(text)!==primaryD198.afterLfSha256)return text;
+ assert.equal(text,primaryD198.afterText,'Primary D198 resolver drift');
+ const previous=text.replace(primaryD198.importLine,'').replace(primaryD198.afterSpread,primaryD198.beforeSpread);
+ assert.equal(previous,primaryD198.beforeText,'Primary D198 predecessor drift');return previous;
+}
+
 export function beforePrimaryD197ResolverSource(path:string,text:string):string{
+ text=beforePrimaryD198ResolverSource(path,text);
  if(path!==primaryD197.path)return text;
  assert.equal(hash(JSON.stringify(primaryD197)),'e37c1b2d0fe90a6adfb9ca70fff57e9a7e0ab9030d31c345879188e52cc1c8f0','Primary D197 proof drift');
  if(hash(text)!==primaryD197.afterLfSha256)return text;
