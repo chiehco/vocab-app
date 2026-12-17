@@ -26,6 +26,11 @@ function optionKey(value: string): string {
 
 // Only these complete labels conflict in a choice set. Keep the displayed senses intact.
 const conflictingLabels = new Map([
+  // U05 pp. 45–50. These full dictionary labels share the same first translation.
+  [optionKey("因此；所以"), optionKey("因此")],
+  [optionKey("因此；從此"), optionKey("因此")],
+  [optionKey("最後；終於"), optionKey("最後")],
+  [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
