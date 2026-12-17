@@ -42,6 +42,35 @@ it.each(['starter','full'])('distinguishes verified current %s content from offl
  vi.stubGlobal('fetch',vi.fn(async()=>{throw new TypeError('offline')}));await expect(updateDictionaryContent()).rejects.toThrow('offline');await expect(refreshInstalledContent()).resolves.toBeUndefined();await expect(ensureContentAvailable()).resolves.toBeUndefined();expect(await snapshot()).toEqual(before);expect((await contentDb.senses.get('W000415-2'))?.status).toBe('approved');
  serve(pack(scope,true));expect((await updateDictionaryContent()).status).toBe('current');
 });
+it.each([
+  ['starter', 'empty'], ['full', 'empty'],
+  ['starter', 'missing'], ['full', 'missing'],
+])('preserves the local %s dictionary when the incoming word count is %s', async (scope, problem) => {
+  serve(pack(scope, false));
+  await ensureContentAvailable();
+  const saved = await snapshot();
+  const content = () => Promise.all(contentDb.tables.map(table => table.toArray()));
+  const before = await content();
+  const bad = pack(scope, true);
+  if (problem === 'empty') {
+    bad.words = [];
+    bad.meta.counts.words = 0;
+  } else {
+    Reflect.deleteProperty(bad.meta.counts, 'words');
+  }
+  serve(bad);
+  await expect(updateDictionaryContent()).rejects.toThrow('資料筆數不符：words');
+  await expect(refreshInstalledContent()).resolves.toBeUndefined();
+  expect(await content()).toEqual(before);
+  expect(await snapshot()).toEqual(saved);
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  await ensureContentAvailable();
+  expect(fetch).not.toHaveBeenCalled();
+  serve(pack(scope, true));
+  await expect(updateDictionaryContent()).resolves.toMatchObject({ status: 'updated', scope });
+  expect(await snapshot()).toEqual(saved);
+});
+
 it('shares duplicate manual clicks and a simultaneous background refresh',async()=>{
  serve(pack('starter',false));await ensureContentAvailable();let finish!:(r:Response)=>void;
  vi.stubGlobal('fetch',vi.fn(()=>new Promise<Response>(resolve=>{finish=resolve})));

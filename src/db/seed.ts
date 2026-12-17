@@ -65,6 +65,11 @@ async function hasUsableLocalContent(): Promise<boolean> {
 }
 
 function validateBundle(meta: DataMeta, bundle: ContentBundle): void {
+  // Offline startup requires a positive word count. An empty replacement would
+  // delete the installed dictionary even if its declared and actual sizes agree.
+  if (!Number.isInteger(meta.counts?.words) || meta.counts.words <= 0) {
+    throw new Error("資料筆數不符：words；保留既有內容，請重新載入。");
+  }
   const countRows = {
     words: bundle.words,
     senses: bundle.senses,
