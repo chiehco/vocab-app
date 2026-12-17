@@ -1,3 +1,5 @@
+import libraryVolunteers from './reviewedWordBanks/lv3u12-library-volunteers.json';
+import schoolRadioExam from './reviewedWordBanks/lv3u12-school-radio-exam.json';
 import { startSemiGuidedWordBank } from './wordBankClassification';
 import { startWordBankAttempt, type WordBankContent } from './wordBankView';
 
@@ -30,7 +32,35 @@ export type WordBankSelection = Readonly<{
 // date, stages and all five checks. A registry change requires independent review.
 // Local checks validate the record format and digest, not GitHub reviewer identity
 // or the contents of the linked review; a fabricated registry is not trustworthy.
-const reviewedRegistry: readonly WordBankReviewEntry[] = Object.freeze([]);
+// Digests cover the compact JSON.stringify form, so checkout line endings cannot change them.
+const lv3u12ReviewRef = 'https://github.com/chiehco/vocab-app/pull/62#issuecomment-7787490458';
+const reviewedRegistry: readonly WordBankReviewEntry[] = Object.freeze([
+  // The file also lists an exam stage, but five blanks cannot meet the ten-blank exam contract.
+  {
+    fixtureId: 'W3-LV3U12-library-volunteers-01',
+    sha256: 'c5b91a7a65fe1299124ac06e9e9e3a960034abca70c0fb327a2b681203fb8bfa',
+    reviewRef: lv3u12ReviewRef,
+    review: {
+      reviewedSha256: 'c5b91a7a65fe1299124ac06e9e9e3a960034abca70c0fb327a2b681203fb8bfa',
+      date: '2026-12-17', uniqueAnswers: true, naturalPassage: true, targetMapping: true,
+      optionExplanations: true, appropriateLevel: true,
+    },
+    stages: ['guided', 'semi_guided'],
+    reviewedJson: JSON.stringify(libraryVolunteers),
+  },
+  {
+    fixtureId: 'W3-LV3U12-school-radio-exam-01',
+    sha256: '37ef187bac0cc8b24df11b25283139343a163e5314717e447e8bf7b7d406666d',
+    reviewRef: lv3u12ReviewRef,
+    review: {
+      reviewedSha256: '37ef187bac0cc8b24df11b25283139343a163e5314717e447e8bf7b7d406666d',
+      date: '2026-12-17', uniqueAnswers: true, naturalPassage: true, targetMapping: true,
+      optionExplanations: true, appropriateLevel: true,
+    },
+    stages: ['exam'],
+    reviewedJson: JSON.stringify(schoolRadioExam),
+  },
+]);
 
 function hasReviewEvidence(entry: WordBankReviewEntry, sha256: string): boolean {
   const { reviewRef, review } = entry;
