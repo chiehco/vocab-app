@@ -1,5 +1,6 @@
 import { publishReviewedDictionary } from './scripts/publishReviewedDictionary.ts';
 import { omitCardApprovals } from './scripts/omitCardApprovals.ts';
+import { wordBeastCacheKey } from './scripts/wordBeastCacheKey.ts';
 import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
 import { readFile, rm } from "node:fs/promises";
@@ -92,10 +93,7 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "wordbeast-images-v1",
-              matchOptions: {
-                // 程式版號更新不應讓已下載的同一張圖卡突然離線失效。
-                ignoreSearch: true,
-              },
+              plugins: [{ cacheKeyWillBeUsed: wordBeastCacheKey }],
               expiration: {
                 maxEntries: 500,
                 maxAgeSeconds: 30 * 24 * 60 * 60,
