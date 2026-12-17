@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import proof from '../../../docs/issue60/w1/lv4-u21-shared-word.json';
-import { beforeSharedU21PracticeIds, beforeSharedU21Text } from './lv4Published.testSupport';
+import { beforeSharedU21PracticeIds, beforeSharedU21Text, beforeWitchMeaningText } from './lv4Published.testSupport';
 import { groupWordIds } from './groupScope';
 import { templateGroup, unitItems } from './model';
 import { practiceIds } from '../vocabulary/model';
@@ -43,7 +43,7 @@ it('inserts one card in both ordered unit lists and rejects unregistered changes
 
 it('authenticates both live files and their exact predecessors', () => {
   for (const [file, spec] of Object.entries(proof.files)) {
-    const current = text(file);
+    const current = beforeWitchMeaningText(file, text(file));
     expect(hash(current)).toBe(spec.afterHash);
     const previous = beforeSharedU21Text(file, current);
     expect(hash(previous)).toBe(spec.beforeHash);

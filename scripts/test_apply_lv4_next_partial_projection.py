@@ -20,7 +20,7 @@ class NextPartialProjectionTests(unittest.TestCase):
     def test_all_ten_files_restore_exact_baseline_without_writes(self):
         for path,spec in self.proof['files'].items():
             with self.subTest(path=path):
-                actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,fixture.project_layer(ROOT,path,actual,*fixture.SHARED_U21),CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
+                actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,fixture.project_layer(ROOT,path,fixture.project_layer(ROOT,path,actual,*fixture.WITCH_MEANING),*fixture.SHARED_U21),CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
                 current=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
                 restored=fixture.project_layer(ROOT,path,current,MANIFEST,self.pin)
                 self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
@@ -30,7 +30,7 @@ class NextPartialProjectionTests(unittest.TestCase):
         self.assertEqual(self.successor['newIds'],6)
         self.assertEqual(len(self.successor['mappedItems']),6)
         for path,spec in self.successor['files'].items():
-            actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,fixture.project_layer(ROOT,path,actual,*fixture.SHARED_U21),CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
+            actual=(ROOT/path).read_bytes();raw=fixture.project_layer(ROOT,path,fixture.project_layer(ROOT,path,fixture.project_layer(ROOT,path,actual,*fixture.WITCH_MEANING),*fixture.SHARED_U21),CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)
             restored=fixture.project_layer(ROOT,path,raw,SUCCESSOR,self.successor_pin)
             self.assertEqual(hashlib.sha256(restored).hexdigest(),spec['beforeHash'])
             self.assertEqual((ROOT/path).read_bytes(),actual)

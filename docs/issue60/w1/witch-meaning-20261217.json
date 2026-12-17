@@ -1,0 +1,85 @@
+{
+  "decision": "負責人 2026-12-17：修好 witch 的中文再合併 #120",
+  "wordId": "W004001",
+  "note": "W004001 是 witch/wizard 共用詞條，詞性 n.；移除動詞義「施巫術；迷惑」，保留屬於 wizard 的「男巫」。母表同格已同步。",
+  "master": {
+    "sheet": "input_words_單字主表",
+    "cell": "E4003",
+    "beforeSha256": "23434d7c5d1a2a0e274de9c2835dd874e9b3de1501b36877ab4802742efa0782",
+    "afterSha256": "130f5ccc03e4951a727b6c0a4d1741b3d1424f3ac7d94856068c68b10f0b2bcb"
+  },
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "67393c028f9a9d9c2fbca5a2da7d56007541f016f8606396dc0a5c8824ddeb7f",
+      "afterHash": "e1de32aef745e83aa98dce8861c632c247ec14cd161517340a7996ae96aa5567",
+      "indent": 2,
+      "operations": [
+        {
+          "selector": {
+            "wordId": "W004001"
+          },
+          "field": "meaningZh",
+          "before": "巫婆；女巫；施巫術；迷惑；男巫",
+          "after": "巫婆；女巫；男巫"
+        }
+      ]
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "c651735e2f114c1aed95b727a76246cf7e4a33d4cb083d9c0f2677c2acbe145c",
+      "afterHash": "523e19cf3afeea18523b0480e95c41d5ab996ecc59f4aea9e3829f72a48ae669",
+      "indent": 2,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-03T05:04:38Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6125,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "67393c028f9a9d9c2fbca5a2da7d56007541f016f8606396dc0a5c8824ddeb7f",
+        "contentHash": "4d0a6fa4e796042c604b57f81ef7fb4bc9781ccb715b31f82d354ae8f3beb830",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      }
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "1b822e1babd7274224a24239cdcae8b9bd6f4c4511fd7cb6870c6b6c54179ffb",
+      "afterHash": "0d6839c6e26d4049e9e3562c9d92990bb439ff037e38493972a9565ca67e0830",
+      "indent": null,
+      "operations": [
+        {
+          "dataset": "words",
+          "selector": {
+            "wordId": "W004001"
+          },
+          "field": "meaningZh",
+          "before": "巫婆；女巫；施巫術；迷惑；男巫",
+          "after": "巫婆；女巫；男巫"
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-03T05:04:38Z",
+        "counts": {
+          "words": 5834,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:4f6a2707bd4c54cdfad3ae8fe0ece9fa2922da9bf6d7916902a60e7090a70f96",
+        "contentHash": "sa:7b60e8bc55027396a50116abe364701f309ff2809517f1f37187918d55b4dd2b"
+      }
+    }
+  }
+}
