@@ -1,3 +1,4 @@
+import {beforeSharedU21PracticeIds,beforeSharedU21Text} from '../direct/lv4Published.testSupport';
 import {beforeDecemberKnownResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
@@ -9,7 +10,7 @@ import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
 import {beforeDecemberMappingDataText,beforeDecemberMappingPracticeIds,beforeDecemberMappingResolverSource,beforeLV4ResolverSource} from '../direct/lv4Published.testSupport';
 import {beforeDecemberTailPracticeIds,beforeNextPartialPracticeIds} from '../direct/lv4Published.testSupport';
-const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
+const text=(p:string)=>beforeSharedU21Text(p,readFileSync(p,'utf8').replaceAll('\r\n','\n'));
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 
 it('registers precisely the19 approved D152/D153 pairs with the approved investor revision',()=>{
@@ -50,7 +51,7 @@ it('authenticates the nineteen inserted rows and rejects unrelated data or resol
 it('adds exactly nineteen practice memberships and retains every existing member in order',()=>{
  const units=unitsFor({track:'7000',publisher:'ivy',volume:'LV4'});
  expect(proof.practiceProjection.reduce((n,u)=>n+u.addedWordIds.length,0)).toBe(19);
- for(const u of proof.practiceProjection){const ids=units.find(row=>row.unit===u.unit)!.wordIds;expect(ids).toEqual(u.afterWordIds);expect(beforeDecemberMappingPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
+ for(const u of proof.practiceProjection){const ids=beforeSharedU21PracticeIds(u.unit,units.find(row=>row.unit===u.unit)!.wordIds);expect(ids).toEqual(u.afterWordIds);expect(beforeDecemberMappingPracticeIds(u.unit,ids)).toEqual(u.beforeWordIds);}
  expect(()=>beforeDecemberMappingPracticeIds(6,[...proof.practiceProjection.find(u=>u.unit===6)!.afterWordIds,'W999999'])).toThrow('unrecorded practice membership changed');
 });
 

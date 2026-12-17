@@ -10,6 +10,12 @@ LAYERS.insert(0,('docs/lv4-releases-20261203/december-tail-approved.json','9688c
 
 LAYERS.insert(0,('docs/lv4-releases-20261203/december-mapping-approved.json','ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'))
 
+SHARED_U21=('docs/issue60/w1/lv4-u21-shared-word.json','2bd8a35d757e2b14e5b7caca1da54c764b545e151a9b1f5b67142fa08bbfa855')
+LAYERS.insert(0,SHARED_U21)
+
+WITCH_MEANING=('docs/issue60/w1/witch-meaning-20261217.json','7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff')
+LAYERS.insert(0,WITCH_MEANING)
+
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
 def project(root,path,raw):
