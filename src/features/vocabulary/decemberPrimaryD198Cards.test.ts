@@ -7,7 +7,7 @@ import proof from '../../../docs/primary-releases-20261215/approved-D198.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
 import {unitsFor} from './textbookCatalog';
-import {beforePrimaryD198ResolverSource} from '../direct/lv4Published.testSupport';
+import {beforePrimaryD198ResolverSource,beforeSharedU21Text} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 it('routes both D198 approved revisions to textbook and general cards with exact bytes',()=>{
@@ -22,7 +22,7 @@ it('preserves the affected unit practice memberships and does not enable picture
  expect(proof.practiceBaseline).toHaveLength(2);for(const c of cards){expect(c.imageQuizAllowed).toBe(false);expect(canUsePicturePrompt(c.officialWordId,c.displayWord)).toBe(false);}for(const u of proof.practiceBaseline)expect(unitsFor({track:'7000',publisher:'ivy',volume:u.level}).find(x=>x.unit===u.unit)!.wordIds).toEqual(u.wordIds);
 });
 it('leaves dictionary, textbooks and all prior card registries unchanged',()=>{
- for(const [p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(text(p))).toBe(sha);expect(proof.newAppIds).toBe(0);expect(proof.masterIntake.status).toBe('no_new_headwords');
+ for(const [p,sha]of Object.entries(proof.protectedSourceLfHashes))expect(hash(beforeSharedU21Text(p,text(p))),p).toBe(sha);expect(proof.newAppIds).toBe(0);expect(proof.masterIntake.status).toBe('no_new_headwords');
 });
 it('authenticates only the incremental resolver layer and previously empty defaults',()=>{
  const current=text(proof.path);expect(current).toBe(proof.afterText);expect(hash(current)).toBe(proof.afterLfSha256);expect(beforePrimaryD198ResolverSource(proof.path,current)).toBe(proof.beforeText);expect(proof.runtimeBefore).toHaveLength(2);expect(proof.runtimeBefore.every(r=>r.primary===null&&r.existingApprovedItem===null)).toBe(true);
