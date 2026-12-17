@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
-import { pickExamDistractors } from "./examDistractors";
+import { pickDistractors } from "./distractors";
+import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
+import unit5 from "../../scripts/sources/LV4Unit5.json";
+import unit10 from "../../scripts/sources/LV4Unit10.json";
+import unit21 from "../../scripts/sources/LV4Unit21.json";
+import unit23 from "../../scripts/sources/LV4Unit23.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
   return {
@@ -35,6 +40,205 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
     status: "draft",
   };
 }
+
+describe("LV4 U21 page 228 equivalent translations", () => {
+  const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
+  const penniless = { ...word("W006522", "penniless", "LV4"), meaningZh: "身無分文的", pos: "a.", posAll: ["a."] };
+  const others = [word("A", "basin"), word("B", "biology"), word("C", "blend")];
+
+  it("keeps the two source entries separate while recognizing their shared classroom meaning", () => {
+    const entries = unit21.headwords.filter(row => row.sourcePage === 228 && ["broke", "penniless"].includes(row.word));
+    expect(entries.map(row => [row.word, row.sourcePos, row.chapterMeaningsZh])).toEqual([
+      ["broke", "a.", "身無分文的"], ["penniless", "a.", "身無分文的"],
+    ]);
+  });
+
+  it.each([[broke, penniless], [penniless, broke]])("does not offer a second valid translation in either direction (%#)", (target, peer) => {
+    const pool = [peer, ...others];
+    const relations = [relation(target.word, peer.word)];
+    for (const picked of [pickDistractors(target, pool), pickExamDistractors(target, pool, relations)]) {
+      expect(picked).toHaveLength(3);
+      expect(picked).not.toContain(peer);
+    }
+    expect(buildChoiceQuestion(target, [peer, ...others.slice(0, 2)], relations)).toBeNull();
+    expect(buildChoiceQuestion(target, pool, relations)?.options).toContain(target);
+  });
+
+  it("keeps the first preferred label and fills the duplicate slot with another choice", () => {
+    const target = word("T", "blink");
+    const pool = [broke, penniless, ...others];
+    const picked = pickExamDistractors(target, pool, [relation("blink", "broke"), relation("blink", "penniless")]);
+    expect(picked[0]).toBe(broke);
+    expect(picked[0].meaningZh).toBe("一文不名的");
+    expect(picked).toHaveLength(3);
+    expect(picked).not.toContain(penniless);
+    const distinct = { ...broke, meaningZh: "打破（break 的過去式）" };
+    expect(pickDistractors(penniless, [distinct])).toEqual([distinct]);
+  });
+});
+
+describe("LV4 U23 page 252 wind terms", () => {
+  const cyclone = { ...word("W006578", "cyclone", "LV4"), meaningZh: "旋風；氣旋" };
+  const tornado = { ...word("W005931", "tornado", "LV6"), meaningZh: "旋風；龍捲風；大雷雨" };
+  const safe = [word("A", "bandage"), word("B", "plum"), word("C", "stocking")];
+
+  it("keeps the distinct source glosses separate from the overlapping dictionary labels", () => {
+    const terms = [...unit23.headwords, ...unit23.related].filter(r => r.sourcePage === 252 && ["cyclone", "tornado"].includes(r.word));
+    expect(terms.map(r => [r.word, r.role, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      ["cyclone", "unnumbered_headword", "n.", "旋風；氣旋"], ["tornado", "related", "n.", "龍捲風"],
+    ]);
+    expect(pickDistractors(cyclone, [{ ...tornado, meaningZh: "龍捲風" }])).toHaveLength(1);
+    expect(pickDistractors(tornado, [{ ...cyclone, meaningZh: "氣旋" }])).toHaveLength(1);
+  });
+
+  it.each([[cyclone, tornado], [tornado, cyclone]])("avoids two answers starting with 旋風 (%#)", (target, peer) => {
+    const preferred = [relation(target.word, peer.word)];
+    const limited = [peer, ...safe.slice(0, 2)];
+    expect(buildChoiceQuestion(target, limited)).toBeNull();
+    expect(buildChoiceQuestion(target, limited, preferred)).toBeNull();
+    expect(pickExamDistractors(target, [peer, ...safe], preferred)).toEqual(expect.arrayContaining(safe));
+    expect(pickDistractors(target, [peer, ...safe])).toEqual(expect.arrayContaining(safe));
+  });
+
+  it("retains the first preferred label and uses a distinct fallback", () => {
+    const target = word("T", "bandage");
+    const pool = [cyclone, tornado, ...safe.slice(1)];
+    const picked = pickExamDistractors(target, pool, [relation("bandage", "tornado"), relation("bandage", "cyclone")]);
+    expect(picked).toHaveLength(3);
+    expect(picked[0]).toBe(tornado);
+    expect(picked[0].meaningZh).toBe("旋風；龍捲風；大雷雨");
+    expect(picked).not.toContain(cyclone);
+  });
+});
+
+describe("LV4 U05 ambiguous dictionary choices", () => {
+  const pairs = [
+    ["inadequate", "不適當的", "inappropriate", "不適當的；不妥當的"],
+    ["eventually", "最後", "finally", "最後；終於"],
+    ["consequently", "因此；所以", "hence", "因此；從此"],
+    ["consequently", "因此；所以", "thereby", "因此"],
+  ];
+  const alternatives = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
+
+  it("pins the textbook readings independently of the dictionary display labels", () => {
+    const terms = [...unit5.headwords, ...unit5.related].filter(r =>
+      ["consequently", "eventually", "inadequate", "inappropriate", "therefore", "finally"].includes(r.word));
+    expect(terms.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [45, "consequently", "因此；所以"], [47, "eventually", "終究；到頭來"],
+      [48, "inadequate", "不適當的"], [50, "inappropriate", "不適當的；不妥當的"],
+      [45, "therefore", "因此"], [47, "finally", "最後"],
+    ]);
+  });
+
+  it.each(pairs)("excludes %s (%s) and %s (%s) in either direction", (a, first, b, second) => {
+    const left = { ...word("L", a), meaningZh: first };
+    const right = { ...word("R", b), meaningZh: second };
+    for (const [target, peer] of [[left, right], [right, left]]) {
+      const preferred = [relation(target.word, peer.word)];
+      const short = [peer, ...alternatives.slice(0, 2)];
+      expect(buildChoiceQuestion(target, short)).toBeNull();
+      expect(buildChoiceQuestion(target, short, preferred)).toBeNull();
+      expect(pickExamDistractors(target, [peer, ...alternatives], preferred)).toEqual(expect.arrayContaining(alternatives));
+    }
+  });
+
+  it("keeps the preferred wording and still allows a different reading", () => {
+    const target = word("T", "eventual");
+    const first = { ...word("F", "finally"), meaningZh: "最後；終於" };
+    const second = { ...word("E", "eventually"), meaningZh: "最後" };
+    const selected = pickExamDistractors(target, [first, second, ...alternatives], [
+      relation("eventual", "finally"), relation("eventual", "eventually"),
+    ]);
+    expect(selected[0]).toBe(first);
+    expect(selected[0].meaningZh).toBe("最後；終於");
+    expect(selected).not.toContain(second);
+    const other = { ...first, meaningZh: "終於" };
+    expect(pickDistractors(second, [other])).toEqual([other]);
+  });
+});
+
+describe("LV4 U10 adjective choices", () => {
+  const pairs = [
+    ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的"],
+    ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的"],
+  ];
+
+  it("distinguishes the printed related adjectives from the full dictionary labels", () => {
+    expect(unit10.related.filter(r => ["complicated", "dependable"].includes(r.parentWord))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [106, "complicated", "complex", "複雜的"],
+      [107, "dependable", "reliable", "可依賴的"],
+    ]);
+  });
+
+  it.each(pairs)("keeps %s (%s) apart from %s (%s) in both directions", (a, first, b, second) => {
+    const left = { ...word("L", a), meaningZh: first };
+    const right = { ...word("R", b), meaningZh: second };
+    const others = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
+    for (const [target, peer] of [[left, right], [right, left]]) {
+      const preferred = [relation(target.word, peer.word)];
+      const short = [peer, ...others.slice(0, 2)];
+      expect(buildChoiceQuestion(target, short)).toBeNull();
+      expect(buildChoiceQuestion(target, short, preferred)).toBeNull();
+      expect(pickExamDistractors(target, [peer, ...others], preferred)).toEqual(expect.arrayContaining(others));
+      const extra = word("X", "exam");
+      const chosen = pickExamDistractors(extra, [target, peer, ...others], [
+        relation(extra.word, target.word), relation(extra.word, peer.word),
+      ]);
+      expect(chosen[0]).toBe(target);
+      expect(chosen).not.toContain(peer);
+    }
+    expect(left.meaningZh).toBe(first);
+    expect(right.meaningZh).toBe(second);
+    const other = { ...right, meaningZh: b === "complex" ? "綜合體" : "確實的" };
+    expect(pickDistractors(left, [other])).toEqual([other]);
+  });
+});
+
+describe("distinct quiz options", () => {
+  it("excludes shared spellings in either direction even without exam relations", () => {
+    const single = word("W001062", "backward");
+    const combined = { ...word("W001063", "backward/backwards"), wordVariants: ["backward", "backwards"] };
+    const safe = word("S", "safe", "LV6");
+    for (const target of [single, combined]) {
+      expect(pickDistractors(target, [single, combined, safe])).toEqual([safe]);
+    }
+  });
+
+  it("rejects a collision with an earlier choice in the same tier, then fills from later tiers", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha"), wordVariants: ["shared"] };
+    const b = { ...word("B", "beta"), wordVariants: ["ＳＨＡＲＥＤ"] };
+    const c = word("C", "gamma", "LV4");
+    const d = word("D", "delta", "LV6");
+    const choices = pickDistractors(target, [a, b, c, d]);
+    expect([a, b]).toContain(choices[0]);
+    expect(choices.slice(1)).toEqual([c, d]);
+  });
+
+  it("rejects blank or equivalent labels and repeated IDs for both pickers", () => {
+    const target = { ...word("T", "target"), meaningZh: "向前" };
+    const invalid = [
+      word("T", "renamed"), word("A", "ＴＡＲＧＥＴ"), word("B", "\u200b"),
+      { ...word("C", "blank"), meaningZh: "\u200d " },
+      { ...word("D", "same"), meaningZh: " 向\u200b前 " },
+    ];
+    const safe = word("S", "safe");
+    const pool = [...invalid, safe];
+    expect(pickDistractors(target, pool)).toEqual([safe]);
+    expect(pickExamDistractors(target, pool, invalid.map(w => relation("target", w.word)))).toEqual([safe]);
+  });
+
+  it("keeps the original curated label while excluding an equivalent fallback", () => {
+    const target = word("T", "target");
+    const a = { ...word("A", "alpha", "LV6"), meaningZh: " 甲　乙 " };
+    const b = { ...word("B", "beta"), meaningZh: "甲  乙" };
+    const safe = word("S", "safe");
+    const result = pickExamDistractors(target, [a, b, safe], [relation("target", "alpha")]);
+    expect(result).toEqual([a, safe]);
+    expect(result[0].meaningZh).toBe(" 甲　乙 ");
+  });
+});
 
 describe("pickExamDistractors", () => {
   it("puts curated exam distractors first", () => {

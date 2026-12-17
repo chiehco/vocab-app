@@ -8,8 +8,8 @@ import { getKnownWords } from "../../db/progressIdentity";
 import { contentDb } from "../../db/contentDb";
 import { DEFAULT_SETTINGS, getSetting, progressDb } from "../../db/progressDb";
 import type { ExampleRecord, MediaRecord, ReviewMode, WordRecord } from "../../db/types";
-import { pickDistractors, shuffle } from "../../quiz/distractors";
-import { pickExamDistractors } from "../../quiz/examDistractors";
+import { shuffle } from "../../quiz/distractors";
+import { buildChoiceQuestion, type ChoiceQuestion as McqQuestion } from "../../quiz/examDistractors";
 import { buildFunctionWordSet, filterExactFillExamples, sortStandaloneStudyWords, TOP_EXAM_FILTER } from "../../quiz/examScope";
 import { recordQuizAnswer } from "../../checkin/recordActivity";
 import { buildTodayQueue } from "../../srs/queue";
@@ -39,7 +39,6 @@ type QuizMode = "w2m" | "m2w" | "image" | "fill";
 const RESTORED_WRONG_ANSWER = '[已保存的錯答]';
 const reviewModeFor = (mode: QuizMode): ReviewMode => mode === 'fill' ? 'fill-blank'
   : mode === 'w2m' ? 'quiz-w2m' : mode === 'image' ? 'quiz-image' : 'quiz-m2w';
-interface McqQuestion { target: WordRecord; options: WordRecord[]; }
 // Browser navigation state, not a new progress record: a town visit can restore this exact round.
 interface TownQuizRound {
   listId: string; mode: QuizMode | null; questions: McqQuestion[] | null; fillQuestions: ExampleRecord[] | null;
@@ -207,7 +206,13 @@ export default function QuizScreen() {
   async function startMcq(nextMode: QuizMode) {
     if (!scopedCollectedWords || !allWords) return;
     const eligiblePool = nextMode === "image" ? imagePool ?? [] : scopedCollectedWords;
-    if (eligiblePool.length < minimumPool || allWords.filter(w=>!functionWordSet.has(w.word)).length < 4) return;
+    if (eligiblePool.length < minimumPool) return;
+    const pool = allWords.filter(w => !functionWordSet.has(w.word));
+    const shortage = "目前無法湊齊四個不同的選項，請換個範圍或更新詞庫後再試。";
+    if (pool.length < 4) {
+      setStartError(shortage);
+      return;
+    }
     setStartingMode(nextMode);
     setStartError(null);
     try {
@@ -223,16 +228,13 @@ export default function QuizScreen() {
         setStartError("今天沒有到期或可加入額度的新字；可以改選其他範圍練習。");
         return;
       }
+      const next = subjects.flatMap(target => buildChoiceQuestion(target, pool, examDistractorRelations) ?? []);
+      if (!next.length) {
+        setStartError(shortage);
+        return;
+      }
       resetSession();
-      setQuestions(subjects.map((target) => ({
-        target,
-        options: shuffle([
-          target,
-          ...(examDistractorRelations?.length
-            ? pickExamDistractors(target, allWords.filter(w=>!functionWordSet.has(w.word)), examDistractorRelations)
-            : pickDistractors(target, allWords.filter(w=>!functionWordSet.has(w.word)))),
-        ]),
-      })));
+      setQuestions(next);
       setMode(nextMode); setIndex(0); setScore(0); setAnswered(null); setWrongWords([]);
     } catch {
       setStartError("暫時無法整理今日題目，請再試一次。");

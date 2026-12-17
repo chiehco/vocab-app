@@ -17,6 +17,42 @@ function levelNum(level: string): number {
   return Number(level.replace("LV", "")) || 0;
 }
 
+// Compare display labels only. Keep the original records and relation lookup intact.
+function optionKey(value: string): string {
+  return value.normalize("NFKC")
+    .replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, c => /\s/u.test(c) ? c : "")
+    .replace(/\s+/gu, " ").trim().toLowerCase().replace(/[‘’]/g, "'");
+}
+
+// Only these complete labels conflict in a choice set. Keep the displayed senses intact.
+const conflictingLabels = new Map([
+  // U05 pp. 45–50. These full dictionary labels share the same first translation.
+  [optionKey("因此；所以"), optionKey("因此")],
+  [optionKey("因此；從此"), optionKey("因此")],
+  [optionKey("最後；終於"), optionKey("最後")],
+  [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
+  [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
+  [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
+  // U21 p. 228 gives broke and penniless the same adjective gloss.
+  [optionKey("一文不名的"), optionKey("身無分文的")],
+  // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
+  [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
+]);
+
+function meaningKey(word: WordRecord): string {
+  const label = optionKey(word.meaningZh ?? "");
+  return conflictingLabels.get(label) ?? label;
+}
+
+function optionForms(word: WordRecord): string[] {
+  return [word.word, ...(word.wordVariants ?? [])].map(optionKey);
+}
+
+export function hasChoiceLabels(word: WordRecord): boolean {
+  return !!optionKey(word.word) && !!optionKey(word.meaningZh ?? "");
+}
+
 /**
  * 干擾項生成：同等級 + 詞性有交集 + 意思不同，優先排除同字族
  * （避免 unite/unity 同題）。池不足時逐步放寬：先放掉詞性，再等級 ±1。
@@ -25,13 +61,31 @@ export function pickDistractors(
   target: WordRecord,
   all: WordRecord[],
   n = 3,
+  preferred: readonly WordRecord[] = [],
 ): WordRecord[] {
-  const base = all.filter(
-    (w) =>
-      w.word !== target.word &&
-      w.meaningZh &&
-      w.meaningZh !== target.meaningZh,
-  );
+  if (n <= 0) return [];
+  const picked: WordRecord[] = [];
+  const usedIds = new Set([target.wordId]);
+  const usedForms = new Set(optionForms(target).filter(Boolean));
+  const meanings = new Set([meaningKey(target)]);
+
+  // Check at selection time so two candidates in the same shuffle cannot collide.
+  function consider(w: WordRecord) {
+    if (usedIds.has(w.wordId)) return;
+    const meaning = meaningKey(w);
+    if (!meaning || meanings.has(meaning)) return;
+    const forms = optionForms(w);
+    if (!forms[0] || forms.some(form => usedForms.has(form))) return;
+    picked.push(w);
+    usedIds.add(w.wordId);
+    for (const form of forms) if (form) usedForms.add(form);
+    meanings.add(meaning);
+  }
+
+  for (const w of preferred) {
+    consider(w);
+    if (picked.length >= n) return picked;
+  }
 
   const tiers: ((w: WordRecord) => boolean)[] = [
     (w) =>
@@ -44,16 +98,11 @@ export function pickDistractors(
     () => true,
   ];
 
-  const picked: WordRecord[] = [];
-  const used = new Set<string>([target.word]);
   for (const tier of tiers) {
-    if (picked.length >= n) break;
-    const pool = shuffle(base.filter((w) => tier(w) && !used.has(w.word)));
+    const pool = shuffle(all.filter(w => w.meaningZh && !usedIds.has(w.wordId) && tier(w)));
     for (const w of pool) {
-      if (picked.length >= n) break;
-      if (picked.some((p) => p.meaningZh === w.meaningZh)) continue;
-      picked.push(w);
-      used.add(w.word);
+      consider(w);
+      if (picked.length >= n) return picked;
     }
   }
   return picked;

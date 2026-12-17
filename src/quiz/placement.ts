@@ -1,11 +1,9 @@
 import type { WordRecord } from "../db/types";
-import { pickDistractors, shuffle } from "./distractors";
+import { shuffle } from "./distractors";
+import { buildChoiceQuestion, type ChoiceQuestion } from "./examDistractors";
 import { ALL_LEVELS } from "../db/progressDb";
 
-export interface PlacementQuestion {
-  target: WordRecord;
-  options: WordRecord[];
-}
+export type PlacementQuestion = ChoiceQuestion;
 
 export interface LevelResult {
   level: string;
@@ -15,20 +13,27 @@ export interface LevelResult {
 
 export const PLACEMENT_PER_LEVEL = 4;
 
-/** 每級抽 N 個字（由易到難排列），出看字選義四選一。 */
+/** 每級抽 N 個字，由易到難排列。任一級無法出足四選一題目時回傳空陣列。 */
 export function buildPlacementQuiz(
   allWords: WordRecord[],
   perLevel = PLACEMENT_PER_LEVEL,
 ): PlacementQuestion[] {
+  if (!Number.isInteger(perLevel) || perLevel < 1) return [];
   const questions: PlacementQuestion[] = [];
+  const usedIds = new Set<string>();
   for (const level of ALL_LEVELS) {
     const pool = allWords.filter((w) => w.level === level && w.meaningZh);
-    for (const target of shuffle(pool).slice(0, perLevel)) {
-      questions.push({
-        target,
-        options: shuffle([target, ...pickDistractors(target, allWords)]),
-      });
+    if (pool.length < perLevel) return [];
+    const quota = questions.length + perLevel;
+    for (const target of shuffle(pool)) {
+      if (usedIds.has(target.wordId)) continue;
+      const question = buildChoiceQuestion(target, allWords);
+      if (!question) continue;
+      questions.push(question);
+      usedIds.add(target.wordId);
+      if (questions.length === quota) break;
     }
+    if (questions.length < quota) return [];
   }
   return questions; // 依 LV1→LV6 順序，由易到難
 }

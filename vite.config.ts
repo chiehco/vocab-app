@@ -1,4 +1,6 @@
 import { publishReviewedDictionary } from './scripts/publishReviewedDictionary.ts';
+import { omitCardApprovals } from './scripts/omitCardApprovals.ts';
+import { wordBeastCacheKey } from './scripts/wordBeastCacheKey.ts';
 import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
 import { readFile, rm } from "node:fs/promises";
@@ -36,6 +38,7 @@ export default defineConfig({
   base: "./",
   test: { maxWorkers: 1 },
   plugins: [
+    omitCardApprovals(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -65,7 +68,7 @@ export default defineConfig({
       workbox: {
         // 首次只安裝程式與 S+A 輕量包；完整資料不再是啟動門檻。
         globPatterns: ["**/*.{js,css,html,ico,svg}", "assets/gsat115-*.{png,pdf}", "exams/gsat/*.{jpg,pdf}", "data/v1/sa-pack.json", "templates/*.{xlsx,csv}", "curriculum/**/*.webp"],
-        // Starter union: 9.49 MiB; the approved-card shell now slightly exceeds 12 MiB.
+        // Keep the shell within the existing offline budget as new cards arrive.
         maximumFileSizeToCacheInBytes: 13 * 1024 * 1024,
         // Prefer the deployed shell on navigation; fall back to the offline shell.
         navigateFallback: undefined,
@@ -90,10 +93,7 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "wordbeast-images-v1",
-              matchOptions: {
-                // 程式版號更新不應讓已下載的同一張圖卡突然離線失效。
-                ignoreSearch: true,
-              },
+              plugins: [{ cacheKeyWillBeUsed: wordBeastCacheKey }],
               expiration: {
                 maxEntries: 500,
                 maxAgeSeconds: 30 * 24 * 60 * 60,
