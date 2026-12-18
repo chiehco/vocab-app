@@ -13,6 +13,9 @@ UNIT = 'src/features/direct/curriculumLV3Unit3.json'
 SOURCE = 'scripts/sources/LV3Unit3.json'
 MANIFEST = 'docs/lv3-u03-recovery-20261122/starter-extension.json'
 PACK = 'public/data/v1/sa-pack.json'
+LIVEABC = 'src/features/direct/liveabcBasic.json'
+LIVEABC_U07_HASH = 'e94e01f8394f51aca82894f4f20af4b8b582663438165d86537963c0e22d5b09'
+LIVEABC_U10_HASH = '7beb682d05d6994a60d9b9bc8c2314264dc2fb3347117e53a55e739e271844a9'
 MANIFEST_HASH = '9356a7533c440303716999e0e45fa3be5fa0e93c7d1ecbb2b4d9c7a909a76db0'
 SOURCE_HASHES = {
     UNIT: 'c7bbf7549fe0ee8377a87a6a6def39c8b0c6f64f96c46110de8865d8f906b3dc',
@@ -79,6 +82,21 @@ def before_pack(raw, manifest):
     return result
 
 
+def before_liveabc_u08(raw):
+    """Restore the sealed U01–07 bytes only for the temporary LV3 audit view."""
+    raw = raw.replace(b'\r\n', b'\n')
+    current = digest(raw)
+    if current == LIVEABC_U07_HASH:
+        return raw
+    # Authenticate all ten units before dropping the three later additions.
+    if current != LIVEABC_U10_HASH:
+        raise ValueError('LiveABC input drift')
+    original = json.dumps(json.loads(raw)[:7], ensure_ascii=False, indent=2).encode('utf-8') + b'\n'
+    if digest(original) != LIVEABC_U07_HASH:
+        raise ValueError('LiveABC historical checkpoint drift')
+    return original
+
+
 @contextmanager
 def historical_view(root, paths):
     """Copy only the original input domain into TEMP; never run a transaction."""
@@ -91,8 +109,12 @@ def historical_view(root, paths):
         for path in domain:
             target = view / path
             target.parent.mkdir(parents=True, exist_ok=True)
-            raw = before_lv4(root,path,original[path])
-            target.write_bytes(before_pack(raw, manifest) if path == PACK else raw)
+            raw = before_lv4(root, path, original[path])
+            if path == PACK:
+                raw = before_pack(raw, manifest)
+            elif path == LIVEABC:
+                raw = before_liveabc_u08(raw)
+            target.write_bytes(raw)
         shutil.copytree(v1.safe_path(root, 'docs/lv3-audit-20261107'), view / 'docs/lv3-audit-20261107', symlinks=True)
         for unit in (18, 19, 20):
             path = f'scripts/sources/LV3Unit{unit}.json'

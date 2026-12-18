@@ -3,13 +3,13 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
-from build_liveabc_runtime import ROOT, SOURCE, DEST, ITEM_FIELDS
+from build_liveabc_runtime import ROOT, SOURCE, DEST, ITEM_FIELDS, require_seven_units
 
 
 def verify():
     load=lambda p: json.loads(p.read_text(encoding='utf-8-sig'))
     units=load(DEST)
-    assert [u['unit'] for u in units]==list(range(1,8))
+    require_seven_units(units)
     rows=[]
     for u in units:
         source=load(SOURCE/f"LiveABCBasicUnit{u['unit']:02}.json")
