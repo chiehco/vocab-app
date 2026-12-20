@@ -1,3 +1,5 @@
+import { quizSummary } from "./quizSummary";
+import { useToday } from "../../hooks/useToday";
 import { useLiveQuery } from "dexie-react-hooks";
 import { getLogicalCardStates } from "../../db/progressIdentity";
 import { progressDb } from "../../db/progressDb";
@@ -7,18 +9,17 @@ import "../realm-pages.css";
 
 export default function ProgressScreen() {
   const streakInfo = useStreak();
+  const today = useToday();
   const totals = useLiveQuery(async () => {
-    const [reviews, cards, checkInDays] = await Promise.all([
-      progressDb.reviewLogs.count(),
+    const quiz = quizSummary(today);
+    const [, cards, checkInDays] = await Promise.all([
+      progressDb.reviewLogs.each(quiz.count),
       getLogicalCardStates(),
       progressDb.checkIns.count(),
     ]);
-    return { reviews, started: cards.length, mastered: cards.filter((card) => card.state === "review").length, checkInDays };
-  }, []);
-
-  const started = totals?.started ?? 0;
-  const mastered = totals?.mastered ?? 0;
-  const stableRate = started > 0 ? Math.round((mastered / started) * 100) : 0;
+    return { ...quiz.result(), started: cards.length, reviewing: cards.filter(card => card.state === "review").length, checkInDays };
+  }, [today]);
+  const rate = totals?.rate;
 
   return (
     <div className="realm-page progress-page">
@@ -32,13 +33,14 @@ export default function ProgressScreen() {
       </section>
 
       <section className="progress-ledger" aria-labelledby="ledger-title">
-        <div className="realm-section-head"><h2 id="ledger-title">學習總覽</h2><span>{stableRate}% 最近複習通過率</span></div>
-        <div className="progress-line"><i style={{ width: `${stableRate}%` }} /></div>
+        <div className="realm-section-head"><h2 id="ledger-title">學習總覽</h2><span>{rate != null ? `近 7 天測驗正確率 ${rate}%` : totals ? "近 7 天尚無測驗紀錄" : "讀取中…"}</span></div>
+        {rate != null && <div className="progress-line" aria-hidden="true"><i style={{ width: `${rate}%` }} /></div>}
+        <p>{totals?.recent ? `近 7 天答對 ${totals.recentCorrect}／${totals.recent} 題。` : ""}測驗只計有標準答案的練習，不含字卡自評與複習。</p>
         <dl>
-          <div><dt>已學過的單字</dt><dd>{totals?.started ?? "—"}<small>枚</small></dd></div>
-          <div><dt>最近複習通過率</dt><dd>{totals?.mastered ?? "—"}<small>枚</small></dd></div>
-          <div><dt>累計答對數</dt><dd>{totals?.reviews ?? "—"}<small>次</small></dd></div>
-          <div><dt>記錄今天</dt><dd>{totals?.checkInDays ?? "—"}<small>日</small></dd></div>
+          <div><dt>已接觸單字</dt><dd>{totals?.started ?? "—"}<small>個</small></dd></div>
+          <div><dt>進入複習階段</dt><dd>{totals?.reviewing ?? "—"}<small>個</small></dd></div>
+          <div><dt>累計測驗答對數</dt><dd>{totals?.totalCorrect ?? "—"}<small>題</small></dd></div>
+          <div><dt>累計學習天數</dt><dd>{totals?.checkInDays ?? "—"}<small>日</small></dd></div>
         </dl>
       </section>
 
