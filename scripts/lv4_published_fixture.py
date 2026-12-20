@@ -18,6 +18,8 @@ LAYERS.insert(0,WITCH_MEANING)
 
 AVENGE_U23=('docs/issue60/w1/lv4-u23-avenge.json','f435f70180e8d40221aa3af6b5c17073cd7aa26a1e3bf5154db4640dcae5a401')
 LAYERS.insert(0,AVENGE_U23)
+PAGE228_U21=('docs/issue60/w1/lv4-u21-page228.json','ccc009a17ca3f45642f79f43fa5038cb465c51afe01aed894be1fb93e820a9ac')
+LAYERS.insert(0,PAGE228_U21)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

@@ -1,6 +1,7 @@
 import primaryD198 from '../../../docs/primary-releases-20261215/approved-D198.json';
 import primaryD197 from '../../../docs/primary-releases-20261215/approved-D197.json';
 import witchMeaning from '../../../docs/issue60/w1/witch-meaning-20261217.json';
+import page228 from '../../../docs/issue60/w1/lv4-u21-page228.json';
 import avengeU23 from '../../../docs/issue60/w1/lv4-u23-avenge.json';
 import sharedU21 from '../../../docs/issue60/w1/lv4-u21-shared-word.json';
 import primaryD194 from '../../../docs/primary-releases-20261214/approved-D194-D195.json';
@@ -92,8 +93,10 @@ type AppendedRow={dataset?:string;index:number;key:string;row:Row;inserted?:bool
 type File={beforeHash:string;afterHash:string;operations:Operation[];appendedRows?:AppendedRow[];beforeMeta?:unknown;indent:number|null;finalNewline?:boolean};
 const sharedU21Pin='2bd8a35d757e2b14e5b7caca1da54c764b545e151a9b1f5b67142fa08bbfa855';
 const avengeU23Pin='f435f70180e8d40221aa3af6b5c17073cd7aa26a1e3bf5154db4640dcae5a401';
+const page228Pin='ccc009a17ca3f45642f79f43fa5038cb465c51afe01aed894be1fb93e820a9ac';
 const witchMeaningPin='7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff';
-const layers=[{unit:30,manifest:avengeU23,pin:avengeU23Pin},
+const layers=[{unit:31,manifest:page228,pin:page228Pin},
+ {unit:30,manifest:avengeU23,pin:avengeU23Pin},
  {unit:29,manifest:witchMeaning,pin:witchMeaningPin},
  {unit:28,manifest:sharedU21,pin:sharedU21Pin},
  {unit:27,manifest:decemberMapping,pin:'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'},{unit:26,manifest:decemberTail,pin:'9688cd997f4ec75368e6311be62632aa73c37e09812118987b2c466f9703ffa1'},{unit:25,manifest:nextPartial,pin:'621df4c31c0efafe45f295aed2c3f3e04808ae11dcd3114ff37808c2cf41410b'},{unit:24,manifest:unit24,pin:'1508417eea545ea0a5f6e2f492abfc20f7e0ab327a304fa7de77b56e377956c7'},{unit:23,manifest:unit23,pin:'02cbb6847a98757f5742468decc0e6e0aa2aa7413b24b6f034970405909d5761'},{unit:22,manifest:unit22,pin:'80ee2cd905a1ac1b2733279df574a8545505685532782122e943982a8a008b6c'},{unit:21,manifest:unit21,pin:'740d7504eba2e353169e7a7212e22e355b8dac3e7782d69e4c08ea92505fc771'},{unit:20,manifest:unit20,pin:'42469b26df121686cdb03d4fdc6146b59e638c786d350fc24cd2c40a4fee8fa4'},{unit:19,manifest:unit19,pin:'d6121349e6f709e9671edd181e42514666cb4df5959e237ba05d43333b15840e'},{unit:18,manifest:unit18,pin:'c4bba42b398df530d6ec2077cba459e751e3bbff66495ca2889df944bcbd7196'},{unit:17,manifest:unit17,pin:'c95e1b9b4b932ae2a8d5084d885bff8e4a86279407415955bf10fa6dab82b70a'},{unit:16,manifest:unit16,pin:'6ce7f6ff0ba7386d61ff01805482245a552cd6f61c9127afdd8f7ccc17ea8737'},{unit:15,manifest:unit15,pin:'a42d90502af08ae33ef05085c3eddec8b82f7ac582471a6ca80d503f2707037d'},{unit:14,manifest:unit14,pin:'d5f1cca20ebd526fd41b15d9487fcf903b9868c506897f4e1ec26096bec25d1c'},{unit:13,manifest:unit13,pin:'4bc19a907fdb094b861b0060765e4759efa321ddd24875ea70635a5a6c1abef0'},{unit:12,manifest:unit12,pin:'d79a38e9a052c763747324a20d03495258a99ae70b3ea0c98032635b869d9e07'},{unit:11,manifest:unit11,pin:'879c32c99dbeff85d6b981c59d2e0f9624519388a7726202c0aa996bfae357f6'},{unit:10,manifest:unit10,pin:'6f0725434710316fc04d096264d5c3ee190a8edb30a70d9744add3889c56860d'},{unit:9,manifest:unit09,pin:'28d43fed408c84d9be5c7fb2ba6be0cb1f351f75b39e02501ccd9d838daa3798'},{unit:8,manifest:unit08,pin:'612916bfcd2aa09210efbb4fe622398d6d0594698b8c7fca1bb4e06183bd8b2f'},{unit:7,manifest:unit07,pin:'88d95b15bc194ad6bd13a9f26c34ae6ff803359bb68949aedf953725fb5fb316'},{unit:6,manifest:unit06,pin:'822e943e2d5b0fe0e40894da457f7b75f1942f75e01a8ca528a3779d6b4c305a'},{unit:5,manifest:unit05,pin:'6712a246587467b27b9c6c5be12d968693f92a67e6444d4254de090519746427'},{unit:4,manifest:unit04,pin:'5de47824a3c85ed89ae7ffe4d67ba875f0678c54c79f2e12c2fd430a57e5bff4'},{unit:3,manifest:unit03,pin:'3b8067666a74a1fb0338b9a04bc6c125e563eddc5d5906914b4e216ccd2c70bc'},{unit:2.5,manifest:assure,pin:'9454367917fc875b4ed6d32113d052c92c38a7763831c1ac1d080a7752990df5'},
@@ -253,8 +256,12 @@ export function beforeDecemberTailPracticeIds(unit:number,ids:readonly string[])
  assert.deepEqual([...ids],p.afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(p.afterWordIds.filter(id=>!p.addedWordIds.includes(id)),p.beforeWordIds,'tail mapping inverse drift');return [...p.beforeWordIds];
 }
+export function beforePage228Text(path:string,text:string):string{
+ if(!Object.hasOwn(page228.files,path))return text;
+ return beforeLV4LaterUnitsText(path,text,30);
+}
 export function beforeAvengeU23Text(path:string,text:string):string{
- if(!Object.hasOwn(avengeU23.files,path))return text;
+ if(!Object.hasOwn(avengeU23.files,path)&&!Object.hasOwn(page228.files,path))return text;
  return beforeLV4LaterUnitsText(path,text,29);
 }
 // Undo later additions and the witch/wizard correction, leaving the shared U21 links.
@@ -266,12 +273,23 @@ export function beforeSharedU21Text(path:string,text:string):string{
  if(!Object.hasOwn(sharedU21.files,path)&&!Object.hasOwn(avengeU23.files,path))return text;
  return beforeLV4LaterUnitsText(path,text,27);
 }
+export function beforePage228PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(page228)),page228Pin,'U21 page 228 proof drift');
+ const {beforeWordIds,afterWordIds}=page228.practiceProjection;
+ assert.deepEqual(beforeWordIds,sharedU21.practiceProjection.afterWordIds,'U21 predecessor drift');
+ if(JSON.stringify(ids)===JSON.stringify(beforeWordIds))return [...ids];
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ const added=new Set(page228.links.map(link=>link.wordId));
+ assert.deepEqual(afterWordIds.filter(id=>!added.has(id)),beforeWordIds,'U21 page 228 membership inverse drift');
+ return [...beforeWordIds];
+}
 export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):string[]{
  const layer=unit===23?avengeU23:unit===21?sharedU21:undefined;
  if(!layer)return [...ids];
  assert.equal(hash(JSON.stringify(layer)),unit===23?avengeU23Pin:sharedU21Pin,'D-122 mapping proof drift');
  const {beforeWordIds,afterWordIds}=layer.practiceProjection;
  if(JSON.stringify(ids)===JSON.stringify(beforeWordIds))return [...ids];
+ if(unit===21)ids=beforePage228PracticeIds(ids);
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  assert.deepEqual(afterWordIds.filter(id=>id!==layer.wordId),beforeWordIds,'D-122 membership inverse drift');
  return [...beforeWordIds];
@@ -601,7 +619,7 @@ function decemberMappingExpectedPracticeCount(unit:number,baseline:number):numbe
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
  if(unit!==21&&unit!==23)return p.afterWordIds.length;
- const ids=(unit===23?avengeU23:sharedU21).practiceProjection.afterWordIds;
+ const ids=(unit===23?avengeU23:page228).practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'D-122 practice baseline drift');
  return ids.length;
 }

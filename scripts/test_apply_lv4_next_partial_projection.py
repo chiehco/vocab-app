@@ -10,7 +10,7 @@ CURRENT_SUCCESSOR='docs/lv4-releases-20261203/december-mapping-approved.json'
 CURRENT_SUCCESSOR_PIN='ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7'
 
 def before_december_mapping(path,raw):
-    for name,pin in (fixture.AVENGE_U23,fixture.WITCH_MEANING,fixture.SHARED_U21,(CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)):
+    for name,pin in (fixture.PAGE228_U21,fixture.AVENGE_U23,fixture.WITCH_MEANING,fixture.SHARED_U21,(CURRENT_SUCCESSOR,CURRENT_SUCCESSOR_PIN)):
         raw=fixture.project_layer(ROOT,path,raw,name,pin)
     return raw
 
@@ -22,16 +22,22 @@ class NextPartialProjectionTests(unittest.TestCase):
         cls.successor=json.loads((ROOT/SUCCESSOR).read_text(encoding='utf-8'))
         cls.successor_pin=hashlib.sha256(fixture.encoded(cls.successor)).hexdigest()
 
-    def test_avenge_increment_has_exact_live_and_prior_bytes(self):
-        name,pin=fixture.AVENGE_U23
+    def test_page228_and_avenge_have_exact_current_and_prior_bytes(self):
+        self.check_increment(fixture.PAGE228_U21,21)
+        self.check_increment(fixture.AVENGE_U23,23,(fixture.PAGE228_U21,))
+
+    def check_increment(self,layer,unit,successors=()):
+        name,pin=layer
         proof=json.loads((ROOT/name).read_text(encoding='utf-8'))
         self.assertEqual(hashlib.sha256(fixture.encoded(proof)).hexdigest(),pin)
         self.assertEqual(set(proof['files']),{
             'public/data/v1/words.json','public/data/v1/meta.json','public/data/v1/sa-pack.json',
-            'src/features/direct/wordCatalog.json','src/features/direct/curriculumLV4Unit23.json'})
+            'src/features/direct/wordCatalog.json',f'src/features/direct/curriculumLV4Unit{unit}.json'})
         for path,spec in proof['files'].items():
             with self.subTest(path=path):
                 raw=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+                for successor in successors:
+                    raw=fixture.project_layer(ROOT,path,raw,*successor)
                 self.assertEqual(hashlib.sha256(raw).hexdigest(),spec['afterHash'])
                 prior=fixture.project_layer(ROOT,path,raw,name,pin)
                 self.assertEqual(hashlib.sha256(prior).hexdigest(),spec['beforeHash'])

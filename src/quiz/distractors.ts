@@ -9,8 +9,9 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-// Group verb subtypes only when ranking choices. Keep the printed POS on the card.
+// Match equivalent POS labels only when ranking choices. Keep the printed POS on the card.
 function choicePos(pos: string): string {
+  if (pos === "a.") return "adj.";
   return pos === "vt." || pos === "vi." ? "v." : pos;
 }
 
@@ -63,11 +64,26 @@ const conflictingLabels = new Map([
   [optionKey("哲學家；哲人；思想開創人；達觀的人"), optionKey("思想家")],
   [optionKey("分配；指派；賦值；功課；任務"), optionKey("課堂作業")],
   [optionKey("（名詞）部長；牧師；公使；（另有動詞用法）服侍"), optionKey("牧師")],
+  // U05 pp. 43–50. Keep the dictionary labels and compare the full translations.
+  [optionKey("忙碌的；熱鬧的；沒空的；使忙"), optionKey("忙碌的")],
+  [optionKey("估計；判斷；評價"), optionKey("評價；預算")],
+  [optionKey("除去；排除；剔除；消除"), optionKey("殲滅")],
+  [optionKey("連根拔除；剷除"), optionKey("殲滅")],
+  [optionKey("殲滅；淘汰"), optionKey("殲滅")],
+  [optionKey("示範；實證；示教；實物教授"), optionKey("試聽帶；示範（是 demonstration 的簡寫）")],
+  [optionKey("競爭者；爭辯者"), optionKey("競爭者")],
+  [optionKey("不合適的"), optionKey("不適當的")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
   [optionKey("最後；終於"), optionKey("最後")],
   [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  // U06 pp. 56, 59, 64 and 66. Keep full dictionary labels distinct from printed glosses.
+  [optionKey("加強的；內涵的；集中的；加強器"), optionKey("集中的")],
+  [optionKey("大量地；很多地；大半地"), optionKey("主要地")],
+  [optionKey("（動詞）解決；決定；分解；使分解；（名詞）決心"), optionKey("決心；果斷；判定；測定")],
+  [optionKey("同事；同僚"), optionKey("同事")],
+  [optionKey("提議；計劃；求婚；提案"), optionKey("（尤指商業上的）提議／案")],
   // U07 pp. 67–68 explicitly pairs contented with satisfied.
   [optionKey("感到滿足的"), optionKey("滿足的")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.

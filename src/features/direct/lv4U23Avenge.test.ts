@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import proof from '../../../docs/issue60/w1/lv4-u23-avenge.json';
-import { beforeAvengeU23Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeAvengeU23Text, beforePage228Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
 import { templateGroup, unitItems } from './model';
@@ -10,7 +10,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import type { WordRecord } from '../../db/types';
 
-const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const text = (path: string) => beforePage228Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
 const wordId = 'W006576';
 const full = 'public/data/v1/words.json';
