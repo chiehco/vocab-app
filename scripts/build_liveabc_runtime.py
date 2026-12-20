@@ -12,7 +12,19 @@ ITEM_FIELDS = ('learningItemId', 'kind', 'displayWord', 'officialWordId',
                'practiceMode', 'dictionarySenseAdoption', 'identityCorrection')
 
 
+def require_seven_units(units):
+    """The legacy photo pack cannot rebuild or verify later units."""
+    if not isinstance(units, list) or len(units) != 7 or any(
+        not isinstance(row, dict) or type(row.get('unit')) is not int or row['unit'] != n
+        for n, row in enumerate(units, 1)
+    ):
+        raise ValueError('Legacy LiveABC source covers U01-U07 only. Refusing this runtime scope.')
+
+
 def build():
+    original = DEST.read_bytes() if DEST.exists() else None
+    if original is not None:
+        require_seven_units(json.loads(original))
     units = []
     for n in range(1, 8):
         p = SOURCE / f'LiveABCBasicUnit{n:02}.json'
@@ -34,6 +46,8 @@ def build():
     assert len(rows) == 106 and sum(bool(i['officialWordId']) for i in rows) == 98
     assert len({i['learningItemId'] for i in rows}) == 106
     data = json.dumps(units, ensure_ascii=False, indent=2) + '\n'
+    if (DEST.read_bytes() if DEST.exists() else None) != original:
+        raise ValueError('LiveABC destination changed during build. Refusing to overwrite it.')
     DEST.write_text(data, encoding='utf-8', newline='\n')
     return {'units': 7, 'items': 106, 'mapped': 98, 'supplements': 8,
             'output': str(DEST.relative_to(ROOT)), 'sha256': hashlib.sha256(data.encode()).hexdigest()}
