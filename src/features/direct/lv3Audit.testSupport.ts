@@ -3189,13 +3189,13 @@ export function projectAuditStep(m:AuditManifest,documents:Record<string,unknown
 }
 
 /** Row-level compatibility for historical fixtures; untouched drift stays visible. */
-function reverseRows<T>(m:AuditManifest,dataset:string,value:T,allowMissing:boolean,canonical=false):T {
+function reverseRows<T>(m:AuditManifest,dataset:string,value:T,allowMissing:boolean,canonical=false,lookup=rowLookup()):T {
  // Private only: outer caller cloned this buffer or created it with JSON.parse.
  // Preserve row checks and cloned restoration rows; never accept borrowed input.
  const c=auditContract(m),col=c.collections[dataset],out=value;
  if(!col)return out;
  assert.equal(col.rowsField,null,'use physical-file projection for curriculum documents');
- const rr=rows(out,col),lookup=rowLookup();
+ const rr=rows(out,col);
  for(const p of [...m.patches].reverse().filter(p=>p.dataset===dataset)){
   const indexes=lookup.find(rr,p.key,p.id);
   assert.ok(indexes.length<=1,'audit cannot conceal duplicate identities');
@@ -3251,7 +3251,10 @@ function rowsAtCheckpoint<T>({later}:ReturnType<typeof checkpoint>,dataset:strin
  // still require a copy before the in-place LV3 inverse.
  const projected=beforeLV4Rows(name,value);
  let copy=projected===value?structuredClone(value):projected;
- for(const x of [...later].reverse())if(!isMigration(x.manifest))copy=reverseRows(x.manifest,name,copy,options.allowMissing??false);
+ // This private array only undergoes indexed replacements. Keep the
+ // lookup in sync across units and discard it with this projection.
+ const lookup=rowLookup();
+ for(const x of [...later].reverse())if(!isMigration(x.manifest))copy=reverseRows(x.manifest,name,copy,options.allowMissing??false,false,lookup);
  return copy;
 }
 export function lv3AfterUnit1Rows<T>(dataset:string,value:T,options:{allowMissing?:boolean}={}):T {
@@ -3310,28 +3313,86 @@ export function lv3BeforeAuditStarter(pack:Row){
 export function reverseFileAuditSteps<T>(steps:{manifest:Manifest;scope?:AuditScope}[],path:string,value:T,loadMigration:MigrationLoader=migrationLoad):T {
  return reverseFiles(steps,path,{kind:'borrowed',value},loadMigration,validateAuditScope,(m)=>validateStarterMediaMigration(m,loadMigration));
 }
+function restoreStarterRows(m:AuditManifest,pack:Row,canonical:boolean,lookup=rowLookup()){
+ const {collections}=auditContract(m);
+ for(const name of ['words','examples','notes','senses']){
+  if(name==='senses'&&m.unit!=='LV3-U16')continue;
+  if(collections[name])pack[name]=reverseRows(m,name,pack[name],true,canonical,lookup);
+ }
+ assert.ok(m.beforePackMeta);
+ const meta=structuredClone(m.beforePackMeta);
+ pack.meta=canonical?JSON.parse(JSON.stringify(meta)):meta;
+}
+
+// This pack is parsed from authenticated compact JSON. Until a migration, the
+// only writes are whole-row replacements and a fresh meta object. Never reuse
+// this state for caller-owned input, a physical file patch or a splice.
+function starterInverse(text:string){
+ const pack=JSON.parse(text) as Row;
+ const lookup=rowLookup();
+ let digest=createHash('sha256').update(text).digest('hex');
+ const blocks=new WeakMap<unknown[],{rows:unknown[];bytes:Buffer}[]>();
+ function hashPack(){
+  const h=createHash('sha256');
+  h.update('{');
+  let separator='';
+  for(const [name,value] of Object.entries(pack)){
+   h.update(separator+JSON.stringify(name)+':');
+   separator=',';
+   if(!Array.isArray(value)){h.update(JSON.stringify(value));continue;}
+   // Re-encode only slices whose row identities changed. Still feed every
+   // byte (including delimiters and the final LF) into a fresh SHA-256.
+   const chunks=blocks.get(value)??[];
+   blocks.set(value,chunks);
+   const size=64;
+   h.update('[');
+   for(let start=0;start<value.length;start+=size){
+    if(start)h.update(',');
+    const index=start/size,prior=chunks[index];
+    if(!prior||prior.rows.some((row,i)=>row!==value[start+i])){
+     const rows=value.slice(start,start+size);
+     chunks[index]={rows,bytes:Buffer.from(JSON.stringify(rows).slice(1,-1))};
+    }
+    h.update(chunks[index].bytes);
+   }
+   h.update(']');
+  }
+  return h.update('}\n').digest('hex');
+ }
+ return {pack,reverse(m:AuditManifest){
+  assert.ok(m.derivedAfter&&m.derivedBefore);
+  assert.equal(digest,m.derivedAfter[PACK],'unknown derived after drift');
+  restoreStarterRows(m,pack,true,lookup);
+  digest=hashPack();
+  assert.equal(digest,m.derivedBefore[PACK],'wrong derived before hash');
+ }};
+}
+
 type InverseInput<T>={kind:'borrowed';value:T}|{kind:'starter';text:string};
 function reverseFiles<T>(steps:{manifest:Manifest;scope?:AuditScope}[],path:string,input:InverseInput<T>,loadMigration:MigrationLoader,validateScope:AuditOperation['validateScope'],proofFor:AuditOperation['proof']):T {
- let out:T;
  const publishedProof:PublishedProof={};
+ let starter:ReturnType<typeof starterInverse>|undefined;
+ let out:T;
  if(input.kind==='starter'){
-  // beforeU03StarterText has authenticated the exact compact JSON plus LF.
-  // Parse a separate buffer for the inverse, leaving the row snapshot intact.
   assert.equal(path,PACK);
-  out=JSON.parse(input.text) as T;
-  publishedProof.text=input.text;
-  publishedProof.value=out;
-  publishedProof.canonical=true;
+  starter=starterInverse(input.text);
+  out=starter.pack as T;
  }else out=structuredClone(input.value);
  let lookup=rowLookup();let semanticProof:string|undefined;
  for(const {manifest,scope} of [...steps].reverse()){
   if(isMigration(manifest)){
+   starter=undefined;
    lookup=rowLookup();for(const key of Object.keys(publishedProof))delete publishedProof[key as keyof PublishedProof];semanticProof=undefined;
    if(path===PACK){const proof=proofFor(manifest);assert.deepEqual(out,proof.after,'migration whole pack drift');const pack=out as Row;for(const d of [...manifest.delta].reverse()){assert.deepEqual((pack.media as Row[])[d.afterIndex],d.row);(pack.media as Row[]).splice(d.afterIndex,1);}pack.meta=structuredClone(manifest.beforePackMeta);assert.deepEqual(pack,proof.before,'migration semantic inverse');}
    else if(path===BUILDER){assert.equal(typeof out,'string');out=inverseStarterMediaMigrationNormalized(manifest,path,out as string,loadMigration) as T;}
    continue;
   }
   if(manifest.schemaVersion===2){assert.ok(scope);validateScope(manifest,scope);}
+  if(starter&&manifest.schemaVersion===2&&!auditContract(manifest).files[PACK]){
+   starter.reverse(manifest);
+   continue;
+  }
+  starter=undefined;
   if(manifest.schemaVersion===2&&(path===PACK||path==='public/data/v1/meta.json')){
    assert.ok(scope);const text=publishedProof.text??(JSON.stringify(out,null,path===PACK?undefined:2)+'\n');inversePublishedStep(manifest,scope,path,text,validateScope,publishedProof);out=publishedProof.value as T;semanticProof=undefined;continue;
   }
@@ -3450,9 +3511,8 @@ function inversePublishedStep(m:AuditManifest,scope:AuditScope,path:string,text:
    if(path.endsWith('/meta.json')){assert.ok(m.beforeMeta);out=JSON.stringify(m.beforeMeta,null,2)+'\n';parsed=JSON.parse(out);canonical=true;}
    else{
     let pack=(parsed===undefined?JSON.parse(out):parsed) as Row;
-    for(const name of ['words','examples','notes'])if(c.collections[name])pack[name]=reverseRows(m,name,pack[name],true,Boolean(proof&&canonical));
-    if(m.unit==='LV3-U16'&&c.collections.senses)pack.senses=reverseRows(m,'senses',pack.senses,true,Boolean(proof&&canonical));
-    assert.ok(m.beforePackMeta);pack.meta=proof&&canonical?JSON.parse(JSON.stringify(structuredClone(m.beforePackMeta))):structuredClone(m.beforePackMeta);if(proof&&!canonical)pack=JSON.parse(JSON.stringify(pack)) as Row;out=JSON.stringify(pack)+'\n';parsed=pack;canonical=true;
+    restoreStarterRows(m,pack,Boolean(proof&&canonical));
+    if(proof&&!canonical)pack=JSON.parse(JSON.stringify(pack)) as Row;out=JSON.stringify(pack)+'\n';parsed=pack;canonical=true;
    }
    assert.equal(digest(out),m.derivedBefore[path],'wrong derived before hash');
   }
