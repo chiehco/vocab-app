@@ -178,6 +178,16 @@ it('known marking and self grading retain their existing scheduling and coin pol
   await progressDb.settings.put({key:'dailyNewWordCap',value:2});
   const round=await startTownStudy('LV1/1'); await open(round.id); await choose(round.id,0,true);
   await view.click(view.container.querySelector('.seal-known'));
+  expect(await progressDb.reviewLogs.count()).toBe(0);
+  expect(await progressDb.rewardLedger.count()).toBe(0);
+  const input = view.container.querySelector('.seal-verify input')!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, round.items[0].word);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => {
+    view.container.querySelector('.seal-verify')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
   await view.waitFor(()=>expect(view.container.querySelector('.seal-card-meta')?.textContent).toContain('第 2 張'));
   expect((await progressDb.cardStates.get(round.items[0].word))?.intervalDays).toBe(21);
   const current=(await readTownStudyRound(round.id))!;current.options[1]=[];
