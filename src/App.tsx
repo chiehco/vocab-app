@@ -147,7 +147,8 @@ export default function App() {
   useEffect(() => {
     let active = true;
     let refreshTimer: number | undefined;
-    withStartupTimeout(ensureContentAvailable(), 30_000)
+    const startup = new AbortController();
+    withStartupTimeout(ensureContentAvailable(startup.signal), 30_000)
       .then(() => {
         if (!active) return;
         setReady(true);
@@ -155,10 +156,12 @@ export default function App() {
         refreshTimer = window.setTimeout(() => { void refreshInstalledContent(); }, 15_000);
       })
       .catch((e) => {
+        startup.abort();
         if (active) setError(e instanceof Error ? e.message : String(e));
       });
     return () => {
       active = false;
+      startup.abort();
       if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
     };
   }, [startupAttempt]);

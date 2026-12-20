@@ -37,7 +37,8 @@ interface BootstrapBundle extends ContentBundle {
 const DATA_BASE_URL = (import.meta.env.VITE_DATA_BASE_URL || `${import.meta.env.BASE_URL}data/v1/`)
   .replace(/\/?$/, "/");
 
-async function fetchJson<T>(name: string, fresh = false): Promise<T> {
+async function fetchJson<T>(name: string, fresh = false, signal?: AbortSignal): Promise<T> {
+  signal?.throwIfAborted();
   const controller = fresh ? new AbortController() : undefined;
   const timeout = controller ? setTimeout(() => controller.abort(), 30_000) : undefined;
   try {
@@ -46,7 +47,7 @@ async function fetchJson<T>(name: string, fresh = false): Promise<T> {
     const url = `${DATA_BASE_URL}${name}${fresh ? '?dictionary-update=1' : ''}`;
     const res = fresh
       ? await fetch(url, { cache: 'no-cache', signal: controller!.signal })
-      : await fetch(url);
+      : await fetch(url, signal ? { signal } : undefined);
     if (!res.ok) throw new Error(`無法載入資料檔 ${name}（HTTP ${res.status}）`);
     return await res.json() as T;
   } finally {
@@ -100,18 +101,24 @@ async function replaceChangedRows<T>(table: Table<T, string>, incoming: T[], key
   // Compare stored rows rather than read-time editorial projections. Keep full
   // replacement semantics, including deleted rows and removed optional fields.
   const existing = await table.toCollection().raw().toArray();
-  const previous = new Map(existing.map(row => [key(row), row]));
+  const previous = new Map<string, T>();
+  for (const row of existing) previous.set(key(row), row);
   // bulkPut used the last incoming value for a repeated key. Resolve that value
   // before comparing with storage, even when the last value equals the old row.
-  const finalIncoming = new Map(incoming.map(row => [key(row), row]));
-  const incomingIds = new Set(finalIncoming.keys());
-  const removed = existing.map(key).filter(id => !incomingIds.has(id));
-  const changed = [...finalIncoming.values()].filter(row => !sameContentValue(previous.get(key(row)),row));
+  const finalIncoming = new Map<string, T>();
+  for (const row of incoming) finalIncoming.set(key(row), row);
+  const changed: T[] = [];
+  for (const [id, row] of finalIncoming) {
+    if (!sameContentValue(previous.get(id), row)) changed.push(row);
+    previous.delete(id);
+  }
+  const removed = [...previous.keys()];
   if (removed.length) await table.bulkDelete(removed);
   if (changed.length) await table.bulkPut(changed);
 }
 
-async function installBundle(meta: DataMeta, bundle: ContentBundle): Promise<void> {
+async function installBundle(meta: DataMeta, bundle: ContentBundle, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
   validateBundle(meta, bundle);
   await contentDb.transaction(
     "rw",
@@ -127,6 +134,7 @@ async function installBundle(meta: DataMeta, bundle: ContentBundle): Promise<voi
       contentDb.meta,
     ],
     async () => {
+      signal?.throwIfAborted();
       await Promise.all([
         replaceChangedRows(contentDb.words,bundle.words,row=>row.wordId),
         replaceChangedRows(contentDb.senses,bundle.senses,row=>row.senseId),
@@ -137,6 +145,7 @@ async function installBundle(meta: DataMeta, bundle: ContentBundle): Promise<voi
         replaceChangedRows(contentDb.examPriorities,bundle.examPriorities,row=>row.wordId),
         replaceChangedRows(contentDb.media,bundle.media,row=>row.assetId),
       ]);
+      signal?.throwIfAborted(); // Throw inside the transaction to roll back all eight tables.
       await contentDb.meta.put({
         key: "current",
         wordsHash: meta.wordsHash,
@@ -152,14 +161,16 @@ async function installBundle(meta: DataMeta, bundle: ContentBundle): Promise<voi
  * 讓首頁先可用：已有本機資料就立刻返回；空庫優先安裝單檔 S+A 啟動包。
  * 舊版部署若還沒有啟動包，會退回原本的完整資料安裝流程。
  */
-export async function ensureContentAvailable(): Promise<void> {
+export async function ensureContentAvailable(signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
   if (await hasUsableLocalContent()) return;
   try {
-    const pack = await fetchJson<BootstrapBundle>("sa-pack.json");
+    const pack = await fetchJson<BootstrapBundle>("sa-pack.json", false, signal);
     const { meta, ...bundle } = pack;
-    await installBundle(meta, bundle);
+    await installBundle(meta, bundle, signal);
   } catch {
-    await seedContentIfNeeded();
+    signal?.throwIfAborted();
+    await seedContentIfNeeded(signal);
   }
 }
 
@@ -217,18 +228,18 @@ export async function refreshInstalledContent(): Promise<void> {
   }
 }
 
-async function downloadFullBundle(meta: DataMeta, fresh = false): Promise<ContentBundle> {
+async function downloadFullBundle(meta: DataMeta, fresh = false, signal?: AbortSignal): Promise<ContentBundle> {
   const optional = <T,>(file: string, countKey: string): Promise<T[]> =>
-    fetchJson<T[]>(file, fresh).catch((error: unknown) => {
+    fetchJson<T[]>(file, fresh, signal).catch((error: unknown) => {
       if ((meta.counts[countKey] ?? 0) > 0) throw error;
       return [];
     });
   const [words, senses, examples, relations, morphemes, notes, examPriorities, media] = await Promise.all([
-    fetchJson<WordRecord[]>('words.json', fresh),
+    fetchJson<WordRecord[]>('words.json', fresh, signal),
     optional<SenseRecord>('senses.json', 'senses'),
-    fetchJson<ExampleRecord[]>('examples.json', fresh),
-    fetchJson<RelationRecord[]>('relations.json', fresh),
-    fetchJson<MorphemeRecord[]>('morphemes.json', fresh),
+    fetchJson<ExampleRecord[]>('examples.json', fresh, signal),
+    fetchJson<RelationRecord[]>('relations.json', fresh, signal),
+    fetchJson<MorphemeRecord[]>('morphemes.json', fresh, signal),
     optional<NoteRecord>('notes.json', 'notes'),
     optional<ExamPriorityRecord>('exam_priority.json', 'examPriority'),
     optional<MediaRecord>('media.json', 'media'),
@@ -240,11 +251,12 @@ async function downloadFullBundle(meta: DataMeta, fresh = false): Promise<Conten
  * 啟動時檢查：bundled meta.json 的 wordsHash 與 DB 內存值不同（或 DB 是空的）
  * 就整批重灌內容資料。只動 VocabContentDB，進度資料庫完全不受影響。
  */
-export async function seedContentIfNeeded(): Promise<void> {
+export async function seedContentIfNeeded(signal?: AbortSignal): Promise<void> {
   let meta: DataMeta;
   try {
-    meta = await fetchJson<DataMeta>("meta.json");
+    meta = await fetchJson<DataMeta>("meta.json", false, signal);
   } catch (error) {
+    signal?.throwIfAborted();
     if (await hasUsableLocalContent()) return;
     throw error;
   }
@@ -257,10 +269,11 @@ export async function seedContentIfNeeded(): Promise<void> {
 
   let bundle: ContentBundle;
   try {
-    bundle = await downloadFullBundle(meta);
+    bundle = await downloadFullBundle(meta, false, signal);
   } catch (error) {
+    signal?.throwIfAborted();
     if (await hasUsableLocalContent()) return;
     throw error;
   }
-  await installBundle(meta, bundle);
+  await installBundle(meta, bundle, signal);
 }

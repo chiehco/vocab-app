@@ -243,3 +243,23 @@ it.each(['changed then original','original then changed'] as const)('retains las
   if(order==='changed then original')expect(put).not.toHaveBeenCalled();else expect(put).toHaveBeenCalledWith([changed]);
   expect((await contentDb.meta.get('current'))?.contentHash).toBe('duplicate-new');
 });
+
+it("does not install a stale pack or fall back after a timed-out startup is retried", async () => {
+  const controller = new AbortController();
+  let release!: (response: Response) => void;
+  const stalled = new Promise<Response>(resolve => { release = resolve; });
+  const fetchMock = vi.fn(async (_url: string, _options?: RequestInit) => stalled);
+  vi.stubGlobal("fetch", fetchMock);
+  const old = ensureContentAvailable(controller.signal);
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
+  controller.abort();
+  const current = bundle("retry", "新內容");
+  serve({ "sa-pack.json": bootstrapPack(current) });
+  await ensureContentAvailable();
+  release(new Response(JSON.stringify(bootstrapPack(bundle("stale", "過期內容")))));
+  await expect(old).rejects.toMatchObject({ name: "AbortError" });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect((await contentDb.meta.get("current"))?.contentHash).toBe("retry");
+  expect((await contentDb.media.get("test-image"))?.captionZh).toBe("新內容");
+});
