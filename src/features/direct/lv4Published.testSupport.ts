@@ -1,6 +1,13 @@
 import primaryD198 from '../../../docs/primary-releases-20261215/approved-D198.json';
 import primaryD197 from '../../../docs/primary-releases-20261215/approved-D197.json';
 import witchMeaning from '../../../docs/issue60/w1/witch-meaning-20261217.json';
+import cardsU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
+import pluralU05 from '../../../docs/issue60/w1/lv4-u05-circumstances.json';
+import cardsU05 from '../../../docs/issue60/w1/lv4-u05-related-cards.json';
+import cardsU04 from '../../../docs/issue60/w1/lv4-u04-related-cards.json';
+import cardsU03 from '../../../docs/issue60/w1/lv4-u03-related-cards.json';
+import cardsU02 from '../../../docs/issue60/w1/lv4-u02-related-cards.json';
+import cardsU01 from '../../../docs/issue60/w1/lv4-u01-related-cards.json';
 import relatedU14 from '../../../docs/issue60/w1/lv4-u14-related.json';
 import relatedU09 from '../../../docs/issue60/w1/lv4-u09-related.json';
 import relatedU08 from '../../../docs/issue60/w1/lv4-u08-related.json';
@@ -134,8 +141,22 @@ const relatedU02Pin='8cf07d6e02121e3acfff8a662bb4be6f17bfe5abe6b6a632380c5775a61
 const relatedU08Pin='20f8f0fc9f3e16864a71f58f37bc75e84ee16de3ca672c60bc9b26bfc27ac31c';
 const relatedU09Pin='c8db54fe52232061e0de0f3cff0651f4d8bc79d7ca64f0f3f174ab3aaf9b02e9';
 const relatedU14Pin='cf98366f1fe97e97e7aab90c57fff58ca783e195053e0f6a782e2331d955a991';
+const cardsU01Pin='387a7d9cf96e2e614bb58e7a3672da6837a70e55dbe326a9e0f5d2b11bff46d5';
+const cardsU02Pin='eb158b36429a7bd9947464e01f7c534eda75263c77ea3b05c82ba66fc2f712c4';
+const cardsU03Pin='023884095ecb947e2b17cdded31375253a7e3693e6aa4db86b7a8acc9ec9acd9';
+const cardsU04Pin='014cf0ac94a7a25cf7acd98e6b8c5af8f7cde104f4f73e0e3413c79f14b6945b';
+const cardsU05Pin='3170c09cb6fe1ba53b96c73b06e3c4d990d7c1e60eea46bd7dbe5766071b253e';
+const pluralU05Pin='e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62';
+const cardsU06Pin='a51ad43243893743ec74a5b8a7ec960bf3e519ea8a9a99821a7f4ad7a670a2f9';
 const witchMeaningPin='7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff';
-const layers=[{unit:51,manifest:relatedU14,pin:relatedU14Pin},
+const layers=[{unit:58,manifest:cardsU06,pin:cardsU06Pin},
+ {unit:57,manifest:pluralU05,pin:pluralU05Pin},
+ {unit:56,manifest:cardsU05,pin:cardsU05Pin},
+ {unit:55,manifest:cardsU04,pin:cardsU04Pin},
+ {unit:54,manifest:cardsU03,pin:cardsU03Pin},
+ {unit:53,manifest:cardsU02,pin:cardsU02Pin},
+ {unit:52,manifest:cardsU01,pin:cardsU01Pin},
+ {unit:51,manifest:relatedU14,pin:relatedU14Pin},
  {unit:50,manifest:relatedU09,pin:relatedU09Pin},
  {unit:49,manifest:relatedU08,pin:relatedU08Pin},
  {unit:48,manifest:relatedU02,pin:relatedU02Pin},
@@ -335,6 +356,27 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforeCardsU06Text(path:string,text:string):string{
+ return beforeIncrement(path,text,57);
+}
+export function beforePluralU05Text(path:string,text:string):string{
+ return beforeIncrement(path,text,56);
+}
+export function beforeCardsU05Text(path:string,text:string):string{
+ return beforeIncrement(path,text,55);
+}
+export function beforeCardsU04Text(path:string,text:string):string{
+ return beforeIncrement(path,text,54);
+}
+export function beforeCardsU03Text(path:string,text:string):string{
+ return beforeIncrement(path,text,53);
+}
+export function beforeCardsU02Text(path:string,text:string):string{
+ return beforeIncrement(path,text,52);
+}
+export function beforeCardsU01Text(path:string,text:string):string{
+ return beforeIncrement(path,text,51);
+}
 export function beforeRelatedU14Text(path:string,text:string):string{
  return beforeIncrement(path,text,50);
 }
@@ -452,8 +494,17 @@ const relatedLinks = [
  [relatedU09,relatedU09Pin],
  [relatedU14,relatedU14Pin],
 ] as const;
+const relatedCards = [
+ [cardsU01,cardsU01Pin],
+ [cardsU02,cardsU02Pin],
+ [cardsU03,cardsU03Pin],
+ [cardsU04,cardsU04Pin],
+ [cardsU05,cardsU05Pin],
+ [pluralU05,pluralU05Pin],
+ [cardsU06,cardsU06Pin],
+] as const;
 function linkLayersFor(unit:number){
- const entries=[...headwordLinks,...relatedLinks].filter(([layer])=>layer.unit===unit);
+ const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
  let previous:readonly string[]|undefined;
  for(const [layer,pin] of entries){
   assert.equal(hash(JSON.stringify(layer)),pin,'LV4 link proof drift');
@@ -468,9 +519,25 @@ function linkLayersFor(unit:number){
  }
  return entries;
 }
+export function beforePluralU05PracticeIds(unit:number,ids:readonly string[]):string[]{
+ if(unit!==5)return [...ids];
+ assert.equal(hash(JSON.stringify(pluralU05)),pluralU05Pin,'U05 plural proof drift');
+ const {beforeWordIds,afterWordIds}=pluralU05.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeRelatedCardsPracticeIds(unit:number,ids:readonly string[]):string[]{
+ for(const [layer] of linkLayersFor(unit).reverse()){
+  if(!relatedCards.some(([card])=>card===layer))continue;
+  const {beforeWordIds,afterWordIds}=layer.practiceProjection;
+  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+  ids=beforeWordIds;
+ }
+ return [...ids];
+}
 export function beforeRelatedPracticeIds(unit:number,ids:readonly string[]):string[]{
- const entry=linkLayersFor(unit).at(-1);
- assert.ok(entry && relatedLinks.some(([layer])=>layer===entry[0]),'missing related link proof');
+ const entry=linkLayersFor(unit).reverse().find(([layer])=>relatedLinks.some(([link])=>link===layer));
+ assert.ok(entry,'missing related link proof');
  const {beforeWordIds,afterWordIds}=entry[0].practiceProjection;
  if(JSON.stringify(ids)!==JSON.stringify(beforeWordIds)){
   assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');

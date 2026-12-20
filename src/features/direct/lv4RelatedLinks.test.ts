@@ -11,6 +11,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import {
+  beforeCardsU01Text, beforeRelatedCardsPracticeIds,
   beforeRelatedU02Text, beforeRelatedU07Text, beforeRelatedU08Text, beforeRelatedU09Text,
   beforeRelatedU14Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds,
 } from './lv4Published.testSupport';
@@ -68,9 +69,9 @@ it('keeps the second U09 occurrence under permanent outside the continuous mappi
 
 for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
   const path = `src/features/direct/curriculumLV4Unit${unit}.json`;
-  const current = read(path);
+  const current = beforeCardsU01Text(path, read(path));
   const source = read(`scripts/sources/LV4Unit${unit}.json`);
-  const items = unitItems(unit, 'LV4');
+  const items: ReturnType<typeof unitItems> = JSON.parse(current).learningItems;
 
   it(`LV4 U${unit} links only the traced related entries to existing draft cards`, () => {
     expect(sha(source)).toBe(proof.sourceLfSha256);
@@ -103,7 +104,8 @@ for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
   });
 
   it(`LV4 U${unit} retains all prior members in order and rejects unrecorded changes`, () => {
-    const group = groupWordIds(templateGroup(unit, 'LV4'));
+    const latest = groupWordIds(templateGroup(unit, 'LV4'));
+    const group = beforeRelatedCardsPracticeIds(unit, latest);
     const { beforeWordIds, afterWordIds } = proof.practiceProjection;
     expect(beforeWordIds).toHaveLength(priorCount);
     const expected = [...beforeWordIds];
@@ -119,7 +121,7 @@ for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {
     expect(() => beforeSharedU21PracticeIds(unit, group.slice(1))).toThrow('unrecorded');
     expect(group).toEqual(afterWordIds);
     expect(new Set(group).size).toBe(group.length);
-    expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(group);
+    expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(latest);
     expect(beforeRelatedPracticeIds(unit, group)).toEqual(beforeWordIds);
     expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeSharedU21PracticeIds(unit, beforeWordIds));
     const swapped = [...group];

@@ -56,6 +56,16 @@ RELATED_U09=('docs/issue60/w1/lv4-u09-related.json','c8db54fe52232061e0de0f3cff0
 RELATED_U14=('docs/issue60/w1/lv4-u14-related.json','cf98366f1fe97e97e7aab90c57fff58ca783e195053e0f6a782e2331d955a991')
 RELATED_LINKS=[(RELATED_U14,14),(RELATED_U09,9),(RELATED_U08,8),(RELATED_U02,2),(RELATED_U07,7)]
 LAYERS[:0]=[layer for layer,_ in RELATED_LINKS]
+CARDS_U01=('docs/issue60/w1/lv4-u01-related-cards.json','387a7d9cf96e2e614bb58e7a3672da6837a70e55dbe326a9e0f5d2b11bff46d5')
+CARDS_U02=('docs/issue60/w1/lv4-u02-related-cards.json','eb158b36429a7bd9947464e01f7c534eda75263c77ea3b05c82ba66fc2f712c4')
+CARDS_U03=('docs/issue60/w1/lv4-u03-related-cards.json','023884095ecb947e2b17cdded31375253a7e3693e6aa4db86b7a8acc9ec9acd9')
+CARDS_U04=('docs/issue60/w1/lv4-u04-related-cards.json','014cf0ac94a7a25cf7acd98e6b8c5af8f7cde104f4f73e0e3413c79f14b6945b')
+CARDS_U05=('docs/issue60/w1/lv4-u05-related-cards.json','3170c09cb6fe1ba53b96c73b06e3c4d990d7c1e60eea46bd7dbe5766071b253e')
+CARDS_U06=('docs/issue60/w1/lv4-u06-related-cards.json','a51ad43243893743ec74a5b8a7ec960bf3e519ea8a9a99821a7f4ad7a670a2f9')
+RELATED_CARDS=[(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
+LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
+PLURAL_U05=('docs/issue60/w1/lv4-u05-circumstances.json','e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62')
+LAYERS.insert(0,PLURAL_U05)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU04Text, beforeHeadwordsU05Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU04Text, beforeHeadwordsU05Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU05Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -39,14 +39,15 @@ it('keeps both U04 unnumbered entries read-only and preserves their printed mean
 });
 
 it('inserts each derived form after its base without reordering any prior card', () => {
-  const group = groupWordIds(templateGroup(4, 'LV4'));
+  const latest = groupWordIds(templateGroup(4, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(4, latest);
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(106);
   expect(group).toEqual([...prior.slice(0, 5), ids[0], ...prior.slice(5, 8), ids[1], ...prior.slice(8)]);
   expect(group.slice(4, 6)).toEqual(['W003365', ids[0]]);
   expect(group.slice(8, 10)).toEqual(['W003017', ids[1]]);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 4)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 4)!.wordIds).toEqual(latest);
   expect(beforeSharedU21PracticeIds(4, group)).toEqual(prior);
   for (const id of ids) expect(() => beforeSharedU21PracticeIds(4, group.filter(x => x !== id))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(4, [...group, ids[1]])).toThrow('unrecorded');

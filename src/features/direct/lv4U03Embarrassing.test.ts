@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeEmbarrassingU03Text, beforeHeadwordsU04Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeEmbarrassingU03Text, beforeHeadwordsU04Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU04Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -34,13 +34,14 @@ it('links only the unnumbered U03 adjective embarrassing and keeps it read-only'
 });
 
 it('inserts one card between embarrass and embarrassed in each ordered group', () => {
-  const group = groupWordIds(templateGroup(3, 'LV4'));
+  const latest = groupWordIds(templateGroup(3, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(3, latest);
   const { beforeWordIds, afterWordIds } = proof.practiceProjection;
   expect(beforeWordIds).toHaveLength(91);
   expect(group).toEqual([...beforeWordIds.slice(0, 36), wordId, ...beforeWordIds.slice(36)]);
   expect(group.slice(35, 38)).toEqual(['W003346', wordId, 'W006162']);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 3)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 3)!.wordIds).toEqual(latest);
   expect(beforeSharedU21PracticeIds(3, group)).toEqual(beforeWordIds);
   expect(() => beforeSharedU21PracticeIds(3, group.filter(id => id !== 'W003346'))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(3, [...group, wordId])).toThrow('unrecorded');

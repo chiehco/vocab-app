@@ -1,4 +1,4 @@
-import { nextPartialExpectedSourceRows, nextPartialExpectedPracticeCount } from './lv4Published.testSupport';
+import { beforePluralU05PracticeIds, nextPartialExpectedSourceRows, nextPartialExpectedPracticeCount } from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source5 from '../../../scripts/sources/LV4Unit5.json';
@@ -33,7 +33,8 @@ for (const [source, count, usage, mapped] of [[source5,134,45,100],[source6,117,
     expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&!reviewedExample(i))).toBe(true);
     expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
     for (const row of rows.filter(r=>r.officialWordId)) {
-      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(row.word);
+      const expected=source.unit===5&&row.word==='circumstances'?'circumstance':row.word;
+      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(expected);
     }
   });
   it(`LV4 U${source.unit} opens every formal card in a fresh one-fetch installation`, async () => {
@@ -50,6 +51,31 @@ for (const [source, count, usage, mapped] of [[source5,134,45,100],[source6,117,
   });
 }
 
+it('retains the printed U05 plural and reuses the singular U02 card once',()=>{
+  expect(source5.related.filter(r=>r.word==='circumstances')).toMatchObject([{
+    sourcePage:46,parentWord:'surroundings',sourcePos:'n.',officialWordId:null,
+  }]);
+  const item=findUnit(5,'LV4')!.items.find(r=>r.learningItemId==='LI-LV4U05-V070');
+  expect(item).toMatchObject({
+    displayWord:'circumstances',sourcePage:46,sourceRole:'related',sensePos:'n.',
+    chapterMeaningsZh:'（抽象）環境（常用複數，常與介詞 under 並用）',
+    officialWordId:'W003148',lexemeRef:'W003148',officialSenseId:null,
+    practiceMode:'read_only',review:'source_checked_text_only',
+  });
+  expect(pack.words.filter(w=>w.wordId==='W003148'||w.word==='circumstances')).toMatchObject([{
+    wordId:'W003148',word:'circumstance',pos:'n.',usagePattern:'under the circumstances; due to circumstances',
+  }]);
+  const ids=groupWordIds(templateGroup(5,'LV4'));
+  const prior=beforePluralU05PracticeIds(5,ids);
+  expect(prior).toHaveLength(131);
+  expect(prior).not.toContain('W003148');
+  expect(ids).toEqual([...prior.slice(0,68),'W003148',...prior.slice(68)]);
+  expect(ids.slice(67,70)).toEqual(['W001315','W003148','W006205']);
+  expect(groupWordIds(templateGroup(2,'LV4')).filter(id=>id==='W003148')).toHaveLength(1);
+  expect(()=>beforePluralU05PracticeIds(5,prior)).toThrow('unrecorded');
+  expect(()=>beforePluralU05PracticeIds(5,[...ids,'W003148'])).toThrow('unrecorded');
+});
+
 it('preserves printed U5/U6 boundaries, replacement page and distinct repeated source occurrences',()=>{
   expect(source5.headwords.filter(r=>r.printedNumber).map(r=>r.printedNumber)).toEqual(Array.from({length:33},(_,i)=>i+1));
   expect(source6.headwords.filter(r=>r.printedNumber).map(r=>r.printedNumber)).toEqual(Array.from({length:27},(_,i)=>i+1));
@@ -60,8 +86,17 @@ it('preserves printed U5/U6 boundaries, replacement page and distinct repeated s
   expect(source6.photos.find(p=>p.page===61)?.path).toContain('補拍_P.61.jpg');
   const u5=findUnit(5,'LV4')!.items,u6=findUnit(6,'LV4')!.items;
   expect(u5.find(i=>i.displayWord==='demonstration')).toMatchObject({sourcePage:48,sourceRole:'unnumbered_headword'});
-  expect(u5.find(i=>i.displayWord==='occupied')).toMatchObject({sourcePage:43,sourceRole:'related',officialWordId:null});
-  expect(u5.find(i=>i.displayWord==='demo')).toMatchObject({sourcePage:48,sourceRole:'related',officialWordId:null});
+  for(const [word,sourcePage,parentWord,wordId] of [
+    ['occupied',43,'occupy','W006200'],['demo',48,'demonstration','W006211'],
+  ] as const){
+    expect(source5.related.filter(r=>r.word===word)).toMatchObject([
+      {sourcePage,parentWord,officialWordId:null},
+    ]);
+    expect(u5.find(i=>i.displayWord===word)).toMatchObject({
+      sourcePage,sourceRole:'related',officialWordId:wordId,lexemeRef:wordId,
+      officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+    });
+  }
   expect(u6.find(i=>i.displayWord==='approve')?.chapterMeaningsZh).toContain('of');
   const intensive=u6.filter(i=>i.displayWord==='intensive');
   expect(intensive.map(i=>[i.sourcePage,i.sourceRole])).toEqual([[56,'unnumbered_headword'],[55,'related']]);
