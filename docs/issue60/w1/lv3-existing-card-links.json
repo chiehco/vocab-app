@@ -77,6 +77,32 @@
       "photoSha256": "53991a6969a6fb8e71bd55aa528fc137ec35fcd4f6243a29c87e8d543c5f48a7",
       "lv4Unit": 7,
       "lv4Page": 70
+    },
+    {
+      "unit": 11,
+      "page": 113,
+      "word": "satisfactorily",
+      "wordId": "W006303",
+      "item": "LI-LV3U11-V025",
+      "pos": "adv.",
+      "meaning": "令人滿意地",
+      "sourceSha256": "e9c1b9c012f0102e9f4dc9073aafc6cfd383194ff0b8ff589485ec65edaa20ae",
+      "photoSha256": "20a53277f9db8df4f0ea2da5f7734a3cb328532e1925fc716eec84a9d24aaec6",
+      "lv4Unit": 9,
+      "lv4Page": 96
+    },
+    {
+      "unit": 14,
+      "page": 143,
+      "word": "demonstrator",
+      "wordId": "W006582",
+      "item": "LI-LV3U14-V045",
+      "pos": "n.",
+      "meaning": "示威者",
+      "sourceSha256": "6d28e737ceab5b81792b77be8045667923a5e58ca694ad3587a8cbd46df8ab6e",
+      "photoSha256": "3180a70db6e922cd0b737558527255fc1c4fb2e1d911103b0612b9fe6ecd84b9",
+      "lv4Unit": 23,
+      "lv4Page": 249
     }
   ],
   "files": {
@@ -213,6 +239,54 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006251"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit11.json": {
+      "beforeHash": "551dc51599aaaa94b90f0d99548cabe05973a90344810475b9431df4f0b0f1c1",
+      "afterHash": "e1459a7fee05f005696322e58eca3b94523f0ae2da9e4fcc1f6df508e85bed9f",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U11-V025"
+          },
+          "field": "lexemeRef",
+          "before": "satisfactorily",
+          "after": "W006303"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U11-V025"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006303"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit14.json": {
+      "beforeHash": "e8bc5fe24d2c6e28cc61e1648e197e260558b1acc9299bfb4e8138747e9a2f6d",
+      "afterHash": "79696c65af4455f956b10228681fb27e22729a83266e8c06f6773c983acd7fd6",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U14-V045"
+          },
+          "field": "lexemeRef",
+          "before": "demonstrator",
+          "after": "W006582"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U14-V045"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006582"
         }
       ]
     }
