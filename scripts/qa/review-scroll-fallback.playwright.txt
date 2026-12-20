@@ -22,7 +22,7 @@ async(page)=>{
  try{
   for(const word of ['boy','parent(s)','team'])for(const size of [{width:320,height:568},{width:375,height:812},{width:390,height:844}]){
    const{p,cdp}=await fresh(word,size),top=await geometry(p);check(top.scrollY===0&&!top.horizontalOverflow,'Initial overflow '+word);check(top.buttons.every(b=>b.font===16&&b.height>=44&&b.ellipsis!=='ellipsis'),'Font, target or complete text changed');
-   if(size.height<=650){check(top.review.bottom<=top.navTop,'Reading area extends behind navigation');check(top.visuals.every(v=>v.display==='none'),'Empty/real illustration consumes short-screen space');}
+   if(size.height<=650){check(top.review.bottom<=top.navTop,'Reading area extends behind navigation');check(top.visuals.every(v=>v.kind.includes('study-illustration')?v.display!=='none':v.display==='none'),'Retain real artwork only on short screens');}
    if(word==='boy')check(await p.locator('.study-illustration img').evaluate(img=>img.complete&&img.naturalWidth>0),'Real-image fixture did not load');
    if(word==='parent(s)')check(await p.locator('.seal-card-visual').count()===1,'Pending/missing-image fixture did not render');
    if(word==='boy')check(top.options.bottom<=top.navTop&&top.buttons.every(b=>b.hit),'Normal boy no longer fits');
