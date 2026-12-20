@@ -92,6 +92,20 @@ REUSE_U21=('docs/issue60/w1/lv4-u21-reuse.json','b526612bd673c984c77e4ef6a0702ce
 LAYERS.insert(0,REUSE_U21)
 REUSE_U22=('docs/issue60/w1/lv4-u22-reuse.json','caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9')
 LAYERS.insert(0,REUSE_U22)
+REUSE_U23=('docs/issue60/w1/lv4-u23-reuse.json','2fc608c0b22f18cf343cd6b6c4c3eb2bcda4d942352780d85d19ea4a135aeec1')
+LAYERS.insert(0,REUSE_U23)
+SHARED_ADJECTIVES={
+ 5:('docs/issue60/w1/lv4-u05-shared-adjective.json','999d1c2809091dfbf58cac50922eab4a0bc60168284ca17a4102974c28a72e7b'),
+ 12:('docs/issue60/w1/lv4-u12-shared-adjective.json','ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb4bee26f'),
+ 13:('docs/issue60/w1/lv4-u13-shared-adjective.json','e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2'),
+}
+LAYERS[:0]=SHARED_ADJECTIVES.values()
+NOTWITHSTANDING_U05=('docs/issue60/w1/lv4-u05-notwithstanding.json','17674855589e35a1ad31a97c88c9a47793abb44c1e07226352715efa5bc69940')
+LAYERS.insert(0,NOTWITHSTANDING_U05)
+ENDLESS_U09=('docs/issue60/w1/lv4-u09-endless.json','0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173')
+LAYERS.insert(0,ENDLESS_U09)
+SUPPLEMENTS_U19=('docs/issue60/w1/lv4-u19-supplements.json','20d5a246f2a692fd02dcd6831d9418a1ed8df88248b5abb04ec8581e5d69ecac')
+LAYERS.insert(0,SUPPLEMENTS_U19)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

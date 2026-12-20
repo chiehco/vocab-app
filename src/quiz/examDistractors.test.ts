@@ -634,6 +634,28 @@ describe("LV4 related choices", () => {
     ["nuisance", "令人討厭的人或事物", "creep", "爬；徐行；蠕動；蔓延；（名詞）令人不快的人；緩慢移動或變形", "爬"],
     ["nourishing", "營養的", "nutritious", "滋養的；營養的；有營養的", "富含養分的"],
     ["nourishing", "營養的", "nutrient", "營養的；滋養的；營養物；滋養物", "營養物"],
+    ["devoted", "忠實的", "faithful", "忠實的；詳確的；可靠的；信徒", "信徒"],
+    ["loyal", "忠誠的；忠實的；忠貞的", "faithful", "忠實的；詳確的；可靠的；信徒", "信徒"],
+    ["true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "faithful", "忠實的；詳確的；可靠的；信徒", "信徒"],
+    ["devoted", "忠實的", "true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "校準"],
+    ["loyal", "忠誠的；忠實的；忠貞的", "true", "真實的；正確的；忠誠的；可靠的；（副詞）準確地；（動詞）校準", "校準"],
+    ["virtuous", "有品德的；清高的", "noble", "貴族；高貴的；高尚的；貴族的", "貴族"],
+    ["amusing", "好笑的；有趣的", "interesting", "有趣的", "引起注意的"],
+    ["amusing", "好笑的；有趣的", "lovely", "可愛的；有趣的；美好的；令人愉快的", "可愛的"],
+    ["amusing", "好笑的；有趣的", "funny", "好笑的；有趣的；滑稽的；滑稽人物", "滑稽人物"],
+    ["amusing", "好笑的；有趣的", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["interesting", "有趣的", "lovely", "可愛的；有趣的；美好的；令人愉快的", "可愛的"],
+    ["interesting", "有趣的", "funny", "好笑的；有趣的；滑稽的；滑稽人物", "滑稽人物"],
+    ["interesting", "有趣的", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["lovely", "可愛的；有趣的；美好的；令人愉快的", "funny", "好笑的；有趣的；滑稽的；滑稽人物", "滑稽人物"],
+    ["lovely", "可愛的；有趣的；美好的；令人愉快的", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["funny", "好笑的；有趣的；滑稽的；滑稽人物", "colorful", "華美的；富有色彩的；有趣的", "富有色彩的"],
+    ["telegram", "電報訊息", "wire", "電線；電報；電信；鐵絲網", "鐵絲網"],
+    ["telegram", "電報訊息", "telegraph", "電報；電報機；打電報；打電報給", "電報機"],
+    ["wire", "電線；電報；電信；鐵絲網", "telegraph", "電報；電報機；打電報；打電報給", "電報機"],
+    ["sledge", "雪橇", "sleigh", "大型敞篷雪橇", "馬車"],
+    ["notwithstanding", "儘管", "despite", "輕視；憎恨；雖然；儘管", "輕視"],
+    ["although", "雖然；儘管", "despite", "輕視；憎恨；雖然；儘管", "憎恨"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
@@ -1182,6 +1204,68 @@ describe("LV4 related choices", () => {
       [266, "nuisance", "令人討厭的人或事物"],
       [266, "nourishing", "營養的"],
     ]);
+  });
+
+  it("keeps both readings of the shared adjectives tied to their printed pages", () => {
+    const focus = new Set(["devoted", "true", "loyal", "faithful", "virtuous", "noble"]);
+    const rows = [unit4, unit9, unit12, unit13].flatMap(u => [...u.headwords, ...u.related]);
+    expect(rows.filter(r => focus.has(r.word)).map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [33, "devoted", "忠實的"],
+      [33, "faithful", "忠實的"],
+      [33, "loyal", "忠誠的"],
+      [97, "virtuous", "有品德的；清高的"],
+      [135, "noble", "高貴的；貴族的"],
+      [135, "virtuous", "道德高尚的"],
+      [140, "loyal", "忠誠的；忠實的"],
+      [140, "faithful", "忠實的；守信的"],
+      [140, "devoted", "忠誠的"],
+      [140, "true", "忠誠的"],
+    ]);
+  });
+
+  it("keeps loyal and devoted apart without extending loyalty to reliability or virtue to rank", () => {
+    const devoted = { ...word("D", "devoted"), meaningZh: "忠實的" };
+    const loyal = { ...word("L", "loyal"), meaningZh: "忠誠的；忠實的；忠貞的" };
+    const dependable = { ...word("R", "dependable"), meaningZh: "可靠的；穩定的" };
+    const virtuous = { ...word("V", "virtuous"), meaningZh: "有品德的；清高的" };
+    const aristocratic = { ...word("A", "aristocratic"), meaningZh: "貴族的" };
+    for (const [target, peer] of [[devoted, loyal], [loyal, devoted]]) {
+      expect(pickDistractors(target, [peer, dependable])).toEqual([dependable]);
+      expect(pickExamDistractors(target, [peer, dependable], [relation(target.word, peer.word)])).toEqual([dependable]);
+    }
+    expect(pickDistractors(virtuous, [aristocratic])).toEqual([aristocratic]);
+    expect(pickDistractors(aristocratic, [virtuous])).toEqual([virtuous]);
+  });
+
+  it("keeps distinct actions eligible despite shared Chinese characters in U19 labels", () => {
+    const sledge = { ...word("S", "sledge"), meaningZh: "雪橇" };
+    const ski = { ...word("K", "ski"), meaningZh: "滑雪橇；滑雪" };
+    const misleading = { ...word("M", "misleading"), meaningZh: "誤導人的" };
+    const mislead = { ...word("V", "mislead"), meaningZh: "誤導" };
+    for (const [a, b] of [[sledge, ski], [misleading, mislead]]) {
+      expect(pickDistractors(a, [b])).toEqual([b]);
+      expect(pickDistractors(b, [a])).toEqual([a]);
+    }
+  });
+
+  it("preserves both printed U05 preposition readings on page 53", () => {
+    const printed = [...unit5.headwords, ...unit5.related].filter(r => r.word === "despite" || r.word === "notwithstanding");
+    expect(printed.map(r => [r.sourcePage, r.word, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      [53, "despite", "prep.", "儘管"],
+      [53, "notwithstanding", "prep.", "儘管"],
+    ]);
+  });
+
+  it("does not offer although for notwithstanding even with priority, or as a second ambiguous alternative", () => {
+    const a = { ...word("N", "notwithstanding"), meaningZh: "儘管" };
+    const b = { ...word("A", "although"), meaningZh: "雖然；儘管" };
+    const safe = word("S", "tenant");
+    for (const [target, peer] of [[a, b], [b, a]]) {
+      expect(pickDistractors(target, [peer])).toEqual([]);
+      expect(pickExamDistractors(target, [peer, safe], [relation(target.word, peer.word)])).toEqual([safe]);
+      const preferred = [relation(safe.word, target.word), relation(safe.word, peer.word)];
+      expect(pickExamDistractors(safe, [target, peer], preferred)).toEqual([target]);
+    }
   });
 
   it("keeps the polite sense tied to the printed U12 plural", () => {

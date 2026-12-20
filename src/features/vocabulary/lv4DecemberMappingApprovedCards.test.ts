@@ -1,4 +1,4 @@
-import {beforeSharedU21PracticeIds,beforeSharedU21Text} from '../direct/lv4Published.testSupport';
+import {lv4ReleaseSnapshot,beforeSharedU21PracticeIds,beforeSharedU21Text} from '../direct/lv4Published.testSupport';
 import {beforeDecemberKnownResolverSource} from '../direct/lv4Published.testSupport';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
@@ -42,8 +42,15 @@ it('adds only nineteen existing mother IDs and nineteen source mappings without 
 });
 
 it('authenticates the nineteen inserted rows and rejects unrelated data or resolver mutations',()=>{
- for(const [path,spec]of Object.entries(proof.files)){expect(hash(text(path))).toBe(spec.afterHash);expect(hash(beforeDecemberMappingDataText(path,text(path)))).toBe(spec.beforeHash);}
- const changed=JSON.parse(text('public/data/v1/words.json'));changed[0].meaningZh='unapproved';expect(()=>beforeDecemberMappingDataText('public/data/v1/words.json',JSON.stringify(changed,null,2)+'\n')).toThrow();
+ const paths=Object.keys(proof.files);
+ const snapshot=lv4ReleaseSnapshot('decemberMapping',Object.fromEntries(
+  paths.map(path=>[path,readFileSync(path,'utf8').replaceAll('\r\n','\n')]),
+ ));
+ for(const [path,spec]of Object.entries(proof.files)){
+  expect(hash(snapshot[path].after)).toBe(spec.afterHash);
+  expect(hash(snapshot[path].before)).toBe(spec.beforeHash);
+ }
+ const changed=JSON.parse(snapshot['public/data/v1/words.json'].after);changed[0].meaningZh='unapproved';expect(()=>beforeDecemberMappingDataText('public/data/v1/words.json',JSON.stringify(changed,null,2)+'\n')).toThrow();
  const current=beforeDecemberKnownResolverSource(proof.path,text(proof.path));expect(current).toBe(proof.afterText);expect(beforeDecemberMappingResolverSource(proof.path,current)).toBe(proof.beforeText);
  expect(()=>beforeLV4ResolverSource(proof.path,current+'\n// unrelated\n')).toThrow();
 });

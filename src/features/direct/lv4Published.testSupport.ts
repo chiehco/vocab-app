@@ -7,6 +7,13 @@ import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
 import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
 import reuseU21 from '../../../docs/issue60/w1/lv4-u21-reuse.json';
 import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
+import adjectiveU05 from '../../../docs/issue60/w1/lv4-u05-shared-adjective.json';
+import adjectiveU12 from '../../../docs/issue60/w1/lv4-u12-shared-adjective.json';
+import adjectiveU13 from '../../../docs/issue60/w1/lv4-u13-shared-adjective.json';
+import supplementsU19 from '../../../docs/issue60/w1/lv4-u19-supplements.json';
+import endlessU09 from '../../../docs/issue60/w1/lv4-u09-endless.json';
+import notwithstandingU05 from '../../../docs/issue60/w1/lv4-u05-notwithstanding.json';
+import reuseU23 from '../../../docs/issue60/w1/lv4-u23-reuse.json';
 import cardsU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
 import cardsU23 from '../../../docs/issue60/w1/lv4-u23-related-cards.json';
 import cardsU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
@@ -188,8 +195,23 @@ const cardsU22Pin='0752c13de77b150b966e6ea1be2a24039ef6068a048a09c04b0a6f3617fc2
 const reuseU22Pin='caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9';
 const cardsU23Pin='1f2cb68a2c0e2b68ed9299e074c9af0fd66d4d736896f4aa875fa3d2817dad24';
 const cardsU24Pin='1ae70c36eedca3a5a8ec675790b08466b24900eb467f9346d35e573727f0afbd';
+const reuseU23Pin='2fc608c0b22f18cf343cd6b6c4c3eb2bcda4d942352780d85d19ea4a135aeec1';
+const adjectiveU05Pin='999d1c2809091dfbf58cac50922eab4a0bc60168284ca17a4102974c28a72e7b';
+const adjectiveU12Pin='ed497cb8d819c45ccf983ba3e7c8bba0dda3e6079fc4c8d7f46920afb4bee26f';
+const adjectiveU13Pin='e03ca9a63f98c85444164890b614758125c20123ee732680ce81d6dae3b90bd2';
+const notwithstandingU05Pin='17674855589e35a1ad31a97c88c9a47793abb44c1e07226352715efa5bc69940';
+const endlessU09Pin='0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228ff173';
+const supplementsU19Pin='20d5a246f2a692fd02dcd6831d9418a1ed8df88248b5abb04ec8581e5d69ecac';
 const witchMeaningPin='7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff';
-const layers=[{unit:78,manifest:cardsU24,pin:cardsU24Pin},
+const layers=[
+ {unit:85,manifest:supplementsU19,pin:supplementsU19Pin},
+ {unit:84,manifest:endlessU09,pin:endlessU09Pin},
+ {unit:83,manifest:notwithstandingU05,pin:notwithstandingU05Pin},
+ {unit:82,manifest:adjectiveU13,pin:adjectiveU13Pin},
+ {unit:81,manifest:adjectiveU12,pin:adjectiveU12Pin},
+ {unit:80,manifest:adjectiveU05,pin:adjectiveU05Pin},
+ {unit:79,manifest:reuseU23,pin:reuseU23Pin},
+ {unit:78,manifest:cardsU24,pin:cardsU24Pin},
  {unit:77,manifest:cardsU23,pin:cardsU23Pin},
  {unit:76,manifest:reuseU22,pin:reuseU22Pin},
  {unit:75,manifest:cardsU22,pin:cardsU22Pin},
@@ -350,6 +372,25 @@ const projections=new BoundedTextCache();
 export function beforeLV4LaterUnitsText(path:string,text:string,unit:number):string{
  // Authenticate proofs and hash the entire current input on EVERY call, including hits.
  authenticate();
+ return projectAuthenticated(path,text,unit);
+}
+
+/** Compare both sides of a single historical release against the same input bytes. */
+export function lv4ReleaseSnapshot(release:'nextPartial'|'decemberMapping',documents:Record<string,string>){
+ // Capture primitive strings before authentication. No caller code or file reads
+ // are needed between the one chain check and the last projection.
+ const entries=Object.entries(documents);
+ for(const [,raw] of entries)assert.equal(typeof raw,'string','expected LV4 source text');
+ const unit=release==='nextPartial'?25:27;
+ authenticate();
+ return Object.fromEntries(entries.map(([path,raw])=>{
+  const after=projectAuthenticated(path,raw,unit);
+  const before=projectAuthenticated(path,after,unit-1);
+  return [path,{after,before}] as const;
+ }));
+}
+
+function projectAuthenticated(path:string,text:string,unit:number):string{
  if(!Number.isFinite(unit))return projectUncached(path,text,unit);
  const inputHash=hash(text);const key=JSON.stringify([path,unit,layers.map(layer=>layer.pin),inputHash]);
  const cached=projections.get(key);if(cached!==undefined)return cached;
@@ -456,6 +497,9 @@ export function beforeAliasesU14Text(path:string,text:string):string{
 }
 export function beforeReuseU16Text(path:string,text:string):string{
  return beforeIncrement(path,text,71);
+}
+export function beforeReuseU23Text(path:string,text:string):string{
+ return beforeIncrement(path,text,78);
 }
 export function beforeCardsU24Text(path:string,text:string):string{
  return beforeIncrement(path,text,77);
@@ -643,6 +687,11 @@ const relatedLinks = [
  [relatedU09,relatedU09Pin],
  [relatedU14,relatedU14Pin],
 ] as const;
+const sharedAdjectives = [
+ [adjectiveU05,adjectiveU05Pin],
+ [adjectiveU12,adjectiveU12Pin],
+ [adjectiveU13,adjectiveU13Pin],
+] as const;
 const relatedCards = [
  [cardsU01,cardsU01Pin],
  [cardsU02,cardsU02Pin],
@@ -671,6 +720,11 @@ const relatedCards = [
  [reuseU22,reuseU22Pin],
  [cardsU23,cardsU23Pin],
  [cardsU24,cardsU24Pin],
+ [reuseU23,reuseU23Pin],
+ ...sharedAdjectives,
+ [notwithstandingU05,notwithstandingU05Pin],
+ [endlessU09,endlessU09Pin],
+ [supplementsU19,supplementsU19Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -680,6 +734,13 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
+  if(layer===endlessU09){
+   assert.deepEqual(endlessU09.links,[{sourcePage:97,learningItemId:'LI-LV4U09-V091',word:'endless',wordId:'W006290'}]);
+   assert.equal(beforeWordIds.filter(id=>id==='W006290').length,1,'missing U09 endless card');
+   assert.deepEqual(afterWordIds,beforeWordIds,'U09 endless membership drift');
+   previous=afterWordIds;
+   continue;
+  }
   if(layer===aliasesU14){
    assert.deepEqual(aliasesU14.links,[
     {sourcePage:150,learningItemId:'LI-LV4U14-V057',word:'sun stroke',wordId:'W006433'},
@@ -724,6 +785,34 @@ function linkLayersFor(unit:number){
  }
  return entries;
 }
+export function beforeNotwithstandingPracticeIds(unit:number,ids:readonly string[]):string[]{
+ if(unit!==5)return [...ids];
+ assert.equal(hash(JSON.stringify(notwithstandingU05)),notwithstandingU05Pin,'U05 notwithstanding proof drift');
+ const {beforeWordIds,afterWordIds}=notwithstandingU05.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeSupplementsU19Text(path:string,text:string):string{
+ return beforeIncrement(path,text,84);
+}
+export function beforeEndlessU09Text(path:string,text:string):string{
+ return beforeIncrement(path,text,83);
+}
+export function beforeNotwithstandingText(path:string,text:string):string{
+ return beforeIncrement(path,text,82);
+}
+export function beforeSharedAdjectivePracticeIds(unit:number,ids:readonly string[]):string[]{
+ const entry=sharedAdjectives.find(([proof])=>proof.unit===unit);
+ if(!entry)return [...ids];
+ const [layer,pin]=entry;
+ assert.equal(hash(JSON.stringify(layer)),pin,'shared adjective proof drift');
+ const {beforeWordIds,afterWordIds}=layer.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeSharedAdjectiveText(path:string,text:string):string{
+ return beforeIncrement(path,text,79);
+}
 export function beforePluralU05PracticeIds(unit:number,ids:readonly string[]):string[]{
  if(unit!==5)return [...ids];
  assert.equal(hash(JSON.stringify(pluralU05)),pluralU05Pin,'U05 plural proof drift');
@@ -747,6 +836,12 @@ export function beforeReuseU16PracticeIds(ids:readonly string[]):string[]{
 export function beforeReuseU21PracticeIds(ids:readonly string[]):string[]{
  assert.equal(hash(JSON.stringify(reuseU21)),reuseU21Pin,'U21 reuse proof drift');
  const {beforeWordIds,afterWordIds}=reuseU21.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeReuseU23PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(reuseU23)),reuseU23Pin,'U23 reuse proof drift');
+ const {beforeWordIds,afterWordIds}=reuseU23.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
 }

@@ -11,11 +11,12 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import {
-  beforeCardsU01Text, beforeRelatedCardsPracticeIds,
+  beforeCardsU01Text, beforeEndlessU09Text, beforeRelatedCardsPracticeIds,
   beforeRelatedU02Text, beforeRelatedU07Text, beforeRelatedU08Text, beforeRelatedU09Text,
   beforeRelatedU14Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds,
 } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
+import endless from '../../../docs/issue60/w1/lv4-u09-endless.json';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -55,16 +56,40 @@ const cases = [
   },
 ] as const;
 
-it('keeps the second U09 occurrence under permanent outside the continuous mapping', () => {
+it('preserves the two printed readings of endless while sharing a single card', () => {
   const { related } = JSON.parse(read('scripts/sources/LV4Unit9.json'));
   expect(related.filter((r: { word: string }) => r.word === 'endless')).toMatchObject([
     { sourcePage: 91, parentWord: 'continuous', chapterMeaningsZh: '不停的', officialWordId: null },
     { sourcePage: 97, parentWord: 'permanent', chapterMeaningsZh: '無盡的', officialWordId: null },
   ]);
-  expect(unitItems(9, 'LV4').filter(r => r.displayWord === 'endless')).toMatchObject([
+  const path = 'src/features/direct/curriculumLV4Unit9.json';
+  expect(sha(read('scripts/sources/LV4Unit9.json'))).toBe(endless.sourceLfSha256);
+  expect(sha(read('scripts/sources/LV4Unit15.json'))).toBe(endless.u15LfSha256);
+  const raw = read(path);
+  const previous = beforeEndlessU09Text(path, raw);
+  expect(sha(raw)).toBe(endless.files[path].afterHash);
+  expect(sha(previous)).toBe(endless.files[path].beforeHash);
+  expect(() => beforeEndlessU09Text(path, raw + ' ')).toThrow('complete file drift');
+  const original = JSON.parse(previous);
+  const occurrences = original.learningItems.filter((r: { displayWord: string }) => r.displayWord === 'endless');
+  expect(occurrences).toMatchObject([
     { learningItemId: 'LI-LV4U09-V049', sourcePage: 91, lexemeRef: 'W006290', officialWordId: 'W006290' },
     { learningItemId: 'LI-LV4U09-V091', sourcePage: 97, lexemeRef: 'endless', officialWordId: null },
   ]);
+  const id = 'W006290';
+  Object.assign(occurrences[1], { lexemeRef: id, officialWordId: id });
+  expect(JSON.parse(raw)).toEqual(original);
+  expect(unitItems(9, 'LV4').filter(r => r.displayWord === 'endless')).toEqual(occurrences);
+  expect(occurrences.map((r: { chapterMeaningsZh: string }) => r.chapterMeaningsZh)).toEqual(['不停的', '無盡的']);
+  for (const item of occurrences) {
+    expect(item).toMatchObject({ sensePos: 'adj.', officialSenseId: null, practiceMode: 'read_only', review: 'source_checked_text_only' });
+  }
+  const ids = groupWordIds(templateGroup(9, 'LV4'));
+  expect(ids).toHaveLength(116);
+  expect(ids.filter(value => value === id)).toHaveLength(1);
+  expect(ids[48]).toBe(id);
+  expect(ids).toEqual(endless.practiceProjection.beforeWordIds);
+  expect(ids).toEqual(endless.practiceProjection.afterWordIds);
 });
 
 for (const { unit, proof, restore, priorCount, unlinked, entries } of cases) {

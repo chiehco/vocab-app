@@ -326,6 +326,17 @@ export function beforeStarterRowAudit(datasets:Record<string,unknown>) {
   return restored;
 }
 
+// Only row collections share a checkpoint. Metadata and the starter have
+// additional full-file guards and must follow their own beforeUnitAudit paths.
+export function beforeUnitAuditDatasets(datasets:Record<string,unknown[]>):Record<string,unknown[]> {
+  const restored=lv3BeforeAuditDatasets(datasets,{allowMissing:true});
+  return Object.fromEntries(Object.entries(restored).map(([name,rows])=>{
+    assert.ok(name!=='meta'&&name!=='sa-pack'&&!name.endsWith('.json'),'expected row dataset name');
+    assert.ok(Array.isArray(rows),'expected row collection');
+    return [name,restoreEarlierAuditRows(name,rows)];
+  }));
+}
+
 // Keep the historical payload hashes intact. Check each explicitly recorded new
 // field before reversing only that field for the old-release comparison.
 export function beforeUnitAudit<T>(dataset:string, value:T):T {
