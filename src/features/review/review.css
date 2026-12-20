@@ -143,3 +143,7 @@
   .seal-card.sealed .seal-card-identity { padding:6px 12px; }
   .seal-card.sealed .seal-card-meta { padding-block:4px; }
 }
+
+.seal-verify { display: grid; gap: 1rem; padding-block: 1rem; overflow-wrap: anywhere; }
+.seal-verify input { display: block; width: 100%; box-sizing: border-box; font-size: 1.125rem; padding: .75rem; margin-top: .4rem; color: inherit; background: var(--ui-bg); border: 1px solid currentColor; border-radius: .5rem; }
+.seal-answered > :only-child { grid-column: 1 / -1; }

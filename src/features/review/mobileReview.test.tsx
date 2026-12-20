@@ -10,7 +10,7 @@ const word={wordId:'W000291',word:'enter',meaningZh:'進入；參加',pos:'v.',p
 const options=[word,...['room','add','garden'].map(name=>({...word,word:name,meaningZh:name}))];
 let view:ReturnType<typeof createComponentHarness>;
 const flip=vi.fn(),grade=vi.fn(),known=vi.fn();
-function card(flipped=false,choice:string|null=null,saveBeforeNext=false,saving=false){return <ReviewFlashcard item={{wordRecord:word,isNew:true}} flipped={flipped} choice={choice} options={options} onFlip={flip} onGrade={grade} onKnown={known} position={1} saving={saving} saveBeforeNext={saveBeforeNext}/>;}
+function card(flipped=false,choice:string|null=null,saveBeforeNext=false,saving=false,isRecap=false){return <ReviewFlashcard item={{wordRecord:word,isNew:!isRecap,isRecap}} flipped={flipped} choice={choice} options={options} onFlip={flip} onGrade={grade} onKnown={known} position={1} saving={saving} saveBeforeNext={saveBeforeNext}/>;}
 async function swipe(){const el=view.container.querySelector('.seal-card')!;await act(async()=>{for(const [type,x]of [['pointerdown',200],['pointermove',60],['pointerup',60]]as const)el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType:'touch',pointerId:1,clientX:x,clientY:250}));});}
 beforeEach(()=>{view=createComponentHarness();vi.clearAllMocks();vi.spyOn(HTMLElement.prototype,'scrollIntoView').mockImplementation(()=>{});});
 afterEach(async()=>{await view.unmount();vi.restoreAllMocks();});
@@ -22,7 +22,41 @@ it('keeps choices before answering, replaces them with content after answering a
   expect(view.container.querySelector('.seal-card-answer')?.textContent).toContain('進入');
   expect(view.container.querySelector('[role=status]')?.textContent).toBe('答對了');
   expect(view.container.querySelector('.study-actions-dock .seal-known')).not.toBeNull();expect(known).not.toHaveBeenCalled();
-  await view.click(view.container.querySelector('.seal-known'));expect(known).toHaveBeenCalledTimes(1);
+  await view.click(view.container.querySelector('.seal-known'));
+  expect(known).not.toHaveBeenCalled();
+  expect(view.container.querySelector('.seal-card')).toBeNull();
+  await spell('ENTER');
+  expect(known).toHaveBeenCalledTimes(1);
+});
+
+async function spell(value: string) {
+  const input = view.container.querySelector('input')!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,value);
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await act(async () => { view.container.querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); });
+}
+
+it('failed spelling cannot claim a long interval or double-save a town choice', async () => {
+  await view.render(card(true,'enter',true));
+  await view.click(view.container.querySelector('.seal-known'));
+  await spell('entry');
+  expect(known).not.toHaveBeenCalled();
+  expect(grade).not.toHaveBeenCalled();
+  expect(view.container.querySelector('.seal-known')).toBeNull();
+  await view.click(view.container.querySelector('.seal-swipe-hint'));
+  expect(grade).toHaveBeenCalledExactlyOnceWith(2);
+});
+
+it('keeps the scheduled date on same-day recap in both entry points', async () => {
+  for (const town of [false,true]) {
+    await view.render(card(true,'enter',town,false,true));
+    expect(view.container.querySelector('.seal-known')).toBeNull();
+    await view.click(view.container.querySelector('.seal-swipe-hint'));
+  }
+  expect(known).not.toHaveBeenCalled();
+  expect(grade).toHaveBeenCalledTimes(2);
 });
 it('town choices still require explicit saving, and busy actions cannot advance',async()=>{
   await view.render(card(true,'enter',true));await swipe();expect(grade).not.toHaveBeenCalled();

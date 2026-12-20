@@ -1,3 +1,5 @@
+import { hasFillAnswerInput, isExactFillAnswer } from "../../quiz/fillAnswer";
+import { KNOWN_INTERVAL_DAYS } from "../../srs/sm2";
 import { useUpcomingIllustrations } from "../wordbeast/useUpcomingIllustrations";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -208,6 +210,7 @@ export default function ReviewScreen() {
   }
 
   async function handleKnown() {
+    if (item.isRecap) return;
     if (savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
@@ -258,6 +261,9 @@ export default function ReviewScreen() {
 
 export function ReviewFlashcard({ item, flipped, options, onFlip, onGrade, onKnown, position, saving, choice, onPick, saveBeforeNext=false, saveLabel='保存這次學習', savedActions }: { item: QueueItem; flipped: boolean; options: WordRecord[] | null; onFlip: () => void; onGrade: (grade: Grade) => void; onKnown: () => void; position: number; saving: boolean; choice?:string | null; onPick?:(word:string)=>void; saveBeforeNext?:boolean; saveLabel?:string; savedActions?:ReactNode }) {
   const word = item.wordRecord;
+  const [verifyKnown, setVerifyKnown] = useState(false);
+  const [spelling, setSpelling] = useState("");
+  const [missed, setMissed] = useState(false);
   const [localPick, setPicked] = useState<string | null>(null);
   const picked=choice===undefined ? localPick : choice;
   const correct = picked !== null && picked === word.word;
@@ -291,6 +297,29 @@ export function ReviewFlashcard({ item, flipped, options, onFlip, onGrade, onKno
   const morphemes = useLiveQuery(() => contentDb.morphemes.where("word").equals(word.word).toArray(), [word.word]);
   const beastAsset = getWordBeastAsset(word.wordId, word.word, word.imageWordId);
   const senseCount = buildSenseCountByWord(senses ?? []).get(word.word) ?? 0;
+  // Regular and town cards are keyed per question. Never reschedule a same-day recap.
+  if (verifyKnown && !item.isRecap && flipped && correct && !savedActions) {
+    return <form className="seal-verify" onSubmit={event => {
+      event.preventDefault();
+      if (saving || missed || !hasFillAnswerInput(spelling)) return;
+      if (isExactFillAnswer(spelling, word.word)) onKnown();
+      else setMissed(true);
+    }}>
+      <h2>看中文，拼出英文</h2>
+      <p>{word.meaningZh}</p>
+      <label>英文答案
+        <input value={spelling} onChange={event => setSpelling(event.target.value)}
+          disabled={saving || missed} autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} />
+      </label>
+      {missed ? <p role="status">正確拼法是 {word.word}。這次先照原本的進度複習。</p> :
+        <button className="seal-known" disabled={saving || !hasFillAnswerInput(spelling)} type="submit">
+          確認拼字，正確就排到 {KNOWN_INTERVAL_DAYS} 天後
+        </button>}
+      <button className="seal-swipe-hint" type="button" disabled={saving} onClick={() => onGrade(answeredGrade)}>
+        {saveBeforeNext ? saveLabel : "照原進度保存"} · {nextReviewLabel(answeredGrade)}
+      </button>
+    </form>;
+  }
 
   return (
     <div className="seal-workspace study-swipe-surface" {...swipe}>
@@ -343,9 +372,9 @@ export function ReviewFlashcard({ item, flipped, options, onFlip, onGrade, onKno
           </div>
         ) : options ? <StudyActions label="作答後操作">
               <div className="seal-answered">
-                {correct ? (
-                  <button className="seal-known" disabled={saving} onClick={onKnown}>
-                    <span>我已經會了</span>
+                {correct ? !item.isRecap && (
+                  <button type="button" className="seal-known" disabled={saving} onClick={() => setVerifyKnown(true)}>
+                    <span>我已經會了</span><small>再拼一次確認</small>
                   </button>
                 ) : (
                   <button className="seal-next is-wrong" disabled={saving} onClick={() => onGrade(0)}>

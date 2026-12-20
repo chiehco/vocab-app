@@ -130,6 +130,7 @@ export async function saveTownStudy(id:string,index:number,grade:Grade,known=fal
     if (answer) {const log=await progressDb.reviewLogs.get(answer.logId);if(log?.sessionId===id && log.word===answer.word && log.mode===answer.mode)return false;}
     if(current.index!==index || !current.flipped[index])throw Error('請先完成本題，再保存。');
     if(current.day!==todayStr())throw Error('本輪屬於前一日，請回小鎮查看今天安排。原紀錄保留。');
+    if(known && (item.isRecap || current.items[index].isRecap))throw Error('當日回顧不更改複習時間，請照原進度保存。');
     if(known && current.choices[index]!==item.wordRecord.word)throw Error('請先完成本題選擇。');
     // A revealed card or a self-assigned grade is not an objectively judged answer.
     // Compare the persisted choice to the four frozen official options; never infer correctness from grade/known.
