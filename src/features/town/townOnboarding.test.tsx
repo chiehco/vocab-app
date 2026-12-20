@@ -360,7 +360,7 @@ async function enterQuizFill(value: string) {
   return input;
 }
 
-it('LV1 fill: blank submission is ignored; one nonempty confirmation saves and replaces the input', async () => {
+it('LV1 fill: blank submission is ignored; the first answer is scored once and correction never changes it', async () => {
   const boy = words.find(word => word.word === 'boy')! as WordRecord;
   await contentDb.examples.bulkPut(examples.filter(example => example.word === 'boy') as ExampleRecord[]);
   const list = await saveWordList([boy], 'boy 男孩', '/textbook/LV1/1');
@@ -394,7 +394,28 @@ it('LV1 fill: blank submission is ignored; one nonempty confirmation saves and r
   await view.waitFor(() => expect(submit().disabled).toBe(false));
   await view.click(submit());
   await view.waitFor(() => expect(view.container.querySelector('.trial-answer-feedback')).not.toBeNull());
+  expect(view.container.querySelector('.fill-question input')).toBeNull();
+  expect(view.container.querySelector('.fill-submit')).toBeNull();
+  const correction = view.container.querySelector('.quiz-correction')!;
+  expect(correction.querySelector('bdi')?.textContent).toBe('not-the-answer');
+  const retry = correction.querySelector('input')!;
+  expect(view.container.querySelectorAll('input')).toHaveLength(1);
+  expect(retry.value).toBe('');
+  const snapshot = () => Promise.all([
+    progressDb.reviewLogs.toArray(), progressDb.quizStats.toArray(), progressDb.cardStates.toArray(),
+    progressDb.checkIns.toArray(), progressDb.rewardRounds.toArray(), progressDb.rewardWallet.toArray(),
+  ]);
+  const scored = await snapshot();
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(retry, 'boy');
+    retry.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => {
+    correction.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  expect(correction.textContent).toContain('訂正正確');
   expect(view.container.querySelector('input')).toBeNull();
+  expect(await snapshot()).toEqual(scored);
   expect(view.container.querySelector('.reward-panel-compact .reward-coin-count')).not.toBeNull();
   expect(view.container.querySelector<HTMLDetailsElement>('.reward-explanation')?.open).toBe(false);
   expect((await progressDb.rewardRounds.toArray())[0]).toEqual(rewardRound);
