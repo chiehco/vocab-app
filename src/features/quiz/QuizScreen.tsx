@@ -1,3 +1,4 @@
+import Correction from "./Correction";
 import type { CustomGroup } from '../direct/model';
 import { readWordList } from '../modes/wordLists';
 import type { WordList } from '../modes/wordLists';
@@ -14,7 +15,7 @@ import { buildFunctionWordSet, filterExactFillExamples, sortStandaloneStudyWords
 import { recordQuizAnswer } from "../../checkin/recordActivity";
 import { buildTodayQueue } from "../../srs/queue";
 import { selectScheduledPracticeItems } from "../../quiz/practiceSelection";
-import { hasFillAnswerInput, isExactFillAnswer } from "../../quiz/fillAnswer";
+import { hasFillAnswerInput, inputHint, isExactFillAnswer } from "../../quiz/fillAnswer";
 import SpeakerButton from "../../components/SpeakerButton";
 import { speak } from "../../lib/speech";
 import { getWordBeastAsset } from "../wordbeast/wordBeastAssets";
@@ -464,6 +465,7 @@ export default function QuizScreen() {
         <RewardReceipt answerId={`answer:quiz:${sessionId.current}:${index}`} roundId={rewardRound} word={question.word} correct={fillResult==='correct'} />
         {activeNotes}
         <p>正確答案：{question.answer}</p>
+        {fillResult === "wrong" && <Correction key={index} original={fillInput} answer={question.answer} />}
         <div className="trial-answer-example"><h4>例句</h4><p>{question.sentenceEn}</p><p>{question.sentenceZh}</p></div>
       </section>
     </div>;
@@ -476,7 +478,8 @@ export default function QuizScreen() {
           <WordTraitBadges senseCount={senseCountByWord.get(question.word)} hasConfusables={confusableWords.has(question.word)} hasMorphemes={morphemeWords.has(question.word)} compact />
           <h2>{question.blankSentence}</h2>
           {question.sentenceZh && <p className="trial-translation">{question.sentenceZh}</p>}
-          <label><span>填入英文單字</span><input value={fillInput} onChange={(event) => setFillInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void submitFill(); } }} disabled={saving} placeholder="填入英文單字" autoCapitalize="none" autoCorrect="off" /></label>
+          <label><span>填入英文單字</span><input value={fillInput} onChange={(event) => setFillInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); void submitFill(); } }} disabled={saving} placeholder="填入英文單字" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="fill-format" /></label>
+        <p id="fill-format" role="status">{inputHint(fillInput)}</p>
         </section>
         <div className="fill-submit-bar">
           {saveError && <p role="alert">{saveError}</p>}
@@ -531,6 +534,7 @@ export default function QuizScreen() {
         {activeNotes}
         {answered === RESTORED_WRONG_ANSWER ? <p>先前這題答錯，紀錄已保存；以下顯示正確答案。</p>
           : chosen && <p>你的答案：{mode === 'w2m' ? chosen.meaningZh : chosen.word}</p>}
+        {!correct && <Correction key={index} answer={question.target.word} />}
         {example && <div className="trial-answer-example"><h4>例句</h4><p>{'captionEn' in example ? example.captionEn : example.sentenceEn}</p><p>{'captionZh' in example ? example.captionZh : example.sentenceZh}</p></div>}
       </section>
     </div>;

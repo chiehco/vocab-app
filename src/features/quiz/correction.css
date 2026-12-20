@@ -1,0 +1,18 @@
+.quiz-correction {
+  margin-block: 1rem;
+  padding-block: .75rem;
+  border-block: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.quiz-correction bdi { white-space: pre-wrap; }
+.quiz-correction form { display: flex; gap: .5rem; align-items: end; flex-wrap: wrap; }
+.quiz-correction label { flex: 1 1 12rem; min-width: 0; }
+.quiz-correction input, .quiz-correction button {
+  border: 1px solid currentColor; border-radius: .5rem; padding: .5rem .75rem;
+  background: var(--ui-bg); color: inherit; min-height: 44px; font-size: 1rem;
+}
+.quiz-correction input { display: block; width: 100%; margin-top: .35rem; box-sizing: border-box; }
+.quiz-correction button:disabled { opacity: .55; }
+.quiz-correction form p { flex-basis: 100%; margin: 0; }
+.quiz-correction form p:empty { display: none; }
