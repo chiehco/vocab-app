@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeIsolatedU08Text, beforeHeadwordsU09Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeIsolatedU08Text, beforeHeadwordsU09Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU09Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -31,13 +31,16 @@ it('links only the unnumbered U08 adjective isolated and keeps it read-only', ()
 });
 
 it('inserts one card between isolate and isolation in each ordered group', () => {
-  const group = groupWordIds(templateGroup(8, 'LV4'));
+  const current = groupWordIds(templateGroup(8, 'LV4'));
+  const group = beforeRelatedPracticeIds(8, current);
   const { beforeWordIds, afterWordIds } = proof.practiceProjection;
   expect(beforeWordIds).toHaveLength(101);
   expect(group).toEqual([...beforeWordIds.slice(0, 38), wordId, ...beforeWordIds.slice(38)]);
   expect(group.slice(37, 40)).toEqual(['W003572', wordId, 'W003573']);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 8)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 8)!.wordIds).toEqual(current);
+  expect(beforeSharedU21PracticeIds(8, current)).toEqual(proof.practiceProjection.beforeWordIds);
+  expect(beforeSharedU21PracticeIds(8, proof.practiceProjection.beforeWordIds)).toEqual(proof.practiceProjection.beforeWordIds);
   expect(beforeSharedU21PracticeIds(8, group)).toEqual(beforeWordIds);
   expect(() => beforeSharedU21PracticeIds(8, group.filter(id => id !== 'W003572'))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(8, [...group, wordId])).toThrow('unrecorded');

@@ -1,0 +1,700 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 14,
+  "sourceLfSha256": "432dbbee50d4ff6999df14e95ccee8a7396b53314ae2dfc61e27f4d609ea4788",
+  "links": [
+    {
+      "sourcePage": 149,
+      "learningItemId": "LI-LV4U14-V003",
+      "word": "impartial",
+      "wordId": "W006426"
+    },
+    {
+      "sourcePage": 151,
+      "learningItemId": "LI-LV4U14-V011",
+      "word": "greeting",
+      "wordId": "W003470"
+    },
+    {
+      "sourcePage": 153,
+      "learningItemId": "LI-LV4U14-V019",
+      "word": "full-time",
+      "wordId": "W006427"
+    },
+    {
+      "sourcePage": 153,
+      "learningItemId": "LI-LV4U14-V020",
+      "word": "part-time",
+      "wordId": "W006428"
+    },
+    {
+      "sourcePage": 154,
+      "learningItemId": "LI-LV4U14-V025",
+      "word": "delighted",
+      "wordId": "W006429"
+    },
+    {
+      "sourcePage": 159,
+      "learningItemId": "LI-LV4U14-V043",
+      "word": "bridegroom",
+      "wordId": "W003112"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "19c907f62d0bdd3225743114351052539f55225c5900e4615cc4ae36a7f01262",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6148,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006426",
+            "word": "impartial",
+            "wordVariants": [
+              "impartial"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "公平的；公正的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p149；沿用既有source_checked教材稿；LI-LV4U14-V003；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6149,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006427",
+            "word": "full-time",
+            "wordVariants": [
+              "full-time"
+            ],
+            "level": "LV4",
+            "pos": "adj./adv.",
+            "posAll": [
+              "adj.",
+              "adv."
+            ],
+            "meaningZh": "全職的；全職地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p153；沿用既有source_checked教材稿；LI-LV4U14-V019；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6150,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006428",
+            "word": "part-time",
+            "wordVariants": [
+              "part-time"
+            ],
+            "level": "LV4",
+            "pos": "adj./adv.",
+            "posAll": [
+              "adj.",
+              "adv."
+            ],
+            "meaningZh": "兼職的；兼職地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p153；沿用既有source_checked教材稿；LI-LV4U14-V020；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6151,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006429",
+            "word": "delighted",
+            "wordVariants": [
+              "delighted"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "感到高興的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p154；沿用既有source_checked教材稿；LI-LV4U14-V025；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "a3234556a872df68377f1aa1193b049c9f5c8a868986f20d5c857aa55428a04d"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "9007bfae395405fc82cd0d1ae6204b271a0fa56c97bfb332a2bb8f17a3d6ca82",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6148,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006426",
+            "word": "impartial",
+            "variants": [
+              "impartial"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6149,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006427",
+            "word": "full-time",
+            "variants": [
+              "full-time"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6150,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006428",
+            "word": "part-time",
+            "variants": [
+              "part-time"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6151,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006429",
+            "word": "delighted",
+            "variants": [
+              "delighted"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "96209997f2eaecab76abfc7cca042ef7bf671f2b75f491583246bdb690b7616a"
+    },
+    "src/features/direct/curriculumLV4Unit14.json": {
+      "beforeHash": "ca0d88e74311b79e7c66ffed6534c177e552d8e6fe94dc794cf6a7d2feb3cfe3",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V043"
+          },
+          "field": "lexemeRef",
+          "before": "bridegroom",
+          "after": "W003112"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V043"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W003112"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V011"
+          },
+          "field": "lexemeRef",
+          "before": "greeting",
+          "after": "W003470"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V011"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W003470"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V003"
+          },
+          "field": "lexemeRef",
+          "before": "impartial",
+          "after": "W006426"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V003"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006426"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V019"
+          },
+          "field": "lexemeRef",
+          "before": "full-time",
+          "after": "W006427"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V019"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006427"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V020"
+          },
+          "field": "lexemeRef",
+          "before": "part-time",
+          "after": "W006428"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V020"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006428"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V025"
+          },
+          "field": "lexemeRef",
+          "before": "delighted",
+          "after": "W006429"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U14-V025"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006429"
+        }
+      ],
+      "afterHash": "1923aba3590c2d3edbff64730d94ae1664edcc6b9171a68942446c548192f8de"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "41502e331f65c3ffc9727d85924d7842c87e1231a67e4c02c640260abf22367a",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6160,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "19c907f62d0bdd3225743114351052539f55225c5900e4615cc4ae36a7f01262",
+        "contentHash": "d0f03347d21959144ffc12c5e89ad77b24fe0080e3499332b10fabc8388b455a",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "7d4c7f7d81ee9d285469f652be132a527c51a8572ef31440445e14520acf1753"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "19165d9b4d4e5ec1b18b1bb810b06d8aded59601a256986098997334ffb911ac",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5859,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006426",
+            "word": "impartial",
+            "wordVariants": [
+              "impartial"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "公平的；公正的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p149；沿用既有source_checked教材稿；LI-LV4U14-V003；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5860,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006427",
+            "word": "full-time",
+            "wordVariants": [
+              "full-time"
+            ],
+            "level": "LV4",
+            "pos": "adj./adv.",
+            "posAll": [
+              "adj.",
+              "adv."
+            ],
+            "meaningZh": "全職的；全職地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p153；沿用既有source_checked教材稿；LI-LV4U14-V019；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5861,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006428",
+            "word": "part-time",
+            "wordVariants": [
+              "part-time"
+            ],
+            "level": "LV4",
+            "pos": "adj./adv.",
+            "posAll": [
+              "adj.",
+              "adv."
+            ],
+            "meaningZh": "兼職的；兼職地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p153；沿用既有source_checked教材稿；LI-LV4U14-V020；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5862,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006429",
+            "word": "delighted",
+            "wordVariants": [
+              "delighted"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "感到高興的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U14 p154；沿用既有source_checked教材稿；LI-LV4U14-V025；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "counts": {
+          "words": 5871,
+          "senses": 771,
+          "examples": 7455,
+          "relations": 31,
+          "morphemes": 3710,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3624
+        },
+        "wordsHash": "sa:9a4ac5c9f04fff6e15bcdf9340cf0b103c713b391129f488100ce46e98bd566b",
+        "contentHash": "sa:a1332b6f690959259a3ee803f59c8e4683f036b0e978d57f2a94f91d8ae726c6"
+      },
+      "afterHash": "66636466fd3e7daa5fc8f424c5d7f97ff7312dfe7ef24a35cd7664d4080f4bff"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003717",
+      "W006425",
+      "W003300",
+      "W003261",
+      "W003927",
+      "W003374",
+      "W003151",
+      "W003296",
+      "W003347",
+      "W003279",
+      "W003194",
+      "W003634",
+      "W003644",
+      "W003852",
+      "W003853",
+      "W003141",
+      "W003814",
+      "W003101",
+      "W003653",
+      "W003268",
+      "W003269",
+      "W003209",
+      "W003752",
+      "W003238",
+      "W003109",
+      "W003415",
+      "W003673",
+      "W003699",
+      "W003909",
+      "W003093",
+      "W003688",
+      "W003392",
+      "W003393",
+      "W003929",
+      "W003917",
+      "W003702",
+      "W003298",
+      "W003052",
+      "W003186",
+      "W003234",
+      "W000628",
+      "W004612",
+      "W001340",
+      "W005262",
+      "W005137",
+      "W001081",
+      "W004360",
+      "W003107",
+      "W000285",
+      "W004301",
+      "W005259",
+      "W002026",
+      "W001414",
+      "W002031",
+      "W002274",
+      "W005192",
+      "W004214",
+      "W003940",
+      "W004179",
+      "W000542",
+      "W003643",
+      "W001728",
+      "W004267",
+      "W001928",
+      "W001956",
+      "W003203",
+      "W005743",
+      "W005658",
+      "W004363",
+      "W001639",
+      "W005198",
+      "W004664",
+      "W001787",
+      "W005411",
+      "W004818",
+      "W002106",
+      "W004571",
+      "W004197",
+      "W000984",
+      "W003516",
+      "W002428",
+      "W005981",
+      "W005629",
+      "W002013",
+      "W004100",
+      "W004039",
+      "W001593",
+      "W003373",
+      "W004206",
+      "W001204",
+      "W000115"
+    ],
+    "afterWordIds": [
+      "W003717",
+      "W006425",
+      "W006426",
+      "W003300",
+      "W003261",
+      "W003927",
+      "W003374",
+      "W003151",
+      "W003296",
+      "W003347",
+      "W003470",
+      "W003279",
+      "W003194",
+      "W003634",
+      "W003644",
+      "W003852",
+      "W003853",
+      "W003141",
+      "W006427",
+      "W006428",
+      "W003814",
+      "W003101",
+      "W003653",
+      "W003268",
+      "W006429",
+      "W003269",
+      "W003209",
+      "W003752",
+      "W003238",
+      "W003109",
+      "W003415",
+      "W003673",
+      "W003699",
+      "W003909",
+      "W003093",
+      "W003688",
+      "W003392",
+      "W003393",
+      "W003929",
+      "W003917",
+      "W003702",
+      "W003298",
+      "W003112",
+      "W003052",
+      "W003186",
+      "W003234",
+      "W000628",
+      "W004612",
+      "W001340",
+      "W005262",
+      "W005137",
+      "W001081",
+      "W004360",
+      "W003107",
+      "W000285",
+      "W004301",
+      "W005259",
+      "W002026",
+      "W001414",
+      "W002031",
+      "W002274",
+      "W005192",
+      "W004214",
+      "W003940",
+      "W004179",
+      "W000542",
+      "W003643",
+      "W001728",
+      "W004267",
+      "W001928",
+      "W001956",
+      "W003203",
+      "W005743",
+      "W005658",
+      "W004363",
+      "W001639",
+      "W005198",
+      "W004664",
+      "W001787",
+      "W005411",
+      "W004818",
+      "W002106",
+      "W004571",
+      "W004197",
+      "W000984",
+      "W003516",
+      "W002428",
+      "W005981",
+      "W005629",
+      "W002013",
+      "W004100",
+      "W004039",
+      "W001593",
+      "W003373",
+      "W004206",
+      "W001204",
+      "W000115"
+    ]
+  }
+}

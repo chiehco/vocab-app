@@ -1,0 +1,570 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 13,
+  "sourceLfSha256": "f0ebfa12928f698a22dc4c38c9d8ba903545fcf4521160bdf290bf0c0386ae5a",
+  "links": [
+    {
+      "sourcePage": 137,
+      "learningItemId": "LI-LV4U13-V002",
+      "word": "privileged",
+      "wordId": "W006391"
+    },
+    {
+      "sourcePage": 144,
+      "learningItemId": "LI-LV4U13-V028",
+      "word": "exhausting",
+      "wordId": "W006393"
+    },
+    {
+      "sourcePage": 144,
+      "learningItemId": "LI-LV4U13-V029",
+      "word": "exhaustion",
+      "wordId": "W006394"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "42d6bedcca12609ac4a31a82349f338a3a8337bb4494da7daf729e772a139bd8",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6143,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006391",
+            "word": "privileged",
+            "wordVariants": [
+              "privileged"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "有特權的；感到榮幸的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U13 p137；沿用既有source_checked教材稿；LI-LV4U13-V002；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6145,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006393",
+            "word": "exhausting",
+            "wordVariants": [
+              "exhausting"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "使人耗費精力的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U13 p144；沿用既有source_checked教材稿；LI-LV4U13-V028；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6146,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006394",
+            "word": "exhaustion",
+            "wordVariants": [
+              "exhaustion"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "筋疲力竭；耗盡",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U13 p144；沿用既有source_checked教材稿；LI-LV4U13-V029；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "19c907f62d0bdd3225743114351052539f55225c5900e4615cc4ae36a7f01262"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "10c4304cc106b7e54128a6f329966c5a175a27f878ff21fedb7a894905b54aa6",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6143,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006391",
+            "word": "privileged",
+            "variants": [
+              "privileged"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6145,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006393",
+            "word": "exhausting",
+            "variants": [
+              "exhausting"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6146,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006394",
+            "word": "exhaustion",
+            "variants": [
+              "exhaustion"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "9007bfae395405fc82cd0d1ae6204b271a0fa56c97bfb332a2bb8f17a3d6ca82"
+    },
+    "src/features/direct/curriculumLV4Unit13.json": {
+      "beforeHash": "21a406c081525385a999d54780aed98fa0322e689d624fb6e642512d0eea0e42",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U13-V002"
+          },
+          "field": "lexemeRef",
+          "before": "privileged",
+          "after": "W006391"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U13-V002"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006391"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U13-V028"
+          },
+          "field": "lexemeRef",
+          "before": "exhausting",
+          "after": "W006393"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U13-V028"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006393"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U13-V029"
+          },
+          "field": "lexemeRef",
+          "before": "exhaustion",
+          "after": "W006394"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U13-V029"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006394"
+        }
+      ],
+      "afterHash": "f692e9a54151addf2de0dc9ebf018b4e0cd45d23d0093f1ffb8c931492e3e543"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "754f2cda3ca8d2c2ac3c4df34cd9c6297c5edefea20a36f35806c38d87341fd6",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6157,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "42d6bedcca12609ac4a31a82349f338a3a8337bb4494da7daf729e772a139bd8",
+        "contentHash": "b58dcd1c37a646ec75c854b4efd48398a5568a210c8028fec3341404db1ff59c",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "41502e331f65c3ffc9727d85924d7842c87e1231a67e4c02c640260abf22367a"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "cd4c99af6756dd06db38d8ceb6fe420b3f79525006356def981400b5bf8bddaa",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5854,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006391",
+            "word": "privileged",
+            "wordVariants": [
+              "privileged"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "有特權的；感到榮幸的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U13 p137；沿用既有source_checked教材稿；LI-LV4U13-V002；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5856,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006393",
+            "word": "exhausting",
+            "wordVariants": [
+              "exhausting"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "使人耗費精力的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U13 p144；沿用既有source_checked教材稿；LI-LV4U13-V028；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5857,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006394",
+            "word": "exhaustion",
+            "wordVariants": [
+              "exhaustion"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "筋疲力竭；耗盡",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U13 p144；沿用既有source_checked教材稿；LI-LV4U13-V029；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "counts": {
+          "words": 5868,
+          "senses": 771,
+          "examples": 7455,
+          "relations": 31,
+          "morphemes": 3710,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3624
+        },
+        "wordsHash": "sa:ce33b459f056cca3e2cac18af10aeef1b90527613dedb8a9b817fbedcdcbf8f2",
+        "contentHash": "sa:52eb28c8e90b5a6cd6c33475e3b24bf8cb5767462ba32a9f7009680bec06d1e4"
+      },
+      "afterHash": "19165d9b4d4e5ec1b18b1bb810b06d8aded59601a256986098997334ffb911ac"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003773",
+      "W003592",
+      "W003901",
+      "W003322",
+      "W003669",
+      "W003501",
+      "W003875",
+      "W003277",
+      "W003611",
+      "W003612",
+      "W003390",
+      "W003560",
+      "W003928",
+      "W003010",
+      "W003182",
+      "W003584",
+      "W003879",
+      "W003210",
+      "W003746",
+      "W003014",
+      "W003369",
+      "W003370",
+      "W003433",
+      "W006067",
+      "W003376",
+      "W006392",
+      "W003808",
+      "W003302",
+      "W006061",
+      "W003986",
+      "W003668",
+      "W003317",
+      "W003614",
+      "W003613",
+      "W003920",
+      "W003333",
+      "W003143",
+      "W003142",
+      "W003491",
+      "W003598",
+      "W003954",
+      "W003931",
+      "W003869",
+      "W002413",
+      "W004283",
+      "W000510",
+      "W004513",
+      "W004567",
+      "W005299",
+      "W002600",
+      "W001440",
+      "W004282",
+      "W004287",
+      "W004714",
+      "W001932",
+      "W004291",
+      "W000407",
+      "W000985",
+      "W004491",
+      "W004531",
+      "W005015",
+      "W001757",
+      "W005796",
+      "W002059",
+      "W003207",
+      "W004472",
+      "W004017",
+      "W003662",
+      "W004069",
+      "W006071",
+      "W004059",
+      "W001708",
+      "W002009",
+      "W003017",
+      "W006045",
+      "W006054",
+      "W005738",
+      "W004388",
+      "W003160",
+      "W004713",
+      "W004914",
+      "W004030",
+      "W001308",
+      "W005272",
+      "W006037",
+      "W000100",
+      "W000764",
+      "W003206",
+      "W002566",
+      "W005503",
+      "W005409",
+      "W004230",
+      "W001758",
+      "W002741",
+      "W002742",
+      "W001902",
+      "W003117",
+      "W001742"
+    ],
+    "afterWordIds": [
+      "W003773",
+      "W006391",
+      "W003592",
+      "W003901",
+      "W003322",
+      "W003669",
+      "W003501",
+      "W003875",
+      "W003277",
+      "W003611",
+      "W003612",
+      "W003390",
+      "W003560",
+      "W003928",
+      "W003010",
+      "W003182",
+      "W003584",
+      "W003879",
+      "W003210",
+      "W003746",
+      "W003014",
+      "W003369",
+      "W003370",
+      "W003433",
+      "W006067",
+      "W003376",
+      "W006392",
+      "W006393",
+      "W006394",
+      "W003808",
+      "W003302",
+      "W006061",
+      "W003986",
+      "W003668",
+      "W003317",
+      "W003614",
+      "W003613",
+      "W003920",
+      "W003333",
+      "W003143",
+      "W003142",
+      "W003491",
+      "W003598",
+      "W003954",
+      "W003931",
+      "W003869",
+      "W002413",
+      "W004283",
+      "W000510",
+      "W004513",
+      "W004567",
+      "W005299",
+      "W002600",
+      "W001440",
+      "W004282",
+      "W004287",
+      "W004714",
+      "W001932",
+      "W004291",
+      "W000407",
+      "W000985",
+      "W004491",
+      "W004531",
+      "W005015",
+      "W001757",
+      "W005796",
+      "W002059",
+      "W003207",
+      "W004472",
+      "W004017",
+      "W003662",
+      "W004069",
+      "W006071",
+      "W004059",
+      "W001708",
+      "W002009",
+      "W003017",
+      "W006045",
+      "W006054",
+      "W005738",
+      "W004388",
+      "W003160",
+      "W004713",
+      "W004914",
+      "W004030",
+      "W001308",
+      "W005272",
+      "W006037",
+      "W000100",
+      "W000764",
+      "W003206",
+      "W002566",
+      "W005503",
+      "W005409",
+      "W004230",
+      "W001758",
+      "W002741",
+      "W002742",
+      "W001902",
+      "W003117",
+      "W001742"
+    ]
+  }
+}

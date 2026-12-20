@@ -39,6 +39,23 @@ HEADWORDS_U10=('docs/issue60/w1/lv4-u10-headwords.json','c0cbd4c507cdd44714ea553
 LAYERS.insert(0,HEADWORDS_U10)
 HEADWORDS_U11=('docs/issue60/w1/lv4-u11-headwords.json','9146115b3f6fea454276bdc8a5bc74c7ef595954aa79b165d971fd24c7779a31')
 LAYERS.insert(0,HEADWORDS_U11)
+HEADWORDS_U12=('docs/issue60/w1/lv4-u12-headwords.json','75763c5872bb517afff44d3495f7f6e693ad76c05d5c337961c37c90147f1a67')
+LAYERS.insert(0,HEADWORDS_U12)
+HEADWORDS_U13=('docs/issue60/w1/lv4-u13-headwords.json','94c0c7d3f1c242b1c5c796eb79b200b5323ad5373f07e3b5786cf94d360b8198')
+LAYERS.insert(0,HEADWORDS_U13)
+HEADWORDS_U14=('docs/issue60/w1/lv4-u14-headwords.json','b2f23b40f5af1774d5e7d31018f988da75e6907f3256d39da1dcd3a15e4f4a3b')
+LAYERS.insert(0,HEADWORDS_U14)
+HEADWORDS_U15=('docs/issue60/w1/lv4-u15-headwords.json','77d81a3c1f83d79a4acb4fa50c9f73e194cb8e6becfb68fbf26750ad8fbe2646')
+LAYERS.insert(0,HEADWORDS_U15)
+HEADWORDS_U16=('docs/issue60/w1/lv4-u16-headwords.json','8ae0ac4e30f1238386d68390beeb6134b1c815d93b02021cc952a11cdb3bbe49')
+LAYERS.insert(0,HEADWORDS_U16)
+RELATED_U07=('docs/issue60/w1/lv4-u07-related.json','52d8e9eb080dee835d8a524df765eded2fc1fe5618fd4b9a55887ec616d2eed8')
+RELATED_U02=('docs/issue60/w1/lv4-u02-related.json','8cf07d6e02121e3acfff8a662bb4be6f17bfe5abe6b6a632380c5775a619ad52')
+RELATED_U08=('docs/issue60/w1/lv4-u08-related.json','20f8f0fc9f3e16864a71f58f37bc75e84ee16de3ca672c60bc9b26bfc27ac31c')
+RELATED_U09=('docs/issue60/w1/lv4-u09-related.json','c8db54fe52232061e0de0f3cff0651f4d8bc79d7ca64f0f3f174ab3aaf9b02e9')
+RELATED_U14=('docs/issue60/w1/lv4-u14-related.json','cf98366f1fe97e97e7aab90c57fff58ca783e195053e0f6a782e2331d955a991')
+RELATED_LINKS=[(RELATED_U14,14),(RELATED_U09,9),(RELATED_U08,8),(RELATED_U02,2),(RELATED_U07,7)]
+LAYERS[:0]=[layer for layer,_ in RELATED_LINKS]
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
