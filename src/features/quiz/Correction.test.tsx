@@ -2,7 +2,7 @@
 import { act } from "react";
 import { expect, it } from "vitest";
 import { createComponentHarness } from "../../test/componentHarness";
-import { explainSpelling, inputHint, isExactFillAnswer } from "../../quiz/fillAnswer";
+import { explainSpelling, inputHint, isExactFillAnswer, recallAnswers } from "../../quiz/fillAnswer";
 import Correction from "./Correction";
 
 it("explains real differences without silently broadening the grading rule", () => {
@@ -36,4 +36,10 @@ it("keeps the first answer visible and retries locally until correct", async () 
     expect(view.container.textContent).toContain("master’s");
     expect(view.container.querySelector("form")).toBeNull();
   } finally { await view.unmount(); }
+});
+
+it("keeps sentence grading strict while offering the recorded card spellings", () => {
+  expect(recallAnswers("bicycle/bike", ["bicycle", "bike"])).toEqual(["bicycle", "bike"]);
+  expect(recallAnswers("parent", [])).toEqual(["parent"]);
+  expect(isExactFillAnswer("parents", "parent")).toBe(false);
 });

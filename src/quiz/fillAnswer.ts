@@ -31,3 +31,10 @@ export function explainSpelling(input: string, answer: string) {
   if (i === target.length && typed.length > i) return `字尾多了「${typed.slice(i).join("")}」。`;
   return `第 ${i + 1} 個字元開始不同，請對照拼字與句中的用法。`;
 }
+
+// Word cards may print a compact label such as parent(s) or bicycle/bike.
+// Only use published variants for standalone recall. A sentence has one answer.
+export function recallAnswers(label: string, variants?: string[]) {
+  const forms = variants?.filter(hasFillAnswerInput);
+  return forms?.length ? forms : [label];
+}

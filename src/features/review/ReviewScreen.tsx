@@ -1,4 +1,4 @@
-import { hasFillAnswerInput, isExactFillAnswer } from "../../quiz/fillAnswer";
+import { hasFillAnswerInput, isExactFillAnswer, recallAnswers } from "../../quiz/fillAnswer";
 import { KNOWN_INTERVAL_DAYS } from "../../srs/sm2";
 import { useUpcomingIllustrations } from "../wordbeast/useUpcomingIllustrations";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -299,19 +299,23 @@ export function ReviewFlashcard({ item, flipped, options, onFlip, onGrade, onKno
   const senseCount = buildSenseCountByWord(senses ?? []).get(word.word) ?? 0;
   // Regular and town cards are keyed per question. Never reschedule a same-day recap.
   if (verifyKnown && !item.isRecap && flipped && correct && !savedActions) {
+    const answers = recallAnswers(word.word, word.wordVariants);
+    // Chinese definitions can include the English plural or a synonym in parentheses.
+    const clue = (word.meaningZh ?? "").replace(/[\p{Script=Latin}\p{Mark}]+/gu, "＿");
     return <form className="seal-verify" onSubmit={event => {
       event.preventDefault();
       if (saving || missed || !hasFillAnswerInput(spelling)) return;
-      if (isExactFillAnswer(spelling, word.word)) onKnown();
+      if (answers.some(form => isExactFillAnswer(spelling, form))) onKnown();
       else setMissed(true);
     }}>
       <h2>看中文，拼出英文</h2>
-      <p>{word.meaningZh}</p>
+      <p>{clue}</p>
+      {answers.length > 1 && <p>拼出其中一種寫法即可。</p>}
       <label>英文答案
         <input value={spelling} onChange={event => setSpelling(event.target.value)}
           disabled={saving || missed} autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} />
       </label>
-      {missed ? <p role="status">正確拼法是 {word.word}。這次先照原本的進度複習。</p> :
+      {missed ? <p role="status">正確拼法是 {answers.join(" 或 ")}。這次先照原本的進度複習。</p> :
         <button className="seal-known" disabled={saving || !hasFillAnswerInput(spelling)} type="submit">
           確認拼字，正確就排到 {KNOWN_INTERVAL_DAYS} 天後
         </button>}

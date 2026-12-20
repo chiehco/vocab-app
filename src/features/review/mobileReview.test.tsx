@@ -68,3 +68,14 @@ it('answered review swipes advance with the existing correct/incorrect grade',as
   await view.render(card(true,'enter'));await swipe();expect(grade).toHaveBeenLastCalledWith(2);
   await view.render(card(true,'room'));await swipe();expect(grade).toHaveBeenLastCalledWith(0);
 });
+
+it.each(["parent", "parents", "PARENTS", "parent(s)", "parentss"])("checks %s against published forms without leaking the plural", async value => {
+  const record = { ...word, word: "parent(s)", wordVariants: ["parent", "parents"], meaningZh: "父或母；（複數 parents）雙親" };
+  await view.render(<ReviewFlashcard item={{wordRecord:record,isNew:true,isRecap:false}} flipped choice={record.word}
+    options={[record,...options.slice(1)]} onFlip={flip} onGrade={grade} onKnown={known} position={1} saving={false}/>);
+  await view.click(view.container.querySelector(".seal-known"));
+  expect(view.container.textContent).toContain("雙親");
+  expect(view.container.textContent).not.toContain("parents");
+  await spell(value);
+  expect(known).toHaveBeenCalledTimes(["parent", "parents", "PARENTS"].includes(value) ? 1 : 0);
+});

@@ -534,7 +534,7 @@ export default function QuizScreen() {
         {activeNotes}
         {answered === RESTORED_WRONG_ANSWER ? <p>先前這題答錯，紀錄已保存；以下顯示正確答案。</p>
           : chosen && <p>你的答案：{mode === 'w2m' ? chosen.meaningZh : chosen.word}</p>}
-        {!correct && <Correction key={index} answer={question.target.word} />}
+        {!correct && <Correction key={index} answer={question.target.word} variants={question.target.wordVariants} />}
         {example && <div className="trial-answer-example"><h4>例句</h4><p>{'captionEn' in example ? example.captionEn : example.sentenceEn}</p><p>{'captionZh' in example ? example.captionZh : example.sentenceZh}</p></div>}
       </section>
     </div>;
