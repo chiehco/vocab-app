@@ -69,7 +69,14 @@ CARDS_U10=('docs/issue60/w1/lv4-u10-related-cards.json','062b6d0c5047569a232b59a
 CARDS_U11=('docs/issue60/w1/lv4-u11-related-cards.json','57ab3f1e7af7b2394cd60a88876002141915ea6a5b37a1d1f3f2a30c36a3d17a')
 CARDS_U12=('docs/issue60/w1/lv4-u12-related-cards.json','e980f5312d11e582ff60e395376742b202a0e920c058787774e953670e20cda8')
 CARDS_U13=('docs/issue60/w1/lv4-u13-related-cards.json','2e429ad0bf95e136a3e2846e63035a5cc3ea11331e16bf404a93c2ba0f9696f2')
-RELATED_CARDS=[(CARDS_U13,13),(CARDS_U12,12),(CARDS_U11,11),(CARDS_U10,10),(CARDS_U09,9),(CARDS_U08,8),(CARDS_U07,7),(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
+CARDS_U14=('docs/issue60/w1/lv4-u14-related-cards.json','515c01b3a6949cd2c67f3759b6c32e40d1a382c99528b3bfac25af90d056007a')
+CARDS_U15=('docs/issue60/w1/lv4-u15-related-cards.json','709d66bfcf78f55781041ec07dde41c1ad12d221ae107f77774d2551f592aebc')
+CARDS_U16=('docs/issue60/w1/lv4-u16-related-cards.json','28af37bcfd0eb94369068d1fddcb3b628cfc6f85aa2c5e6f0bdc708b1c37322a')
+CARDS_U21=('docs/issue60/w1/lv4-u21-related-cards.json','fa6f695e774a5b00634802843ce6209647a73b1c9b495c8fd8c414128dec3e5a')
+CARDS_U22=('docs/issue60/w1/lv4-u22-related-cards.json','0752c13de77b150b966e6ea1be2a24039ef6068a048a09c04b0a6f3617fc222d')
+CARDS_U23=('docs/issue60/w1/lv4-u23-related-cards.json','1f2cb68a2c0e2b68ed9299e074c9af0fd66d4d736896f4aa875fa3d2817dad24')
+CARDS_U24=('docs/issue60/w1/lv4-u24-related-cards.json','1ae70c36eedca3a5a8ec675790b08466b24900eb467f9346d35e573727f0afbd')
+RELATED_CARDS=[(CARDS_U24,24),(CARDS_U23,23),(CARDS_U22,22),(CARDS_U21,21),(CARDS_U16,16),(CARDS_U15,15),(CARDS_U14,14),(CARDS_U13,13),(CARDS_U12,12),(CARDS_U11,11),(CARDS_U10,10),(CARDS_U09,9),(CARDS_U08,8),(CARDS_U07,7),(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
 LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
 PLURAL_U05=('docs/issue60/w1/lv4-u05-circumstances.json','e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62')
 LAYERS.insert(0,PLURAL_U05)
@@ -77,6 +84,14 @@ PLURAL_U12=('docs/issue60/w1/lv4-u12-manners.json','6a340394d6965b7d6fbaa4c7c93b
 LAYERS.insert(0,PLURAL_U12)
 BRITISH_U13=('docs/issue60/w1/lv4-u13-british.json','1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e')
 LAYERS.insert(0,BRITISH_U13)
+ALIASES_U14=('docs/issue60/w1/lv4-u14-aliases.json','3da809bf61e7159b72acb55d0176a072e6b70f0635d580bb6ea51edd446e5cb7')
+LAYERS.insert(0,ALIASES_U14)
+REUSE_U16=('docs/issue60/w1/lv4-u16-reuse.json','0fece9b0cd176018ef6a14703986a2127fb8bdd2fe05372d12365003c770f4d5')
+LAYERS.insert(0,REUSE_U16)
+REUSE_U21=('docs/issue60/w1/lv4-u21-reuse.json','b526612bd673c984c77e4ef6a0702cebcdc9688b2164e42571f05e2880217062')
+LAYERS.insert(0,REUSE_U21)
+REUSE_U22=('docs/issue60/w1/lv4-u22-reuse.json','caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9')
+LAYERS.insert(0,REUSE_U22)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

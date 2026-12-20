@@ -38,7 +38,7 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
         expect([source.unit,row.sourcePage,row.word]).toEqual([14,151,'greeting']);
         expect(record).toMatchObject({word:'greeting(s)',wordVariants:['greeting','greetings']});
       }else if(row.officialWordId==='W003112'){
-        expect([source.unit,row.sourcePage,row.word]).toEqual([14,159,'bridegroom']);
+        expect([source.unit,row.sourcePage,row.word]).toEqual([14,159,row.role==='related'?'groom':'bridegroom']);
         expect(record).toMatchObject({word:'bridegroom/groom',wordVariants:['bridegroom','groom']});
       }else if(row.officialWordId==='W002521'){
         expect([source.unit,row.sourcePage,row.word]).toEqual([13,139,'mankind']);
@@ -50,6 +50,8 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
         expect(record).toMatchObject({wordId:'W003433',word:'fulfill',wordVariants:['fulfill']});
       }else if(source.unit===13&&row.word==='fulfilment'){
         expect(record).toMatchObject({wordId:'W006067',word:'fulfillment',wordVariants:['fulfillment']});
+      }else if(source.unit===14&&row.word==='sun stroke'){
+        expect(record).toMatchObject({wordId:'W006433',word:'sunstroke',wordVariants:['sunstroke']});
       }else expect(record?.word).toBe(row.word);
     }
   });
@@ -86,6 +88,29 @@ it('retains British spellings on page 143 without adding a second card for eithe
     });
     expect(ids.filter(x=>x===id)).toHaveLength(1);
     expect(pack.words.filter(w=>w.wordId===id||w.word===uk)).toHaveLength(1);
+  }
+});
+
+it('keeps both U14 equivalents in their printed positions while sharing each card once',()=>{
+  const unit=findUnit(14,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  expect(ids).toHaveLength(123);
+  for(const [primary,alt,parent,id,gloss,page] of [
+    ['sunstroke','sun stroke','stroke','W006433','中暑',150],
+    ['bridegroom','groom','bridegroom','W003112','新郎',159],
+  ] as const){
+    expect(source14.related.find(r=>r.word===alt)).toMatchObject({
+      sourcePage:page,parentWord:parent,officialWordId:null,chapterMeaningsZh:gloss,
+    });
+    const pair=unit.items.filter(i=>i.officialWordId===id);
+    expect(pair.map(i=>i.displayWord)).toEqual([primary,alt]);
+    expect(pair[0].chapterMeaningsZh).toBe(gloss+'（＝'+alt+'）');
+    expect(pair[1]).toMatchObject({
+      sourcePage:page,sourceRole:'related',chapterMeaningsZh:gloss,lexemeRef:id,
+      officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+    });
+    expect(ids.filter(x=>x===id)).toHaveLength(1);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===alt)).toHaveLength(1);
   }
 });
 

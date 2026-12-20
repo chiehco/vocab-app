@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU14Text, beforeHeadwordsU15Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU14Text, beforeHeadwordsU15Text, beforeRelatedCardsPracticeIds, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU15Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -28,7 +28,11 @@ const ids: string[] = entries.map(([id]) => id);
 
 it('keeps six U14 headwords in source order and read-only', () => {
   expect(sha(text('scripts/sources/LV4Unit14.json'))).toBe(proof.sourceLfSha256);
-  const rows = unitItems(14, 'LV4').filter(r => ids.includes(r.officialWordId ?? ''));
+  const matched = unitItems(14, 'LV4').filter(r => ids.includes(r.officialWordId ?? ''));
+  expect(matched.filter(r => r.sourceRole === 'related')).toMatchObject([
+    { learningItemId: 'LI-LV4U14-V116', displayWord: 'groom', officialWordId: 'W003112' },
+  ]);
+  const rows = matched.filter(r => r.sourceRole !== 'related');
   expect(rows).toMatchObject(entries.map(([wordId, displayWord, sensePos, targetMeaningZh, learningItemId, sourcePage]) => ({
     learningItemId, displayWord, sourcePage, sensePos, targetMeaningZh, officialWordId: wordId, lexemeRef: wordId,
     sourceRole: ['W003470', 'W006427', 'W003112'].includes(wordId) ? 'main' : 'unnumbered_headword', officialSenseId: null, practiceMode: 'read_only', review: 'source_checked_text_only',
@@ -57,7 +61,7 @@ it('retains both shared dictionary records exactly in each dataset', () => {
 
 it('inserts all new cards without dropping, moving or duplicating prior members', () => {
   const current = groupWordIds(templateGroup(14, 'LV4'));
-  const group = beforeRelatedPracticeIds(14, current);
+  const group = beforeRelatedPracticeIds(14, beforeRelatedCardsPracticeIds(14, current));
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(91);
   const expected = [...prior];

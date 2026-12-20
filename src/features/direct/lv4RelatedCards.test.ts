@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
+import proofU23 from '../../../docs/issue60/w1/lv4-u23-related-cards.json';
+import proofU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
+import proofU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
+import proofU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
+import proofU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
+import proofU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
 import proofU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import proofU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import proofU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
@@ -19,7 +26,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeCardsU14Text, beforeCardsU15Text, beforeCardsU16Text, beforeCardsU21Text, beforeCardsU22Text, beforeCardsU23Text, beforeCardsU24Text, beforeReuseU22Text, beforeReuseU22PracticeIds, beforeReuseU21Text, beforeReuseU21PracticeIds, beforeReuseU16Text, beforeReuseU16PracticeIds, beforeAliasesU14Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -320,6 +327,176 @@ const entriesU13 = [
   ['W006424', 'lifesaver', 'n.', '救生員', 'LI-LV4U13-V132', 148, 'lifeguard'],
 ] as const;
 
+const entriesU14 = [
+  ['W006430', 'incomplete', 'adj.', '不完整的', 'LI-LV4U14-V048', 149, 'partial'],
+  ['W006431', 'limited', 'adj.', '有限的', 'LI-LV4U14-V049', 149, 'partial'],
+  ['W006432', 'unbiased', 'adj.', '不偏袒的', 'LI-LV4U14-V052', 149, 'impartial'],
+  ['W006433', 'sunstroke', 'n.', '中暑（＝sun stroke）', 'LI-LV4U14-V056', 150, 'stroke'],
+  ['W006434', 'backstroke', 'n.', '仰式；仰泳', 'LI-LV4U14-V058', 150, 'stroke'],
+  ['W006435', 'overstate', 'vt.', '過於誇大', 'LI-LV4U14-V060', 150, 'exaggerate'],
+  ['W006437', 'clarification', 'n.', '澄清；說明', 'LI-LV4U14-V063', 150, 'clarify'],
+  ['W006438', 'consulate', 'n.', '領事館', 'LI-LV4U14-V068', 151, 'embassy'],
+  ['W006439', 'reformer', 'n.', '改革派人士', 'LI-LV4U14-V074', 151, 'conservative'],
+  ['W006440', 'merciful', 'adj.', '仁慈的', 'LI-LV4U14-V075', 152, 'mercy'],
+  ['W006441', 'kindness', 'n.', '仁慈', 'LI-LV4U14-V076', 152, 'mercy'],
+  ['W006442', 'merciless', 'adj.', '無慈悲心的', 'LI-LV4U14-V079', 152, 'mercy'],
+  ['W006443', 'cold-blooded', 'adj.', '冷血的', 'LI-LV4U14-V080', 152, 'mercy'],
+  ['W006444', 'heartless', 'adj.', '無情的', 'LI-LV4U14-V081', 152, 'mercy'],
+  ['W006445', 'respectably', 'adv.', '可敬地；體面地', 'LI-LV4U14-V085', 152, 'respectable'],
+  ['W006446', 'respectfully', 'adv.', '恭敬地；尊敬地', 'LI-LV4U14-V087', 153, 'respectful'],
+  ['W006447', 'negotiable', 'adj.', '可商量的', 'LI-LV4U14-V101', 156, 'negotiate'],
+  ['W006448', 'hindrance', 'n.', '障礙', 'LI-LV4U14-V105', 157, 'barrier'],
+  ['W006449', 'fantasize', 'vt./vi.', '幻想', 'LI-LV4U14-V107', 157, 'fantastic'],
+  ['W006450', 'futuristic', 'adj.', '幻想未來的', 'LI-LV4U14-V110', 158, 'fantastic'],
+  ['W006451', 'candlelit', 'adj.', '燭光的', 'LI-LV4U14-V112', 158, 'fantasy'],
+  ['W006452', 'best man', 'n.', '伴郎', 'LI-LV4U14-V117', 159, 'bridegroom'],
+  ['W006453', 'maid of honor', 'n.', '（首席）伴娘', 'LI-LV4U14-V118', 159, 'bridegroom'],
+  ['W006454', 'bridesmaid', 'n.', '伴娘', 'LI-LV4U14-V119', 159, 'bridegroom'],
+  ['W006455', 'courageously', 'adv.', '勇敢地', 'LI-LV4U14-V126', 159, 'courageous'],
+] as const;
+
+const entriesU15 = [
+  ['W006462', 'unlimited', 'adj.', '無限制的', 'LI-LV4U15-V050', 162, 'endless'],
+  ['W006463', 'boundless', 'adj.', '無窮的', 'LI-LV4U15-V051', 162, 'endless'],
+  ['W006464', 'limitless', 'adj.', '無限制的', 'LI-LV4U15-V053', 162, 'endless'],
+  ['W006465', 'restlessly', 'adv.', '不安地；不停地', 'LI-LV4U15-V058', 162, 'restless'],
+  ['W006466', 'edgy', 'adj.', '坐立不安的；急躁的', 'LI-LV4U15-V059', 162, 'restless'],
+  ['W006467', 'hopelessly', 'adv.', '絕望地', 'LI-LV4U15-V060', 162, 'hopeless'],
+  ['W006468', 'unpromising', 'adj.', '沒希望的', 'LI-LV4U15-V062', 163, 'hopeless'],
+  ['W006469', 'kimono', 'n.', '（日本女性穿的）和服', 'LI-LV4U15-V069', 164, 'costume'],
+  ['W006470', 'correction', 'n.', '改正', 'LI-LV4U15-V073', 164, 'revision'],
+  ['W006471', 'modification', 'n.', '修改', 'LI-LV4U15-V074', 164, 'revision'],
+  ['W006472', 'amendment', 'n.', '修正', 'LI-LV4U15-V075', 164, 'revision'],
+  ['W006473', 'gravestone', 'n.', '墓碑', 'LI-LV4U15-V076', 165, 'grave'],
+  ['W006474', 'graveyard', 'n.', '墓地', 'LI-LV4U15-V077', 165, 'grave'],
+  ['W006475', 'triumphant', 'adj.', '勝利的', 'LI-LV4U15-V080', 166, 'triumph'],
+  ['W006476', 'triumphantly', 'adv.', '成功地', 'LI-LV4U15-V081', 166, 'triumph'],
+  ['W006477', 'mutually', 'adv.', '互相地', 'LI-LV4U15-V083', 167, 'mutual'],
+  ['W006478', 'reciprocal', 'adj.', '互相的', 'LI-LV4U15-V084', 167, 'mutual'],
+  ['W006479', 'blockbuster', 'n.', '極為成功的影片／書', 'LI-LV4U15-V088', 167, 'adapt'],
+  ['W006480', 'adoption', 'n.', '採用；採納；收養', 'LI-LV4U15-V089', 167, 'adopt'],
+  ['W006481', 'adopted', 'adj.', '被領養的', 'LI-LV4U15-V090', 167, 'adopt'],
+  ['W006482', 'adoptive', 'adj.', '（主動）領養的', 'LI-LV4U15-V092', 168, 'adopt'],
+  ['W006483', 'divorcee', 'n.', '離婚者', 'LI-LV4U15-V099', 168, 'divorce'],
+  ['W006484', 'rewarding', 'adj.', '有報酬的；值得的', 'LI-LV4U15-V100', 169, 'reward'],
+  ['W006485', 'belligerent', 'adj.', '好鬥的', 'LI-LV4U15-V104', 170, 'aggressive'],
+  ['W006486', 'inconvenience', 'n.', '不便', 'LI-LV4U15-V111', 171, 'convenience'],
+  ['W006487', 'boyhood', 'n.', '（男性的）童年', 'LI-LV4U15-V114', 171, 'concerning'],
+] as const;
+
+const entriesU16 = [
+  ['W006489', 'a chest of drawers', 'phr.', '五斗櫃；（有抽屜的）衣櫃', 'LI-LV4U16-V049', 173, 'cabinet'],
+  ['W006490', 'classified', 'adj.', '分類的', 'LI-LV4U16-V051', 173, 'classify'],
+  ['W006491', 'categorization', 'n.', '分類', 'LI-LV4U16-V053', 173, 'classification'],
+  ['W006492', 'caste', 'n.', '（印度）種姓制度', 'LI-LV4U16-V054', 173, 'classification'],
+  ['W006493', 'infatuated', 'adj.', '迷戀的', 'LI-LV4U16-V055', 174, 'crush'],
+  ['W006494', 'cymbal', 'n.', '銅鈸', 'LI-LV4U16-V058', 174, 'clash'],
+  ['W006495', 'fall down', 'phr.', '倒塌', 'LI-LV4U16-V061', 174, 'collapse'],
+  ['W006496', 'artifact', 'n.', '手工藝品', 'LI-LV4U16-V063', 175, 'artificial'],
+  ['W006497', 'man-made', 'adj.', '人造的', 'LI-LV4U16-V064', 175, 'artificial'],
+  ['W006498', 'perspiration', 'n.', '流汗；努力', 'LI-LV4U16-V067', 175, 'genius'],
+  ['W006499', 'semiconductor', 'n.', '半導體', 'LI-LV4U16-V070', 176, 'conductor'],
+  ['W006500', 'fatally', 'adv.', '致命地', 'LI-LV4U16-V075', 177, 'fatal'],
+  ['W006501', 'fatality', 'n.', '（意外事故的）死亡者（可數）', 'LI-LV4U16-V076', 177, 'fatal'],
+  ['W006502', 'penalize', 'vt.', '懲罰', 'LI-LV4U16-V080', 177, 'penalty'],
+  ['W006503', 'intimately', 'adv.', '親暱地；詳細地', 'LI-LV4U16-V088', 178, 'intimate'],
+  ['W006504', 'inflexible', 'adj.', '無彈性的；不可彎曲的', 'LI-LV4U16-V091', 178, 'flexible'],
+  ['W006505', 'a rubber band', 'phr.', '橡皮筋', 'LI-LV4U16-V092', 178, 'elastic'],
+  ['W006506', 'charming', 'adj.', '迷人的', 'LI-LV4U16-V099', 179, 'magnetic'],
+  ['W006507', 'charismatic', 'adj.', '有魅力的', 'LI-LV4U16-V100', 179, 'magnetic'],
+  ['W006508', 'unimaginable', 'adj.', '難以想像的', 'LI-LV4U16-V114', 182, 'imaginable'],
+  ['W006509', 'cowardice', 'n.', '膽小；懦弱（不可數）', 'LI-LV4U16-V118', 182, 'coward'],
+  ['W006510', 'suspiciously', 'adv.', '可疑地；鬼鬼祟祟地；懷疑地', 'LI-LV4U16-V120', 182, 'suspicious'],
+] as const;
+
+const entriesU21 = [
+  ['W006523', 'wreckage', 'n.', '殘骸', 'LI-LV4U21-V047', 225, 'wreck'],
+  ['W006524', 'shipwreck', 'n.', '船難；海難', 'LI-LV4U21-V050', 225, 'wreck'],
+  ['W006526', 'sorceress', 'n.', '女術士；女魔法師', 'LI-LV4U21-V055', 225, 'witch'],
+  ['W006527', 'sorcerer', 'n.', '男術士；男魔法師', 'LI-LV4U21-V057', 225, 'wizard'],
+  ['W006528', 'cloak', 'n.', '披風；斗篷', 'LI-LV4U21-V058', 225, 'wizard'],
+  ['W006529', 'praiseworthy', 'a.', '值得稱讚的', 'LI-LV4U21-V062', 226, 'admirable'],
+  ['W006530', 'toupee', 'n.', '（男士用的）假髮', 'LI-LV4U21-V068', 227, 'bald'],
+  ['W006531', 'broken', 'a.', '破損的', 'LI-LV4U21-V070', 228, 'broke'],
+  ['W006532', 'biologist', 'n.', '生物學家', 'LI-LV4U21-V074', 228, 'biology'],
+  ['W006533', 'precipice', 'n.', '斷崖', 'LI-LV4U21-V076', 230, 'cliff'],
+  ['W006534', 'politeness', 'n.', '禮貌', 'LI-LV4U21-V082', 231, 'courtesy'],
+  ['W006535', 'thorny', 'a.', '棘手的', 'LI-LV4U21-V083', 231, 'troublesome'],
+  ['W006537', 'dodgeball', 'n.', '躲避球', 'LI-LV4U21-V088', 232, 'dodge'],
+  ['W006538', 'wording', 'n.', '措詞', 'LI-LV4U21-V090', 232, 'ambiguous'],
+  ['W006541', 'burglary', 'n.', '盜竊', 'LI-LV4U21-V094', 233, 'burglar'],
+  ['W006542', 'burglarize', 'vt.', '破門盜竊', 'LI-LV4U21-V095', 233, 'burglar'],
+  ['W006543', 'vulgar', 'a.', '粗俗的；下流的', 'LI-LV4U21-V099', 233, 'coarse'],
+  ['W006544', 'waters', 'n.', '（某個國家的）水域（恆用複數）', 'LI-LV4U21-V102', 233, 'radar'],
+  ['W006545', 'intuitive', 'a.', '直覺的', 'LI-LV4U21-V103', 233, 'intuition'],
+] as const;
+
+const entriesU22 = [
+  ['W006548', 'digestive', 'a.', '消化的', 'LI-LV4U22-V051', 235, 'digest'],
+  ['W006549', 'digitalize', 'vt.', '數位化', 'LI-LV4U22-V053', 236, 'digital'],
+  ['W006550', 'digit', 'n.', '（從 0 到 9 的任何一個）數字', 'LI-LV4U22-V054', 236, 'digital'],
+  ['W006551', 'industrious', 'a.', '勤勞的', 'LI-LV4U22-V055', 236, 'diligent'],
+  ['W006552', 'assiduous', 'a.', '勤奮的', 'LI-LV4U22-V056', 236, 'diligent'],
+  ['W006553', 'hardworking', 'a.', '努力的', 'LI-LV4U22-V057', 236, 'diligent'],
+  ['W006556', 'sicken', 'vt.', '使噁心；使厭惡', 'LI-LV4U22-V067', 236, 'disgust'],
+  ['W006557', 'sickening', 'a.', '令人作嘔的', 'LI-LV4U22-V068', 237, 'disgusting'],
+  ['W006558', 'endangered', 'a.', '瀕臨絕種的', 'LI-LV4U22-V073', 237, 'endanger'],
+  ['W006559', 'mashed', 'a.', '搗成糊／泥狀的', 'LI-LV4U22-V075', 238, 'feast'],
+  ['W006560', 'flattery', 'n.', '諂媚', 'LI-LV4U22-V077', 238, 'flatter'],
+  ['W006561', 'fluently', 'adv.', '流利地', 'LI-LV4U22-V079', 238, 'fluent'],
+  ['W006562', 'miserly', 'a.', '吝嗇的', 'LI-LV4U22-V080', 239, 'stingy'],
+  ['W006563', 'grammarian', 'n.', '文法家；研究文法的人', 'LI-LV4U22-V087', 240, 'grammar'],
+  ['W006564', 'chopper', 'n.', '直昇機（非正式說法）', 'LI-LV4U22-V091', 241, 'helicopter'],
+  ['W006565', 'copter', 'n.', '直昇機', 'LI-LV4U22-V092', 241, 'helicopter'],
+  ['W006566', 'whirlybird', 'n.', '直昇機', 'LI-LV4U22-V093', 241, 'helicopter'],
+  ['W006567', 'crook', 'n.', '（牧羊人等用的）曲柄杖', 'LI-LV4U22-V095', 241, 'hook'],
+  ['W006568', 'idiomatic', 'a.', '慣用語的', 'LI-LV4U22-V102', 242, 'idiom'],
+  ['W006569', 'deflation', 'n.', '通貨緊縮；物價下跌', 'LI-LV4U22-V104', 242, 'inflation'],
+  ['W006570', 'resin', 'n.', '樹脂（不可數）', 'LI-LV4U22-V110', 244, 'raisin'],
+  ['W006572', 'fishbowl', 'n.', '（小型如碗狀的）魚缸', 'LI-LV4U22-V113', 244, 'aquarium'],
+  ['W006574', 'motherland', 'n.', '祖國', 'LI-LV4U22-V115', 244, 'homeland'],
+  ['W006575', 'fatherland', 'n.', '祖國', 'LI-LV4U22-V116', 244, 'homeland'],
+] as const;
+
+const entriesU23 = [
+  ['W006579', 'binoculars', 'n.', '雙筒望遠鏡（恆用複數）', 'LI-LV4U23-V051', 247, 'microscope'],
+  ['W006581', 'recyclable', 'adj.', '可回收利用的', 'LI-LV4U23-V056', 248, 'recycle'],
+  ['W006582', 'demonstrator', 'n.', '示威者', 'LI-LV4U23-V061', 249, 'slogan'],
+  ['W006583', 'malpractice', 'n.', '誤診；不法行為', 'LI-LV4U23-V065', 249, 'surgeon'],
+  ['W006584', 'Siamese twins', 'n.', '連體嬰', 'LI-LV4U23-V068', 249, 'surgery'],
+  ['W006585', 'cruiser', 'n.', '遊艇', 'LI-LV4U23-V076', 250, 'voyage'],
+  ['W006586', 'crafty', 'adj.', '奸詐的', 'LI-LV4U23-V081', 251, 'cunning'],
+  ['W006587', 'foxy', 'adj.', '狡猾的', 'LI-LV4U23-V082', 251, 'cunning'],
+  ['W006588', 'gauze', 'n.', '紗布', 'LI-LV4U23-V097', 253, 'bandage'],
+  ['W006589', 'sprain', 'vt.', '扭傷', 'LI-LV4U23-V098', 253, 'bandage'],
+  ['W006590', 'streak', 'n.', '條紋；痕', 'LI-LV4U23-V104', 254, 'stripe'],
+  ['W006591', 'prawn', 'n.', '大蝦', 'LI-LV4U23-V107', 254, 'lobster'],
+  ['W006592', 'mineworker', 'n.', '礦工', 'LI-LV4U23-V110', 255, 'miner'],
+  ['W006593', 'hawk-eyed', 'adj.', '目光銳利的', 'LI-LV4U23-V111', 255, 'hawk'],
+  ['W006594', 'kayak', 'n.', '（愛斯基摩人用的）獨木舟', 'LI-LV4U23-V112', 256, 'canoe'],
+  ['W006595', 'systematically', 'adv.', '有系統地', 'LI-LV4U23-V114', 256, 'systematic'],
+  ['W006596', 'evaporate', 'vi./vt.', '（使）蒸發', 'LI-LV4U23-V116', 256, 'dew'],
+  ['W006597', 'beehive', 'n.', '蜂巢', 'LI-LV4U23-V117', 256, 'hive'],
+] as const;
+
+const entriesU24 = [
+  ['W006600', 'stinginess', 'n.', '小器；吝嗇', 'LI-LV4U24-V050', 257, 'generosity'],
+  ['W006601', 'schooling', 'n.', '學校教育（＝school education）', 'LI-LV4U24-V055', 258, 'ignorant'],
+  ['W006602', 'unlawful', 'adj.', '不合法的', 'LI-LV4U24-V060', 259, 'lawful'],
+  ['W006603', 'illegal', 'adj.', '非法的', 'LI-LV4U24-V061', 259, 'lawful'],
+  ['W006604', 'polyester', 'n.', '聚酯', 'LI-LV4U24-V062', 259, 'nylon'],
+  ['W006605', 'destitute', 'adj.', '貧困的', 'LI-LV4U24-V071', 261, 'needy'],
+  ['W006608', 'distasteful', 'adj.', '使人不愉快的', 'LI-LV4U24-V080', 262, 'offensive'],
+  ['W006609', 'perfectly', 'adv.', '完美地', 'LI-LV4U24-V083', 263, 'perfection'],
+  ['W006610', 'perfectionist', 'n.', '完美主義者', 'LI-LV4U24-V084', 263, 'perfection'],
+  ['W006611', 'precipitation', 'n.', '（雨或雪的）降落', 'LI-LV4U24-V091', 264, 'rainfall'],
+  ['W006612', 'killer', 'n.', '殺手', 'LI-LV4U24-V095', 265, 'murderer'],
+  ['W006613', 'remorse', 'n.', '懊悔；自責', 'LI-LV4U24-V096', 265, 'murderer'],
+  ['W006614', 'windmill', 'n.', '風車', 'LI-LV4U24-V099', 265, 'mill'],
+  ['W006615', 'nuisance', 'n.', '令人討厭的人或事物', 'LI-LV4U24-V102', 266, 'pest'],
+  ['W006617', 'nourishing', 'adj.', '營養的', 'LI-LV4U24-V104', 266, 'nutritious'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -386,6 +563,41 @@ const cases = [
     prior: 101, fullCount: 6418, starterCount: 6129,
     offsets: [49, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 58, 68, 70, 72, 73, 80, 80, 80, 80, 83, 92, 92, 92, 92, 92, 92, 92, 95, 95, 95, 95],
   },
+  {
+    unit: 14, entries: entriesU14, proof: proofU14, restore: beforeCardsU14Text, current: beforeAliasesU14Text,
+    prior: 98, fullCount: 6443, starterCount: 6154,
+    offsets: [47, 47, 49, 52, 52, 53, 55, 59, 64, 64, 64, 66, 66, 66, 69, 70, 83, 85, 85, 87, 88, 91, 91, 91, 97],
+  },
+  {
+    unit: 15, entries: entriesU15, proof: proofU15, restore: beforeCardsU15Text, current: beforeCardsU16Text,
+    prior: 88, fullCount: 6469, starterCount: 6180,
+    offsets: [49, 49, 50, 54, 54, 54, 55, 61, 64, 64, 64, 64, 64, 66, 66, 67, 67, 70, 70, 70, 71, 77, 77, 80, 86, 88],
+  },
+  {
+    unit: 16, entries: entriesU16, proof: proofU16, restore: beforeCardsU16Text, current: beforeReuseU16Text,
+    prior: 97, fullCount: 6491, starterCount: 6202,
+    offsets: [48, 49, 49, 49, 49, 51, 53, 54, 54, 56, 58, 62, 62, 65, 70, 72, 72, 78, 78, 89, 92, 93],
+  },
+  {
+    unit: 21, entries: entriesU21, proof: proofU21, restore: beforeCardsU21Text, current: beforeReuseU21Text,
+    prior: 79, fullCount: 6510, starterCount: 6221,
+    offsets: [45, 47, 50, 51, 51, 54, 58, 59, 62, 63, 67, 67, 70, 71, 71, 71, 74, 76, 76],
+  },
+  {
+    unit: 22, entries: entriesU22, proof: proofU22, restore: beforeCardsU22Text, current: beforeReuseU22Text,
+    prior: 89, fullCount: 6534, starterCount: 6245,
+    offsets: [50, 51, 51, 51, 51, 51, 58, 58, 62, 63, 64, 65, 65, 71, 74, 74, 74, 75, 81, 82, 87, 88, 88, 88],
+  },
+  {
+    unit: 23, entries: entriesU23, proof: proofU23, restore: beforeCardsU23Text, current: beforeCardsU24Text,
+    prior: 97, fullCount: 6552, starterCount: 6263,
+    offsets: [50, 53, 57, 60, 62, 69, 73, 73, 87, 87, 91, 93, 95, 95, 95, 96, 97, 97],
+  },
+  {
+    unit: 24, entries: entriesU24, proof: proofU24, restore: beforeCardsU24Text, current: (_: string, raw: string) => raw,
+    prior: 86, fullCount: 6567, starterCount: 6278,
+    offsets: [49, 53, 57, 57, 57, 65, 71, 73, 73, 79, 82, 82, 84, 86, 86],
+  },
 ] as const;
 
 for (const { unit, entries, proof, restore, current, prior, fullCount, starterCount, offsets } of cases) {
@@ -426,6 +638,11 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
       9: ['endless'],
       12: ['unusual', 'virtuous'],
       13: ['devoted'],
+      16: ['accomplished'],
+      21: ['extreme sadness', 'wholesaler', 'sugar cane', 'sugarcane', 'cane sugar'],
+      22: ['hard work', 'work hard', 'a high-rise building', 'a fish tank'],
+      23: ['a magnifying glass', 'sock'],
+      24: ['a sweet dream', 'a day care center', 'a pain in the neck'],
     };
     expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
     if (unit === 9) {
@@ -441,7 +658,10 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
 
   it(`preserves U${unit} memberships and inserts the additions in textbook order`, () => {
     const latest = groupWordIds(templateGroup(unit, 'LV4'));
-    const group = unit === 12 ? beforePluralU12PracticeIds(unit, latest) : beforePluralU05PracticeIds(unit, latest);
+    const group = unit === 22 ? beforeReuseU22PracticeIds(latest) :
+      unit === 21 ? beforeReuseU21PracticeIds(latest) :
+      unit === 16 ? beforeReuseU16PracticeIds(latest) :
+      unit === 12 ? beforePluralU12PracticeIds(unit, latest) : beforePluralU05PracticeIds(unit, latest);
     const { beforeWordIds, afterWordIds } = proof.practiceProjection;
     expect(beforeWordIds).toHaveLength(prior);
     const expected = [...beforeWordIds];

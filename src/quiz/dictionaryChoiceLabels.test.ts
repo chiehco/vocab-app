@@ -12,6 +12,30 @@ for (const file of ["words", "sa-pack"]) {
     const rows: WordRecord[] = file === "words" ? data : data.words;
     const byId = new Map(rows.map(row => [row.wordId, row]));
 
+    it("excludes overlapping U05 choices using the actual cross-level labels", () => {
+      const group = [
+        ["W001901", "therefore"], ["W001907", "thus"], ["W004436", "hence"],
+        ["W004907", "thereby"], ["W005021", "accordingly"],
+      ];
+      if (hasU12 || byId.has("W006196")) group.push(["W006196", "consequently"]);
+      for (const [id, word] of group) {
+        const target = byId.get(id)!;
+        expect(target.word).toBe(word);
+        expect(target.meaningZh).toContain("因此");
+        const peers = group.filter(([key]) => key !== id).map(([key]) => byId.get(key)!);
+        expect(pickDistractors(target, peers)).toEqual([]);
+      }
+      const naughty = byId.get("W001569")!;
+      expect(naughty.word).toBe("naughty");
+      expect(conflictingLabels.get(optionKey(naughty.meaningZh!))).toBe(optionKey("不適當的"));
+      if (hasU12 || byId.has("W006198")) {
+        const inadequate = byId.get("W006198")!;
+        expect(inadequate.word).toBe("inadequate");
+        expect(pickDistractors(naughty, [inadequate])).toEqual([]);
+        expect(pickDistractors(inadequate, [naughty])).toEqual([]);
+      }
+    });
+
     it("keeps the wind terms tied to their real dictionary entries", () => {
       const tornado = byId.get("W005931")!;
       expect(tornado.word).toBe("tornado");
@@ -32,12 +56,24 @@ for (const file of ["words", "sa-pack"]) {
       const required = new Set([...conflictingLabels.keys(), ...conflictingLabels.values()]);
       const missing = [...required].filter(label => !labels.has(label));
 
-      // LV5 juvenile is only shipped in the full dictionary.
-      if (file === "sa-pack" && !byId.has("W004504")) {
-        expect(missing).toEqual([optionKey("少年；少年讀物；少年的；不成熟的")]);
-      } else {
-        expect(missing).toEqual([]);
+      // The starter omits these full-dictionary cards. If any of their IDs is
+      // included later, its exact label is required in that pack too.
+      const optionalStarterRows = [
+        ["W004504", "juvenile", "少年；少年讀物；少年的；不成熟的"],
+        ["W001355", "figure", "數字；價格；圖形；形狀"],
+        ["W000351", "glasses", "眼鏡；雙筒望遠鏡；玻璃（glass的複數形式）；格拉斯"],
+      ];
+      const expectedMissing: string[] = [];
+      for (const [id, word, meaning] of optionalStarterRows) {
+        const row = byId.get(id);
+        if (file === "sa-pack" && !row) {
+          expectedMissing.push(optionKey(meaning));
+        } else {
+          expect(row?.word).toBe(word);
+          expect(optionKey(row?.meaningZh ?? "")).toBe(optionKey(meaning));
+        }
       }
+      expect(missing.sort()).toEqual(expectedMissing.sort());
     });
   });
 }

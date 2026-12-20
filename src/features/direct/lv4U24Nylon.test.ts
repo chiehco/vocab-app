@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeEmbarrassingU03Text, beforeNylonU24Text, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeEmbarrassingU03Text, beforeNylonU24Text, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeEmbarrassingU03Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -31,13 +31,14 @@ it('links only the unnumbered U24 nylon entry and keeps it read-only', () => {
 });
 
 it('inserts one card between linen and lousy in each ordered group', () => {
-  const group = groupWordIds(templateGroup(24, 'LV4'));
+  const latest = groupWordIds(templateGroup(24, 'LV4'));
+  const group = beforeRelatedCardsPracticeIds(24, latest);
   const { beforeWordIds, afterWordIds } = proof.practiceProjection;
   expect(beforeWordIds).toHaveLength(85);
   expect(group).toEqual([...beforeWordIds.slice(0, 12), wordId, ...beforeWordIds.slice(12)]);
   expect(group.slice(11, 14)).toEqual(['W003600', wordId, 'W003610']);
   expect(group).toEqual(afterWordIds);
-  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 24)!.wordIds).toEqual(group);
+  expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 24)!.wordIds).toEqual(latest);
   expect(beforeSharedU21PracticeIds(24, group)).toEqual(beforeWordIds);
   expect(() => beforeSharedU21PracticeIds(24, group.filter(id => id !== 'W003600'))).toThrow('unrecorded');
   expect(() => beforeSharedU21PracticeIds(24, [...group, wordId])).toThrow('unrecorded');

@@ -3,6 +3,17 @@ import primaryD197 from '../../../docs/primary-releases-20261215/approved-D197.j
 import witchMeaning from '../../../docs/issue60/w1/witch-meaning-20261217.json';
 import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
 import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
+import aliasesU14 from '../../../docs/issue60/w1/lv4-u14-aliases.json';
+import reuseU16 from '../../../docs/issue60/w1/lv4-u16-reuse.json';
+import reuseU21 from '../../../docs/issue60/w1/lv4-u21-reuse.json';
+import reuseU22 from '../../../docs/issue60/w1/lv4-u22-reuse.json';
+import cardsU24 from '../../../docs/issue60/w1/lv4-u24-related-cards.json';
+import cardsU23 from '../../../docs/issue60/w1/lv4-u23-related-cards.json';
+import cardsU22 from '../../../docs/issue60/w1/lv4-u22-related-cards.json';
+import cardsU21 from '../../../docs/issue60/w1/lv4-u21-related-cards.json';
+import cardsU16 from '../../../docs/issue60/w1/lv4-u16-related-cards.json';
+import cardsU15 from '../../../docs/issue60/w1/lv4-u15-related-cards.json';
+import cardsU14 from '../../../docs/issue60/w1/lv4-u14-related-cards.json';
 import cardsU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
 import cardsU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
 import cardsU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
@@ -166,8 +177,30 @@ const cardsU12Pin='e980f5312d11e582ff60e395376742b202a0e920c058787774e953670e20c
 const pluralU12Pin='6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf99651857';
 const cardsU13Pin='2e429ad0bf95e136a3e2846e63035a5cc3ea11331e16bf404a93c2ba0f9696f2';
 const britishU13Pin='1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e';
+const cardsU14Pin='515c01b3a6949cd2c67f3759b6c32e40d1a382c99528b3bfac25af90d056007a';
+const aliasesU14Pin='3da809bf61e7159b72acb55d0176a072e6b70f0635d580bb6ea51edd446e5cb7';
+const cardsU15Pin='709d66bfcf78f55781041ec07dde41c1ad12d221ae107f77774d2551f592aebc';
+const cardsU16Pin='28af37bcfd0eb94369068d1fddcb3b628cfc6f85aa2c5e6f0bdc708b1c37322a';
+const reuseU16Pin='0fece9b0cd176018ef6a14703986a2127fb8bdd2fe05372d12365003c770f4d5';
+const cardsU21Pin='fa6f695e774a5b00634802843ce6209647a73b1c9b495c8fd8c414128dec3e5a';
+const reuseU21Pin='b526612bd673c984c77e4ef6a0702cebcdc9688b2164e42571f05e2880217062';
+const cardsU22Pin='0752c13de77b150b966e6ea1be2a24039ef6068a048a09c04b0a6f3617fc222d';
+const reuseU22Pin='caab90bf1f2da0a54bd4a4439d4bc4ec8f2e394c7ce39eb42e948fcb370791e9';
+const cardsU23Pin='1f2cb68a2c0e2b68ed9299e074c9af0fd66d4d736896f4aa875fa3d2817dad24';
+const cardsU24Pin='1ae70c36eedca3a5a8ec675790b08466b24900eb467f9346d35e573727f0afbd';
 const witchMeaningPin='7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff';
-const layers=[{unit:67,manifest:britishU13,pin:britishU13Pin},
+const layers=[{unit:78,manifest:cardsU24,pin:cardsU24Pin},
+ {unit:77,manifest:cardsU23,pin:cardsU23Pin},
+ {unit:76,manifest:reuseU22,pin:reuseU22Pin},
+ {unit:75,manifest:cardsU22,pin:cardsU22Pin},
+ {unit:74,manifest:reuseU21,pin:reuseU21Pin},
+ {unit:73,manifest:cardsU21,pin:cardsU21Pin},
+ {unit:72,manifest:reuseU16,pin:reuseU16Pin},
+ {unit:71,manifest:cardsU16,pin:cardsU16Pin},
+ {unit:70,manifest:cardsU15,pin:cardsU15Pin},
+ {unit:69,manifest:aliasesU14,pin:aliasesU14Pin},
+ {unit:68,manifest:cardsU14,pin:cardsU14Pin},
+ {unit:67,manifest:britishU13,pin:britishU13Pin},
  {unit:66,manifest:cardsU13,pin:cardsU13Pin},
  {unit:65,manifest:pluralU12,pin:pluralU12Pin},
  {unit:64,manifest:cardsU12,pin:cardsU12Pin},
@@ -275,13 +308,38 @@ function reverse(value:unknown,operation:Operation,partial=false,matching=find){
  assert.deepEqual(row[operation.field],operation.after,'LV4 U01 field drift');
  if(operation.beforePresent===false)delete row[operation.field];else row[operation.field]=structuredClone(operation.before);
 }
-function reverseAppended(value:unknown,addition:AppendedRow,partial=false){
- assert.ok(Number.isInteger(addition.index)&&addition.index>=0&&Object.hasOwn(addition.row,addition.key),'LV4 appended row specification drift');
- const matches=find(value,{[addition.key]:addition.row[addition.key]});if(partial&&!matches.length)return;
- assert.equal(matches.length,1,'LV4 appended row identity drift');assert.ok(Array.isArray(value),'LV4 appended row container drift');
- const index=value.indexOf(matches[0]);assert.ok(index>=0,'LV4 appended row container drift');
- if(!partial){assert.equal(index,addition.index,'LV4 appended row position drift');if(!addition.inserted)assert.equal(value.length,addition.index+1,'LV4 appended row count drift');}
- assert.deepEqual(matches[0],addition.row,'LV4 appended row drift');value.splice(index,1);
+// A projection can remove hundreds of rows from the same dataset. Reuse the
+// index only for consecutive removals, never across field edits or calls.
+function appendedReverser(){
+ let index:{root:unknown;key:string;rows:Map<unknown,Row[]>}|undefined;
+ return (value:unknown,addition:AppendedRow,partial=false)=>{
+  assert.ok(Number.isInteger(addition.index)&&addition.index>=0&&Object.hasOwn(addition.row,addition.key),'LV4 appended row specification drift');
+  const {key,row}=addition;
+  if(!index || index.root!==value || index.key!==key){
+   const rows=new Map<unknown,Row[]>();
+   // Index every occurrence, not just the top-level rows. Nested identities
+   // and shared references must still trigger the original duplicate checks.
+   visitRows(value,entry=>{
+    const id=entry[key],bucket=rows.get(id);
+    if(bucket)bucket.push(entry);else rows.set(id,[entry]);
+   });
+   index={root:value,key,rows};
+  }
+  const {rows}=index;
+  const matches=(rows.get(row[key])??[]).filter(entry=>entry[key]===row[key]);
+  if(partial&&!matches.length)return;
+  assert.equal(matches.length,1,'LV4 appended row identity drift');assert.ok(Array.isArray(value),'LV4 appended row container drift');
+  const position=value.indexOf(matches[0]);assert.ok(position>=0,'LV4 appended row container drift');
+  if(!partial){assert.equal(position,addition.index,'LV4 appended row position drift');if(!addition.inserted)assert.equal(value.length,addition.index+1,'LV4 appended row count drift');}
+  assert.deepEqual(matches[0],addition.row,'LV4 appended row drift');value.splice(position,1);
+  // Remove the entire subtree, preserving any other occurrence of an alias.
+  visitRows(matches[0],entry=>{
+   const bucket=rows.get(entry[key])!;
+   const offset=bucket.indexOf(entry);
+   assert.ok(offset>=0,'LV4 appended row index drift');
+   bucket.splice(offset,1);
+  });
+ };
 }
 /** Authenticate and reverse this content-only successor for immutable older-release tests. */
 export function beforeLV4PublishedText(path:string,text:string):string{
@@ -314,8 +372,10 @@ function projectUncached(path:string,text:string,unit:number,inputHash?:string):
  }
  if(start>=stop)return text;
  let value=JSON.parse(text) as Row;
+ let reverseAppended=appendedReverser();
  for(const {spec}of chain.slice(start,stop)){
   for(const addition of [...(spec.appendedRows??[])].reverse())reverseAppended(addition.dataset?value[addition.dataset]:value,addition);
+  if(spec.operations.length)reverseAppended=appendedReverser();
   const matching=matchingFor(spec.operations);
   for(const op of [...spec.operations].reverse())reverse(op.dataset?value[op.dataset]:value,op,false,matching);
   if(spec.beforeMeta){if(path.endsWith('sa-pack.json'))value.meta=structuredClone(spec.beforeMeta);else value=structuredClone(spec.beforeMeta) as Row;}
@@ -329,9 +389,11 @@ export function beforeLV4Published<T>(path:string,value:T):T{
 export function beforeLV4Rows<T>(dataset:string,value:T):T{
  const path='public/data/v1/'+dataset+'.json';if(!hasLV4PublishedFile(path))return value;
  authenticate();const copy=structuredClone(value);
+ let reverseAppended=appendedReverser();
  for(const layer of layers){const spec=(layer.manifest.files as Record<string,File>)[path];
   if(spec){
    for(const addition of [...(spec.appendedRows??[])].reverse())reverseAppended(copy,addition,true);
+   if(spec.operations.length)reverseAppended=appendedReverser();
    const matching=matchingFor(spec.operations);
    for(const op of [...spec.operations].reverse())reverse(copy,op,true,matching);
   }
@@ -388,6 +450,39 @@ export function beforePluralU12Text(path:string,text:string):string{
 }
 export function beforeBritishU13Text(path:string,text:string):string{
  return beforeIncrement(path,text,66);
+}
+export function beforeAliasesU14Text(path:string,text:string):string{
+ return beforeIncrement(path,text,68);
+}
+export function beforeReuseU16Text(path:string,text:string):string{
+ return beforeIncrement(path,text,71);
+}
+export function beforeCardsU24Text(path:string,text:string):string{
+ return beforeIncrement(path,text,77);
+}
+export function beforeCardsU23Text(path:string,text:string):string{
+ return beforeIncrement(path,text,76);
+}
+export function beforeReuseU22Text(path:string,text:string):string{
+ return beforeIncrement(path,text,75);
+}
+export function beforeCardsU22Text(path:string,text:string):string{
+ return beforeIncrement(path,text,74);
+}
+export function beforeReuseU21Text(path:string,text:string):string{
+ return beforeIncrement(path,text,73);
+}
+export function beforeCardsU21Text(path:string,text:string):string{
+ return beforeIncrement(path,text,72);
+}
+export function beforeCardsU16Text(path:string,text:string):string{
+ return beforeIncrement(path,text,70);
+}
+export function beforeCardsU15Text(path:string,text:string):string{
+ return beforeIncrement(path,text,69);
+}
+export function beforeCardsU14Text(path:string,text:string):string{
+ return beforeIncrement(path,text,67);
 }
 export function beforeCardsU13Text(path:string,text:string):string{
  return beforeIncrement(path,text,65);
@@ -565,6 +660,17 @@ const relatedCards = [
  [pluralU12,pluralU12Pin],
  [cardsU13,cardsU13Pin],
  [britishU13,britishU13Pin],
+ [cardsU14,cardsU14Pin],
+ [aliasesU14,aliasesU14Pin],
+ [cardsU15,cardsU15Pin],
+ [cardsU16,cardsU16Pin],
+ [reuseU16,reuseU16Pin],
+ [cardsU21,cardsU21Pin],
+ [reuseU21,reuseU21Pin],
+ [cardsU22,cardsU22Pin],
+ [reuseU22,reuseU22Pin],
+ [cardsU23,cardsU23Pin],
+ [cardsU24,cardsU24Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -574,6 +680,16 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
+  if(layer===aliasesU14){
+   assert.deepEqual(aliasesU14.links,[
+    {sourcePage:150,learningItemId:'LI-LV4U14-V057',word:'sun stroke',wordId:'W006433'},
+    {sourcePage:159,learningItemId:'LI-LV4U14-V116',word:'groom',wordId:'W003112'},
+   ]);
+   for(const id of added)assert.ok(beforeWordIds.includes(id),'missing U14 card');
+   assert.deepEqual(afterWordIds,beforeWordIds,'U14 alias membership drift');
+   previous=afterWordIds;
+   continue;
+  }
   if(layer===britishU13){
    // The two British forms reuse cards already assigned to the US headwords.
    assert.deepEqual(britishU13.links,[
@@ -585,7 +701,13 @@ function linkLayersFor(unit:number){
    previous=afterWordIds;
    continue;
   }
-  if(layer===cardsU08){
+  if(layer===reuseU22){
+   assert.deepEqual(reuseU22.links,[
+    {sourcePage:245,learningItemId:'LI-LV4U22-V118',word:'roach',wordId:'W001172'},
+    {sourcePage:245,learningItemId:'LI-LV4U22-V119',word:'cockroach',wordId:'W001172'},
+   ]);
+   assert.equal(added.size,1,'unexpected shared U22 link');
+  }else if(layer===cardsU08){
    // Two spellings on p. 87 share one existing card and one practice slot.
    assert.deepEqual(cardsU08.links.filter(link=>link.wordId==='W002017'),[
     {sourcePage:87,learningItemId:'LI-LV4U08-V103',word:'advisor',wordId:'W002017'},
@@ -616,6 +738,24 @@ export function beforePluralU12PracticeIds(unit:number,ids:readonly string[]):st
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
 }
+export function beforeReuseU16PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(reuseU16)),reuseU16Pin,'U16 reuse proof drift');
+ const {beforeWordIds,afterWordIds}=reuseU16.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeReuseU21PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(reuseU21)),reuseU21Pin,'U21 reuse proof drift');
+ const {beforeWordIds,afterWordIds}=reuseU21.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforeReuseU22PracticeIds(ids:readonly string[]):string[]{
+ assert.equal(hash(JSON.stringify(reuseU22)),reuseU22Pin,'U22 reuse proof drift');
+ const {beforeWordIds,afterWordIds}=reuseU22.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
 export function beforeRelatedCardsPracticeIds(unit:number,ids:readonly string[]):string[]{
  for(const [layer] of linkLayersFor(unit).reverse()){
   if(!relatedCards.some(([card])=>card===layer))continue;
@@ -636,7 +776,15 @@ export function beforeRelatedPracticeIds(unit:number,ids:readonly string[]):stri
 }
 export function beforeSharedU21PracticeIds(unit:number,ids:readonly string[]):string[]{
  const entries=linkLayersFor(unit);
- if(entries.length){
+ if(unit===21 || unit===22 || unit===23){
+  // These units had published batches before their related cards.
+  const predecessor=unit===21?page228:unit===22?disgustingU22:headwordsU23;
+  assert.deepEqual(entries[0][0].practiceProjection.beforeWordIds,predecessor.practiceProjection.afterWordIds,'LV4 related card predecessor drift');
+  for(const [layer] of entries.slice().reverse()){
+   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
+   if(JSON.stringify(ids)===JSON.stringify(afterWordIds))ids=beforeWordIds;
+  }
+ }else if(entries.length){
   const baseline=entries[0][0].practiceProjection.beforeWordIds;
   if(JSON.stringify(ids)===JSON.stringify(baseline))return [...baseline];
   // A prior release may already have removed one or more later link batches.
@@ -978,15 +1126,16 @@ function decemberMappingExpectedSourceRows<T extends {word:string;sourcePage:num
  const result=rows.map(row=>{const matches=mappings.filter(m=>m.before.displayWord===row.word&&m.before.sourcePage===row.sourcePage);assert.ok(matches.length<=1,'ambiguous mapping');if(!matches.length)return row;const m=matches[0];assert.equal(row.officialWordId,m.before.officialWordId,'mapping source baseline drift');used++;return {...row,officialWordId:m.after.officialWordId};});
  assert.equal(used,mappings.length,'mapping source coverage drift');
  const entries=linkLayersFor(unit);
- if(entries.length)return entries.reduce((rows,[layer])=>applySourceLinks(rows,layer.links),result);
- if(unit!==23)return result;
+ const applyLayers=(base:T[])=>entries.reduce((rows,[layer])=>applySourceLinks(rows,layer.links),base);
+ if(unit!==23)return applyLayers(result);
+ // U23 published avenge and the two headwords before any related cards.
  assert.equal(hash(JSON.stringify(avengeU23)),avengeU23Pin,'U23 mapping proof drift');
  const matches=result.filter(row=>row.word==='avenge'&&row.sourcePage===248);
  assert.equal(matches.length,1,'U23 source identity drift');
  assert.equal(matches[0].officialWordId,null,'U23 source mapping drift');
  const prior=result.map(row=>row===matches[0]?{...row,officialWordId:avengeU23.wordId}:row);
  assert.equal(hash(JSON.stringify(headwordsU23)),headwordsU23Pin,'U23 headwords proof drift');
- return applySourceLinks(prior,headwordsU23.links);
+ return applyLayers(applySourceLinks(prior,headwordsU23.links));
 }
 function applySourceLinks<T extends {word:string;sourcePage:number;officialWordId:string|null}>(
  rows:T[],links:readonly {word:string;sourcePage:number;wordId:string}[]
@@ -1001,7 +1150,7 @@ function applySourceLinks<T extends {word:string;sourcePage:number;officialWordI
 function decemberMappingExpectedPracticeCount(unit:number,baseline:number):number{
  assert.equal(hash(JSON.stringify(decemberMapping)),'ed6465294d4190e9426c1867ba7ce014001fa1dec09cc2086664be79623cb3d7','LV4 mapping proof drift');
  const p=decemberMapping.practiceProjection.find(row=>row.unit===unit);assert.ok(p,'unregistered LV4 unit');assert.equal(p.beforeWordIds.length,baseline,'mapping practice baseline drift');
- const latest=unit===21?page228:unit===22?disgustingU22:unit===23?headwordsU23:linkLayersFor(unit).at(-1)?.[0];
+ const latest=linkLayersFor(unit).at(-1)?.[0];
  if(!latest)return p.afterWordIds.length;
  const ids=latest.practiceProjection.afterWordIds;
  assert.deepEqual(beforeSharedU21PracticeIds(unit,ids),p.afterWordIds,'LV4 practice baseline drift');

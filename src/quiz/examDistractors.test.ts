@@ -20,6 +20,7 @@ import unit15 from "../../scripts/sources/LV4Unit15.json";
 import unit16 from "../../scripts/sources/LV4Unit16.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit22 from "../../scripts/sources/LV4Unit22.json";
+import unit24 from "../../scripts/sources/LV4Unit24.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
@@ -226,6 +227,16 @@ describe("dictionary choices with two different shared senses", () => {
         { ...word("W006382", "amicable", "LV4"), meaningZh: "親切的" },
       ],
     [
+      { ...word("W003151", "clarify", "LV4"), meaningZh: "澄清；闡明；使明晰" },
+      { ...word("W006437", "clarification", "LV4"), meaningZh: "澄清；說明" },
+      { ...word("W000285", "explain", "LV1"), meaningZh: "解釋；說明" },
+    ],
+    [
+      { ...word("W006457", "restless", "LV4"), meaningZh: "坐不住的；坐立不安的；得不到休息的" },
+      { ...word("W006466", "edgy", "LV4"), meaningZh: "坐立不安的；急躁的" },
+      { ...word("W005483", "irritable", "LV6"), meaningZh: "易怒的；急躁的；應激性的；過敏的" },
+    ],
+    [
       { ...word("W006202", "estimation", "LV4"), meaningZh: "評價；預算" },
       { ...word("W003367", "estimate", "LV4"), meaningZh: "估計；判斷；評價" },
       { ...word("W001482", "judgment/judgement", "LV2"), wordVariants: ["judgment", "judgement"], meaningZh: "裁判；宣告；判決書；判斷；審判" },
@@ -374,8 +385,23 @@ describe("LV4 U05 ambiguous dictionary choices", () => {
     ["eventually", "最後", "finally", "最後；終於"],
     ["consequently", "因此；所以", "hence", "因此；從此"],
     ["consequently", "因此；所以", "thereby", "因此"],
+    ["therefore", "因此；所以", "thus", "如此；因此；到如此程度"],
+    ["consequently", "因此；所以", "thus", "如此；因此；到如此程度"],
+    ["thereby", "因此", "accordingly", "相應地；因此；於是"],
+    ["thus", "如此；因此；到如此程度", "accordingly", "相應地；因此；於是"],
+    ["inadequate", "不適當的", "naughty", "頑皮的；沒規矩的；不適當的；下流的"],
   ];
   const alternatives = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
+
+  it("keeps narrow readings that do not share the conflicting sense", () => {
+    const therefore = { ...word("W001901", "therefore"), meaningZh: "因此；所以" };
+    const thus = { ...word("W001907", "thus"), meaningZh: "如此" };
+    const accordingly = { ...word("W005021", "accordingly"), meaningZh: "相應地" };
+    const inadequate = { ...word("W006198", "inadequate"), meaningZh: "不適當的" };
+    const naughty = { ...word("W001569", "naughty"), meaningZh: "頑皮的" };
+    expect(pickDistractors(therefore, [thus, accordingly])).toHaveLength(2);
+    expect(pickDistractors(inadequate, [naughty])).toEqual([naughty]);
+  });
 
   it("pins the textbook readings independently of the dictionary display labels", () => {
     const terms = [...unit5.headwords, ...unit5.related].filter(r =>
@@ -478,10 +504,144 @@ describe("LV4 related choices", () => {
     ["earphone", "耳機；聽筒", "headphone(s)", "戴在頭上的收話器；耳機；頭載數話器；聽筒；頭戴式受話器（headphone的複數形式）", "頭戴式受話器"],
     ["earphone", "耳機；聽筒", "telephone/phone", "電話；電話機；打電話；受話器；耳機", "打電話"],
     ["lifesaver", "救生員", "lifeguard", "衛兵；禁衛軍；救生員", "衛兵"],
+    ["limited", "有限的", "finite", "有限的；有窮的；限定的；有限物", "有窮的"],
+    ["overstate", "過於誇大", "exaggerate", "誇大；誇張", "誇張"],
+    ["overstate", "過於誇大", "magnify", "放大；擴大；讚美；誇大", "放大"],
+    ["kindness", "仁慈", "mercy", "仁慈；寬恕；慈悲；憐憫", "寬恕"],
+    ["heartless", "無情的", "rocky", "岩石的；多石的；像岩石的；無情的；艱難的；不順利的", "岩石的"],
+    ["heartless", "無情的", "relentless", "無情的；冷酷的；殘酷的", "冷酷的"],
+    ["heartless", "無情的", "ruthless", "無情的；殘忍的；毫不留情的；徹底的", "殘忍的"],
+    ["hindrance", "障礙", "rub", "摩擦；困難；障礙；磨損處", "摩擦"],
+    ["hindrance", "障礙", "dam", "水壩；障礙；控制；築壩", "水壩"],
+    ["hindrance", "障礙", "barrier", "障礙；柵欄；勢壘；阻片", "柵欄"],
+    ["hindrance", "障礙", "obstacle", "障礙；妨害物；阻礙", "妨害物"],
+    ["hindrance", "障礙", "handicap", "障礙；困難；不利條件；加障礙於", "不利條件"],
+    ["hindrance", "障礙", "hedge", "樹籬；障礙；套頭交易；用樹籬圍", "樹籬"],
+    ["hindrance", "障礙", "hurdle", "障礙；跳欄；臨時活動籬笆；用籬笆圍", "跳欄"],
+    ["fantasize", "幻想", "fancy", "想象力；幻想；喜好；想象的", "喜好"],
+    ["fantasize", "幻想", "vision", "視覺；眼光；視力；幻想", "眼光"],
+    ["fantasize", "幻想", "fantasy", "幻想；想象的產物", "想象的產物"],
+    ["fantasize", "幻想", "illusion", "幻影；錯覺；幻想", "錯覺"],
+    ["bridesmaid", "伴娘", "maid of honor", "（首席）伴娘", "首席"],
+    ["clarification", "澄清；說明", "clarify", "澄清；闡明；使明晰", "闡明"],
+    ["clarification", "澄清；說明", "clear", "清楚的；明確的；清澈的；晴朗的；清晰地；（動詞）清理；清空；澄清", "晴朗的"],
+    ["explain", "解釋；說明", "clarification", "澄清；說明", "澄清"],
+    ["explain", "解釋；說明", "say", "說；講；念；說明", "講"],
+    ["explain", "解釋；說明", "description", "描述；說明；種類；說明書(物品)", "種類"],
+    ["explain", "解釋；說明", "state", "陳述；說明；狀態；州；國家", "州"],
+    ["explain", "解釋；說明", "explanation", "解釋；說明；辯解；表明", "辯解"],
+    ["explain", "解釋；說明", "commentary", "註釋；評論；說明；評註", "評論"],
+    ["explain", "解釋；說明", "declaration", "宣告；說明；宣佈", "宣佈"],
+    ["explain", "解釋；說明", "specify", "詳列；指定；說明", "指定"],
+    ["explain", "解釋；說明", "caption", "說明；字幕；標題；加上標題", "字幕"],
+    ["explain", "解釋；說明", "illuminate", "照明；用燈裝飾；闡明；說明", "照明"],
+    ["explain", "解釋；說明", "narrate", "說故事；說明；敘述", "敘述"],
+    ["explain", "解釋；說明", "statement", "陳述；聲明；說明；（銀行等的）對帳單", "聲明"],
+    ["unlimited", "無限制的", "unconditional", "無條件的；無限制的；絕對的；無保留的", "無條件的"],
+    ["boundless", "無窮的", "infinite", "無限；神；無窮的；無限的", "無限的"],
+    ["endlessly", "不停地", "restlessly", "不安地；不停地", "不安地"],
+    ["edgy", "坐立不安的；急躁的", "restless", "坐不住的；坐立不安的；得不到休息的", "坐不住的"],
+    ["irritable", "易怒的；急躁的；應激性的；過敏的", "edgy", "坐立不安的；急躁的", "坐立不安的"],
+    ["correction", "改正", "correct", "正確的；合適的；改正；訂正", "正確的"],
+    ["correction", "改正", "cure", "治療；治癒；治療法；改正", "治療法"],
+    ["correction", "改正", "reform", "改革；改正；改造；改過", "改造"],
+    ["modification", "修改", "mend", "改進；修補；好轉；修改", "好轉"],
+    ["modification", "修改", "amend", "修改；改善；改良；改過自新", "改善"],
+    ["amendment", "修正", "revise", "校訂；修正；改樣；校正", "校正"],
+    ["amendment", "修正", "revision", "校訂；修正；修訂本；修訂版", "修訂版"],
+    ["amendment", "修正", "modify", "修正；變更；修飾；緩和", "變更"],
+    ["triumphant", "勝利的", "victor", "勝利者；勝利的", "勝利者"],
+    ["adoption", "採用；採納；收養", "adopt", "採用；正式通過；收養；接受", "接受"],
+    ["adopt", "採用；正式通過；收養；接受", "adoption", "採用；採納；收養", "採納"],
+    ["adoption", "採用；採納；收養", "introduce", "介紹；引入；採用；輸入", "引入"],
+    ["adoption", "採用；採納；收養", "introduction", "介紹；傳入；採用；初步；引言；序", "引言"],
+    ["adopt", "採用；正式通過；收養；接受", "affiliate", "使緊密聯繫；使附屬；接納；收養", "接納"],
+    ["rewarding", "有報酬的；值得的", "worth", "價值；財產；值...的；值得的", "財產"],
+    ["rewarding", "有報酬的；值得的", "worthy", "（形容詞）有價值的；可敬的；值得的；（另有名詞用法，常帶詼諧）傑出人物", "可敬的"],
+    ["categorization", "分類", "sort", "（名詞）種類；方式；品質；態度；（動詞）整理；分類", "品質"],
+    ["categorization", "分類", "category", "種類；類項；分類", "類項"],
+    ["categorization", "分類", "classification", "分類；分級；分粒", "分粒"],
+    ["categorization", "分類", "classify", "分類；歸類；分等；分級", "分等"],
+    ["categorization", "分類", "categorize", "將……分類", "歸類標記"],
+    ["fall down", "倒塌", "collapse", "崩潰；倒塌；虛脫；瓦解", "崩潰"],
+    ["man-made", "人造的", "artificial", "人造的；假的；非原地產的；人工的", "假的"],
+    ["man-made", "人造的", "synthetic", "合成物質；綜合(性)的；人造的；合成的", "合成物質"],
+    ["perspiration", "流汗；努力", "effort", "努力；成就", "成就"],
+    ["perspiration", "流汗；努力", "struggle", "（名詞）鬥爭；努力；奮鬥；掙扎；難事；（動詞）努力；奮鬥；掙扎", "掙扎"],
+    ["perspiration", "流汗；努力", "labor", "勞動；努力；工作；勞工", "勞工"],
+    ["perspiration", "流汗；努力", "strive", "努力；奮鬥；鬥爭", "鬥爭"],
+    ["perspiration", "流汗；努力", "endeavor", "努力；盡力", "盡力"],
+    ["penalize", "懲罰", "punish", "（動詞）處罰；懲罰；嚴厲對待；（相關名詞 punishment）刑罰；罰", "嚴厲對待"],
+    ["penalize", "懲罰", "discipline", "訓練；紀律；懲罰", "紀律"],
+    ["penalize", "懲罰", "punishment", "處罰；懲罰；嚴厲對待；刑罰；罰", "刑罰"],
+    ["a rubber band", "橡皮筋", "elastic", "鬆緊帶；橡皮筋；有彈性的；能伸縮的", "有彈性的"],
+    ["charming", "迷人的", "glamorous", "富有魅力的；迷人的", "富有魅力的"],
+    ["charming", "迷人的", "attractive", "吸引人的；有魅力的；有吸引力的；有迷惑力的", "吸引人的"],
+    ["charming", "迷人的", "charismatic", "有魅力的", "具領袖氣質的"],
+    ["wreckage", "殘骸", "wreck", "失事；殘骸；破壞；使失事", "失事"],
+    ["manner", "樣子；禮貌；風格；方式", "politeness", "禮貌", "有禮的行為"],
+    ["thorny", "棘手的", "awkward", "笨拙的；棘手的；不熟練的；令人尷尬的", "笨拙的"],
+    ["thorny", "棘手的", "stubborn", "頑固的；不聽話的；執拗的；棘手的", "頑固的"],
+    ["thorny", "棘手的", "tricky", "狡猾的；機敏的；棘手的；難處理的", "狡猾的"],
+    ["wording", "措詞", "phrase", "慣用語；詞組；成語；措詞；（動詞）以言語表達；措辭", "詞組"],
+    ["burglary", "盜竊", "theft", "盜竊；失竊；盜竊罪；贓物", "贓物"],
+    ["vulgar", "粗俗的；下流的", "coarse", "粗糙的；下等的；粗俗的；粗略的", "粗糙的"],
+    ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "vulgar", "粗俗的；下流的", "粗俗的"],
+    ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "nasty", "污穢的；下流的；險惡的", "險惡的"],
+    ["naughty", "頑皮的；沒規矩的；不適當的；下流的", "spicy", "香的；多香料的；辛辣的；下流的", "辛辣的"],
+    ["intuitive", "直覺的", "instinctive", "本能的；天生的；直覺的", "本能的"],
+    ["digit", "（從 0 到 9 的任何一個）數字", "figure", "數字；價格；圖形；形狀", "圖形"],
+    ["digit", "（從 0 到 9 的任何一個）數字", "number", "數；數字；數目；號碼", "號碼"],
+    ["industrious", "勤勞的", "diligent", "勤勉的；用功的", "用功的"],
+    ["industrious", "勤勞的", "assiduous", "勤奮的", "專心的"],
+    ["industrious", "勤勞的", "hardworking", "努力的", "辛苦的"],
+    ["sicken", "使噁心；使厭惡", "disgust", "厭惡；嫌惡；令人厭惡；使作嘔", "嫌惡"],
+    ["sickening", "令人作嘔的", "disgusting", "令人厭惡的（修飾事物）", "令人震驚的"],
+    ["sickening", "令人作嘔的", "sick", "（形容詞）有病的；不舒服的；噁心的；厭倦的（sick of）；（the sick，形容詞名詞化）病人", "有病的"],
+    ["sickening", "令人作嘔的", "lousy", "差勁的；糟糕的；污穢的；噁心的；生蝨的", "差勁的"],
+    ["miserly", "吝嗇的", "shabby", "衣衫襤褸的；低劣的；破舊的；吝嗇的", "破舊的"],
+    ["miserly", "吝嗇的", "stingy", "（讀音 /ˈstɪndʒi/）小氣的；吝嗇的；缺乏的；（另一讀音 /ˈstɪŋi/，非正式）有刺的（指會刺痛、能蜇人的）", "有刺的"],
+    ["miserly", "吝嗇的", "tight", "緊的；密封的；吝嗇的；嚴厲的", "密封的"],
+    ["miserly", "吝嗇的", "mean", "表示；意指；打算；對某人重要；低劣的；卑賤的；簡陋的；吝嗇的；刻薄的", "意指"],
+    ["copter", "直昇機", "helicopter", "直升機；由直升機運送；乘直升機", "運送"],
+    ["copter", "直昇機", "chopper", "直昇機（非正式說法）", "切肉刀"],
+    ["fishbowl", "（小型如碗狀的）魚缸", "aquarium", "水族館；水族箱；養魚池；水草缸；培養缸", "水族館"],
+    ["motherland", "祖國", "land", "陸地；地面；地界；地產；祖國；降落", "降落"],
+    ["motherland", "祖國", "homeland", "本國；故國；祖國；故鄉", "故鄉"],
+    ["binoculars", "雙筒望遠鏡（恆用複數）", "glasses", "眼鏡；雙筒望遠鏡；玻璃（glass的複數形式）；格拉斯", "眼鏡"],
+    ["cruiser", "遊艇", "yacht", "快艇；遊艇；駕遊艇；乘遊艇", "駕遊艇"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "crafty", "奸詐的", "精巧的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "foxy", "狡猾的", "狐狸般的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "cunning", "（形容詞）狡猾的；巧妙的；（美式）可愛的；（名詞）狡猾；狡詐", "巧妙的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "sly", "狡猾的；詭密的；俏皮的；偷偷摸摸的", "偷偷摸摸的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "subtle", "敏銳的；精細的；狡猾的；稀薄的", "稀薄的"],
+    ["tricky", "狡猾的；機敏的；棘手的；難處理的", "pretty", "漂亮的；優美的；機靈的；狡猾的；（副詞）相當地", "漂亮的"],
+    ["streak", "條紋；痕", "stripe", "斑紋；條紋；紋", "紋"],
+    ["mineworker", "礦工", "miner", "礦工；開礦機；坑道工兵", "開礦機"],
+    ["kayak", "（愛斯基摩人用的）獨木舟", "canoe", "獨木舟；輕舟；乘獨木舟；用獨木舟運", "輕舟"],
+    ["beehive", "蜂巢", "hive", "（名詞）蜂房；蜂巢；鬧區；蜜蜂羣；（動詞）進入蜂房；將蜜蜂收進蜂房；儲藏", "鬧區"],
+    ["unlawful", "不合法的", "illegal", "非法的", "違規的"],
+    ["destitute", "貧困的", "needy", "貧窮的；貧困的；生活艱苦的；極需關懷／情感支持的", "極需關懷的"],
+    ["destitute", "貧困的", "poor", "貧窮的；貧乏的；不幸的；可憐的；差的", "差的"],
+    ["distasteful", "使人不愉快的", "offensive", "令人不快的；侮辱的；攻擊性的；攻擊的；（名詞）進攻；攻勢", "進攻"],
+    ["killer", "殺手", "murderer", "兇手；殺人者；謀害者；謀殺犯", "謀害者"],
+    ["killer", "殺手", "assassin", "刺客", "暗殺者"],
+    ["sorrow", "悲傷；哀惜；不幸；懊悔", "remorse", "懊悔；自責", "自責"],
+    ["sorrow", "悲傷；哀惜；不幸；懊悔", "regret", "遺憾；後悔；悔恨；抱歉", "抱歉"],
+    ["nuisance", "令人討厭的人或事物", "pest", "令人討厭之物；有害之物；害蟲；瘟疫", "害蟲"],
+    ["nuisance", "令人討厭的人或事物", "bore", "令人討厭的人；激浪；槍膛；孔；（動詞）使厭煩；鑽孔", "鑽孔"],
+    ["nuisance", "令人討厭的人或事物", "annoyance", "煩惱；打擾；可厭之事；使人煩惱的事物", "打擾"],
+    ["nuisance", "令人討厭的人或事物", "creep", "爬；徐行；蠕動；蔓延；（名詞）令人不快的人；緩慢移動或變形", "爬"],
+    ["nourishing", "營養的", "nutritious", "滋養的；營養的；有營養的", "富含養分的"],
+    ["nourishing", "營養的", "nutrient", "營養的；滋養的；營養物；滋養物", "營養物"],
     ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
     ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
     ["repute", "名譽（不可數）", "reputation", "名譽；名聲；聲望；公認證據", "公認證據"],
+    ["troublesome", "麻煩的；令人討厭的", "annoying", "討厭的；煩人的", "煩人的"],
+    ["dependable", "可靠的；穩定的", "authentic", "可靠的；可信的；真正的；被認證的", "真正的"],
+    ["dependable", "可靠的；穩定的", "faithful", "忠實的；詳確的；可靠的；信徒", "忠實的"],
+    ["dependable", "可靠的；穩定的", "secure", "無慮的；安心的；安全的；可靠的；（動詞）獲得", "安全的"],
     ["withdrawal", "提款；撤退；收回", "withdraw", "撤回；取回；撤消；使撤退", "撤消"],
     ["withdrawal", "提款；撤退；收回", "retire", "隱居；引退；退役；退休；撤退", "引退"],
     ["withdrawal", "提款；撤退；收回", "retirement", "隱居；引退；退役；退休；撤退", "退休"],
@@ -816,6 +976,211 @@ describe("LV4 related choices", () => {
       [147, "headphones", "（掛在頭上的）耳機（恆用複數）"],
       [147, "chitchat", "閒聊"],
       [148, "lifesaver", "救生員"],
+    ]);
+  });
+
+  it("preserves the U14 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "exaggerate", "clarify", "mercy", "barrier", "obstacle", "fantasy",
+      "limited", "overstate", "clarification", "explain", "kindness", "heartless",
+      "hindrance", "fantasize", "maid of honor", "bridesmaid",
+    ]);
+    const readings = [...unit14.headwords, ...unit14.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [150, "exaggerate", "誇張；誇大"],
+      [150, "clarify", "澄清；說明"],
+      [152, "mercy", "仁慈"],
+      [157, "barrier", "障礙（物）"],
+      [157, "obstacle", "障礙"],
+      [158, "fantasy", "幻想"],
+      [149, "limited", "有限的"],
+      [150, "overstate", "過於誇大"],
+      [150, "clarification", "澄清；說明"],
+      [150, "explain", "說明"],
+      [152, "kindness", "仁慈"],
+      [152, "heartless", "無情的"],
+      [157, "obstacle", "障礙"],
+      [157, "hindrance", "障礙"],
+      [157, "barrier", "障礙"],
+      [157, "fantasize", "幻想"],
+      [159, "maid of honor", "（首席）伴娘"],
+      [159, "bridesmaid", "伴娘"],
+    ]);
+  });
+
+  it("separates the two shared senses of adopt and adoption", () => {
+    const using = { ...word("I", "introduce"), meaningZh: "介紹；引入；採用；輸入" };
+    const family = { ...word("F", "affiliate"), meaningZh: "使緊密聯繫；使附屬；接納；收養" };
+    for (const target of [
+      { ...word("A", "adopt"), meaningZh: "採用；正式通過；收養；接受" },
+      { ...word("B", "adoption"), meaningZh: "採用；採納；收養" },
+    ]) {
+      expect(pickDistractors(target, [using, family])).toEqual([]);
+      for (const peer of [using, family]) expect(pickDistractors(peer, [target])).toEqual([]);
+    }
+    expect(pickDistractors(using, [family])).toEqual([family]);
+    expect(pickDistractors(family, [using])).toEqual([using]);
+  });
+
+  it("preserves the U15 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "restless", "revise", "revision", "adopt", "unlimited", "boundless",
+      "infinite", "limitless", "restlessly", "edgy", "correct", "modify",
+      "amend", "correction", "modification", "amendment", "triumphant", "adoption",
+      "rewarding",
+    ]);
+    const readings = [...unit15.headwords, ...unit15.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [162, "restless", "坐不住的；坐立不安的；得不到休息的"],
+      [164, "revise", "修正"],
+      [164, "revision", "修訂；修正"],
+      [167, "adopt", "採用；採納；收養"],
+      [162, "unlimited", "無限制的"],
+      [162, "boundless", "無窮的"],
+      [162, "infinite", "無限的"],
+      [162, "limitless", "無限制的"],
+      [162, "restlessly", "不安地；不停地"],
+      [162, "edgy", "坐立不安的；急躁的"],
+      [164, "correct", "改正"],
+      [164, "modify", "修改"],
+      [164, "amend", "修正"],
+      [164, "correction", "改正"],
+      [164, "modification", "修改"],
+      [164, "amendment", "修正"],
+      [166, "triumphant", "勝利的"],
+      [167, "adoption", "採用；採納；收養"],
+      [169, "rewarding", "有報酬的；值得的"],
+    ]);
+  });
+
+  it("preserves the U16 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "classify", "classification", "collapse", "strive", "artificial", "elastic",
+      "categorize", "categorization", "fall down", "man-made", "perspiration", "penalize",
+      "punishment", "a rubber band", "attractive", "charming", "charismatic",
+    ]);
+    const readings = [...unit16.headwords, ...unit16.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [173, "classify", "分類；歸類"],
+      [173, "classification", "分類（不可數）；類別（可數）"],
+      [174, "collapse", "崩塌"],
+      [175, "strive", "力爭；奮鬥"],
+      [175, "artificial", "人造的；虛偽的；不真誠的"],
+      [178, "elastic", "有彈性的；橡皮筋（可數）；鬆緊帶（不可數）"],
+      [173, "categorize", "分類"],
+      [173, "categorization", "分類"],
+      [174, "fall down", "倒塌"],
+      [175, "man-made", "人造的"],
+      [175, "perspiration", "流汗；努力"],
+      [177, "penalize", "懲罰"],
+      [177, "punishment", "處罰"],
+      [178, "a rubber band", "橡皮筋"],
+      [179, "attractive", "迷人的"],
+      [179, "charming", "迷人的"],
+      [179, "charismatic", "有魅力的"],
+    ]);
+  });
+
+  it("preserves the U21 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "wreck", "courtesy", "coarse", "wreckage", "awkward", "politeness",
+      "thorny", "wording", "burglary", "vulgar", "intuitive",
+    ]);
+    const readings = [...unit21.headwords, ...unit21.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [225, "wreck", "毀壞；船難；失事的船隻／汽車／飛機（的殘骸）；車禍（事故）"],
+      [231, "courtesy", "禮貌"],
+      [233, "coarse", "粗劣的；粗鄙的"],
+      [225, "wreckage", "殘骸"],
+      [227, "awkward", "笨拙的"],
+      [231, "politeness", "禮貌"],
+      [231, "thorny", "棘手的"],
+      [232, "wording", "措詞"],
+      [233, "burglary", "盜竊"],
+      [233, "vulgar", "粗俗的；下流的"],
+      [233, "intuitive", "直覺的"],
+    ]);
+  });
+
+  it("preserves the U22 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "diligent", "disgust", "disgusting", "stingy", "helicopter", "aquarium",
+      "homeland", "digit", "industrious", "assiduous", "hardworking", "sicken",
+      "sickening", "miserly", "chopper", "copter", "whirlybird", "fishbowl",
+      "motherland", "fatherland",
+    ]);
+    const readings = [...unit22.headwords, ...unit22.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [236, "diligent", "勤勉的"],
+      [236, "disgust", "厭惡；使人厭惡；使人噁心"],
+      [237, "disgusting", "令人厭惡的（修飾事物）"],
+      [239, "stingy", "小器的"],
+      [241, "helicopter", "直昇機"],
+      [244, "aquarium", "水族館；水族箱"],
+      [244, "homeland", "祖國；故鄉"],
+      [236, "digit", "（從 0 到 9 的任何一個）數字"],
+      [236, "industrious", "勤勞的"],
+      [236, "assiduous", "勤奮的"],
+      [236, "hardworking", "努力的"],
+      [236, "sicken", "使噁心；使厭惡"],
+      [237, "sickening", "令人作嘔的"],
+      [239, "miserly", "吝嗇的"],
+      [241, "chopper", "直昇機（非正式說法）"],
+      [241, "copter", "直昇機"],
+      [241, "whirlybird", "直昇機"],
+      [244, "fishbowl", "（小型如碗狀的）魚缸"],
+      [244, "motherland", "祖國"],
+      [244, "fatherland", "祖國"],
+    ]);
+  });
+
+  it("preserves the U23 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "cunning", "stripe", "miner", "canoe", "hive", "binoculars",
+      "cruiser", "sly", "crafty", "foxy", "streak", "mineworker",
+      "kayak", "beehive",
+    ]);
+    const readings = [...unit23.headwords, ...unit23.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [251, "cunning", "狡猾的；狡猾；機靈"],
+      [254, "stripe", "條紋"],
+      [255, "miner", "礦工"],
+      [256, "canoe", "獨木舟"],
+      [256, "hive", "蜂巢"],
+      [247, "binoculars", "雙筒望遠鏡（恆用複數）"],
+      [250, "cruiser", "遊艇"],
+      [251, "sly", "狡猾的"],
+      [251, "crafty", "奸詐的"],
+      [251, "foxy", "狡猾的"],
+      [254, "streak", "條紋；痕"],
+      [255, "mineworker", "礦工"],
+      [256, "kayak", "（愛斯基摩人用的）獨木舟"],
+      [256, "beehive", "蜂巢"],
+    ]);
+  });
+
+  it("preserves the U24 source readings behind the quiz choices", () => {
+    const terms = new Set([
+      "needy", "offensive", "murderer", "pest", "nutritious", "unlawful",
+      "illegal", "poor", "destitute", "distasteful", "killer", "remorse",
+      "nuisance", "nourishing",
+    ]);
+    const readings = [...unit24.headwords, ...unit24.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [261, "needy", "非常貧窮的；極需大量關懷的"],
+      [262, "offensive", "冒犯的；無禮的；攻擊性的；進攻"],
+      [265, "murderer", "凶手"],
+      [266, "pest", "害蟲；討厭鬼"],
+      [266, "nutritious", "營養的"],
+      [259, "unlawful", "不合法的"],
+      [259, "illegal", "非法的"],
+      [261, "poor", "貧窮的"],
+      [261, "destitute", "貧困的"],
+      [262, "distasteful", "使人不愉快的"],
+      [265, "killer", "殺手"],
+      [265, "remorse", "懊悔；自責"],
+      [266, "nuisance", "令人討厭的人或事物"],
+      [266, "nourishing", "營養的"],
     ]);
   });
 
