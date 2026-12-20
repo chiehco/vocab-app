@@ -45,7 +45,8 @@ it.each(['starter','full'])('distinguishes verified current %s content from offl
 it.each([
   ['starter', 'empty'], ['full', 'empty'],
   ['starter', 'missing'], ['full', 'missing'],
-])('preserves the local %s dictionary when the incoming word count is %s', async (scope, problem) => {
+  ['starter', 'duplicate ID'], ['full', 'duplicate ID'],
+])('preserves the local %s dictionary on invalid incoming words: %s', async (scope, problem) => {
   serve(pack(scope, false));
   await ensureContentAvailable();
   const saved = await snapshot();
@@ -55,6 +56,9 @@ it.each([
   if (problem === 'empty') {
     bad.words = [];
     bad.meta.counts.words = 0;
+  } else if (problem === 'duplicate ID') {
+    bad.words.push({ ...bad.words[0] });
+    bad.meta.counts.words = bad.words.length;
   } else {
     Reflect.deleteProperty(bad.meta.counts, 'words');
   }

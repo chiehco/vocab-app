@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import source9 from '../../../scripts/sources/LV3Unit9.json';
@@ -264,6 +265,13 @@ it('uses all source-reviewed U09 siege clues after the isolated historical test 
 
 it('retains the reviewed ordinary-card forms, rare meaning and all four starter note corrections', () => {
   const historicalPack = lv3AfterUnitFile('LV3-U10', 'public/data/v1/sa-pack.json', pack);
+  // Check the complete encoding independently of the incremental row blocks.
+  const u10 = JSON.parse(readFileSync('docs/lv3-audit-20261107/U10-patches.json', 'utf8'));
+  const bytes = JSON.stringify(historicalPack) + '\n';
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(u10.derivedAfter['public/data/v1/sa-pack.json']);
+  // Even unmodified rows in a reused block must belong to the new snapshot.
+  expect(historicalPack.morphemes[0]).toEqual(pack.morphemes[0]);
+  expect(historicalPack.morphemes[0]).not.toBe(pack.morphemes[0]);
   expect(trustedVerbForms(historicalPack.words.find(w => w.wordId === 'W002345')!)).toEqual({
     base: 'freeze', past: 'froze', pastParticiple: 'frozen',
     sourceRef: 'https://www.collinsdictionary.com/dictionary/english/freeze', status: 'approved',

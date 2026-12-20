@@ -272,7 +272,9 @@ const layers=[
 export const hasLV4PublishedFile=(path:string)=>layers.some(layer=>Object.hasOwn(layer.manifest.files,path));
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 export function isLV4PublishedAfterText(path:string,text:string):boolean{
- authenticate();return layers.some(layer=>(layer.manifest.files as Record<string,File>)[path]?.afterHash===hash(text));
+ authenticate();
+ const digest=hash(text);
+ return layers.some(layer=>(layer.manifest.files as Record<string,File>)[path]?.afterHash===digest);
 }
 function authenticate(){for(const layer of layers)assert.equal(hash(JSON.stringify(layer.manifest)),layer.pin,`LV4 U${layer.unit} manifest drift`);}
 // Traverse each occurrence, including aliases, without allocating an array per
