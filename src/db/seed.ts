@@ -117,9 +117,10 @@ async function replaceChangedRows<T>(table: Table<T, string>, incoming: T[], key
   if (changed.length) await table.bulkPut(changed);
 }
 
-async function installBundle(meta: DataMeta, bundle: ContentBundle, signal?: AbortSignal): Promise<void> {
+async function installBundle(meta: DataMeta, bundle: ContentBundle, signal?: AbortSignal, onInstall?: () => void): Promise<void> {
   signal?.throwIfAborted();
   validateBundle(meta, bundle);
+  onInstall?.();
   await contentDb.transaction(
     "rw",
     [
@@ -161,16 +162,16 @@ async function installBundle(meta: DataMeta, bundle: ContentBundle, signal?: Abo
  * 讓首頁先可用：已有本機資料就立刻返回；空庫優先安裝單檔 S+A 啟動包。
  * 舊版部署若還沒有啟動包，會退回原本的完整資料安裝流程。
  */
-export async function ensureContentAvailable(signal?: AbortSignal): Promise<void> {
+export async function ensureContentAvailable(signal?: AbortSignal, onInstall?: () => void): Promise<void> {
   signal?.throwIfAborted();
   if (await hasUsableLocalContent()) return;
   try {
     const pack = await fetchJson<BootstrapBundle>("sa-pack.json", false, signal);
     const { meta, ...bundle } = pack;
-    await installBundle(meta, bundle, signal);
+    await installBundle(meta, bundle, signal, onInstall);
   } catch {
     signal?.throwIfAborted();
-    await seedContentIfNeeded(signal);
+    await seedContentIfNeeded(signal, onInstall);
   }
 }
 
@@ -251,7 +252,7 @@ async function downloadFullBundle(meta: DataMeta, fresh = false, signal?: AbortS
  * 啟動時檢查：bundled meta.json 的 wordsHash 與 DB 內存值不同（或 DB 是空的）
  * 就整批重灌內容資料。只動 VocabContentDB，進度資料庫完全不受影響。
  */
-export async function seedContentIfNeeded(signal?: AbortSignal): Promise<void> {
+export async function seedContentIfNeeded(signal?: AbortSignal, onInstall?: () => void): Promise<void> {
   let meta: DataMeta;
   try {
     meta = await fetchJson<DataMeta>("meta.json", false, signal);
@@ -275,5 +276,5 @@ export async function seedContentIfNeeded(signal?: AbortSignal): Promise<void> {
     if (await hasUsableLocalContent()) return;
     throw error;
   }
-  await installBundle(meta, bundle, signal);
+  await installBundle(meta, bundle, signal, onInstall);
 }

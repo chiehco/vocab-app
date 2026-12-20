@@ -133,6 +133,7 @@ function AppLayout() {
 export default function App() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [installing, setInstalling] = useState(false);
   const [startupAttempt, setStartupAttempt] = useState(0);
   const fontScale = useLiveQuery(
     () => getSetting<number>("fontScale"),
@@ -148,7 +149,10 @@ export default function App() {
     let active = true;
     let refreshTimer: number | undefined;
     const startup = new AbortController();
-    withStartupTimeout(ensureContentAvailable(startup.signal), 30_000)
+    withStartupTimeout(beginInstall => ensureContentAvailable(startup.signal, () => {
+      beginInstall();
+      if (active) setInstalling(true);
+    }), 30_000)
       .then(() => {
         if (!active) return;
         setReady(true);
@@ -177,6 +181,7 @@ export default function App() {
             onClick={() => {
               setError(null);
               setReady(false);
+              setInstalling(false);
               setStartupAttempt((attempt) => attempt + 1);
             }}
             className="mt-4 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white"
@@ -191,7 +196,9 @@ export default function App() {
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="animate-pulse text-slate-500">載入單字資料中…</p>
+        <p role="status" className="animate-pulse text-slate-500">
+          {installing ? "正在安裝字典，請保持頁面開啟…" : "載入單字資料中…"}
+        </p>
       </div>
     );
   }

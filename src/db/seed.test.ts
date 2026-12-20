@@ -142,7 +142,11 @@ it("空庫優先用單檔 S+A 啟動包，不等待八份完整資料", async ()
   data["sa-pack.json"] = bootstrapPack(data);
   serve(data, "meta.json");
 
-  await ensureContentAvailable();
+  const onInstall = vi.fn();
+  await ensureContentAvailable(undefined, onInstall);
+  expect(onInstall).toHaveBeenCalledTimes(1);
+  await ensureContentAvailable(undefined, onInstall);
+  expect(onInstall).toHaveBeenCalledTimes(1);
 
   expect((await contentDb.meta.get("current"))?.contentHash).toBe("sa:bundle");
   expect((await contentDb.words.get("W000264"))?.word).toBe("enjoy");
