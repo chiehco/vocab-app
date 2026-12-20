@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, afterEach, expect, it } from 'vitest';
 import { addDays, format } from 'date-fns';
-import { calculateDailyPlan, getDailyLearningPlan } from './dailyPlan';
+import { calculateDailyPlan, getDailyLearningPlan, reviewAllowance } from './dailyPlan';
 import { contentDb } from '../db/contentDb';
 import { progressDb, setSetting } from '../db/progressDb';
 import { buildTodayQueue } from './queue';
@@ -56,4 +56,17 @@ it('keeps automatic queue and shared plan consistent, prioritizes all due cards 
   for(const c of due.slice(0,20))await progressDb.cardStates.put({...c,dueDate:format(addDays(new Date(),6),'yyyy-MM-dd')});
   await progressDb.checkIns.put({date:today,reviewCount:20,newWordsCount:0,sessionsCount:1});
   expect((await getDailyLearningPlan(today)).remainingNew).toBe(3);
+});
+
+it('adapts only after ten scheduled recalls without skipping due cards or raising caps', () => {
+  const failed = {mode:'flashcard', grade:0, schedulingApplied:true, reviewedAt:'2026-12-20T03:00:00.000Z'} as const;
+  const history = Array(9).fill(failed);
+  expect(reviewAllowance([...history, {...failed, mode:'quiz-image'}, {...failed,schedulingApplied:false}])).toBe(20);
+  const seconds = reviewAllowance([...Array(5).fill(failed), ...Array(5).fill({...failed,grade:2})]);
+  expect(seconds).toBe(30);
+  const plan = calculateDailyPlan({...base,due:20,reviewSeconds:seconds});
+  expect(plan.remainingNew).toBe(3);
+  expect(plan.due).toBe(20);
+  expect(calculateDailyPlan({...base,cap:1,reviewSeconds:40}).remainingNew).toBe(1);
+  expect(calculateDailyPlan({...base,due:40,reviewSeconds:40}).remainingNew).toBe(0);
 });

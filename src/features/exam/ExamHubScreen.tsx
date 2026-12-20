@@ -69,7 +69,7 @@ export default function ExamHubScreen() {
               <summary>第一輪估算與計算方式</summary>
               <p>{plan.firstPassDays === null ? '目前暫停加入新字，尚無第一輪完成時間。' : plan.remaining === 0 ? '這個範圍的字都已開始學習，請繼續到期複習。' : `若每天達到一般目標，第一輪約需 ${plan.firstPassDays} 天。`}</p>
               {plan.spareDays !== null && <p>{plan.spareDays > 0 ? `第一輪後約剩 ${plan.spareDays} 天可反覆練習。` : plan.spareDays === 0 ? '第一輪將用完剩餘天數，未留後續鞏固時間。' : `第一輪預估超過剩餘天數 ${-plan.spareDays} 天，需調整每日量或優先範圍。`}</p>}
-              <p>每個新字暫以 1 分鐘、每次回想約 20 秒估算，速度因人而異。第一輪天數未計入漏學或新字暫緩；目標是在最後 28 天前先接觸完。</p>
+              <p>每個新字暫以 1 分鐘、每次回想預留 {overview.dailyPlan.reviewSeconds} 秒。依前 7 天正式複習中未通過的比例增加緩衝，未滿 10 次先用 20 秒。第一輪天數未計入漏學或新字暫緩；目標是在最後 28 天前先接觸完。</p>
               <p>答得穩的字逐步拉長間隔，忘記的字隔天再複習；考試倒數不會強迫所有熟字每日重考。</p>
               <p>功能詞保留在字卡與考古題；目前不列入獨立字義練習。多義字待按義項拆分後再納入。</p>
             </details>
