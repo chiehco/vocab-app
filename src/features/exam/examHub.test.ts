@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardState, ExamPriorityRecord, WordRecord } from "../../db/types";
-import { buildExamTaskReviewQueues } from "./examOverview";
+import { buildExamTaskReviewQueues, nextExamTask } from "./examOverview";
 import { buildExamHubProgress } from "./examHub";
 
 function priority(word: string, tier: ExamPriorityRecord["priorityTier"]): ExamPriorityRecord {
@@ -49,4 +49,11 @@ it("keeps today's new words in confirmation, even when older S+A work is due", (
   expect(queues.due.map(item => item.wordRecord.word)).toEqual(["alpha"]);
   expect(queues.confirm.map(item => item.wordRecord.word)).toEqual(["bravo"]);
   expect(queues.confirm[0]).toMatchObject({ isNew: false, isPractice: true });
+});
+
+it("uses the same scoped task and count for every exam entry", () => {
+  expect(nextExamTask({ due: 2, new: 3, confirm: 1 })?.to).toBe("/review?task=due");
+  expect(nextExamTask({ due: 0, new: 3, confirm: 1 })?.to).toBe("/wordbeast?task=new");
+  expect(nextExamTask({ due: 0, new: 0, confirm: 1 })?.to).toBe("/review?task=confirm");
+  expect(nextExamTask({ due: 0, new: 0, confirm: 0 })).toBeUndefined();
 });

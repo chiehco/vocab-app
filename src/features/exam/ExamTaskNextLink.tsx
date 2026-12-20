@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router-dom";
 import { useToday } from "../../hooks/useToday";
-import { examTaskSteps, getExamOverview } from "./examOverview";
+import { nextExamTask, getExamOverview } from "./examOverview";
 
 export default function ExamTaskNextLink({ className }: { className?: string }) {
   const today = useToday();
@@ -13,7 +13,7 @@ export default function ExamTaskNextLink({ className }: { className?: string }) 
     }
   }, [today]);
   if (task === undefined) return <p role="status">正在整理下一步…</p>;
-  const next = task && examTaskSteps.find(step => task[step.key] > 0);
+  const next = task && nextExamTask(task);
   return <Link className={className} to={next ? next.to : "/"}>
     {next ? next.next : task ? "完成，返回首頁" : "返回首頁"}
   </Link>;

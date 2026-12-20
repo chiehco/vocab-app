@@ -16,6 +16,10 @@ export const examTaskSteps = [
   { key: "confirm", label: "當日再確認", start: "從再確認開始", next: "接著再確認", to: "/review?task=confirm" },
 ] as const;
 
+export function nextExamTask(task: Record<(typeof examTaskSteps)[number]["key"], number>) {
+  return examTaskSteps.find(step => task[step.key] > 0);
+}
+
 export function buildExamTaskReviewQueues(
   words: WordRecord[],
   priorities: ExamPriorityRecord[],

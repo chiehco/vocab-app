@@ -139,7 +139,11 @@
   /* The header already shows the card count; keep its duplicate summary accessible without using a text row. */
   .seal-review:not(.is-flipped) .seal-progress { min-height:2px; margin-block:6px; }
   .seal-review:not(.is-flipped) .seal-progress span { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  .seal-card.sealed .study-illustration, .seal-card.sealed .seal-card-visual { display:none; }
+  .seal-card.sealed .study-illustration { margin: 4px auto; padding: 0; }
+  .seal-card.sealed .study-illustration-image { min-height: 0; }
+  .seal-card.sealed .study-illustration img { max-height: clamp(72px, 15dvh, 96px); object-fit: contain; }
+  .seal-card.sealed .seal-card-visual { min-height: 44px; }
+  .seal-card.sealed .word-sigil { display: none; }
   .seal-card.sealed .seal-card-identity { padding:6px 12px; }
   .seal-card.sealed .seal-card-meta { padding-block:4px; }
 }

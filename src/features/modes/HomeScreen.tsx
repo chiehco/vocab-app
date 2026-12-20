@@ -5,7 +5,7 @@ import { useToday } from '../../hooks/useToday';
 import { getStudyResume } from './studyResume';
 import { getDueReviewQueue } from '../../srs/dueReview';
 import { getWordBeastAsset } from '../wordbeast/wordBeastAssets';
-import { examTaskSteps, getExamDetails, getExamOverview } from '../exam/examOverview';
+import { examTaskSteps, nextExamTask, getExamDetails, getExamOverview } from '../exam/examOverview';
 import ResilientBeastImage from '../wordbeast/ResilientBeastImage';
 import './learning-home.css';
 import SitePageViews from '../../components/SitePageViews';
@@ -33,7 +33,7 @@ export default function HomeScreen() {
   const overview = data?.overview;
   const exam = data?.exam;
   const countdown = exam?.countdown;
-  const next = overview && examTaskSteps.find(step => overview.task[step.key] > 0);
+  const next = overview && nextExamTask(overview.task);
   return <div className="learning-page learning-home">
     <header className="learning-header"><Link to="/" className="learning-brand">萬詞譜</Link><Link to="/settings">設定</Link></header>
     {!data ? <p role="status">正在讀取學習進度…</p> : <>

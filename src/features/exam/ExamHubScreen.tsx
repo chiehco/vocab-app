@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router-dom";
 import { useToday } from "../../hooks/useToday";
-import { getExamDetails, getExamOverview } from "./examOverview";
+import { getExamDetails, getExamOverview, nextExamTask } from "./examOverview";
 import "./exam-hub.css";
 
 export default function ExamHubScreen() {
@@ -13,10 +13,11 @@ export default function ExamHubScreen() {
   const learned = overview?.learned ?? 0;
   const progressPct = total ? Math.round((learned / total) * 100) : 0;
   const plan = overview?.coverage;
-  const primaryRoute = (overview?.due ?? 0) > 0 ? "/review" : (overview?.task.new ?? 0) > 0 ? "/wordbeast" : "/quiz";
-  const primaryLabel = (overview?.due ?? 0) > 0
-    ? `開始高頻複習（${overview?.due} 個）`
-    : (overview?.task.new ?? 0) > 0 ? `學今天的新單字（${overview?.task.new} 個）` : "開始高頻練習";
+  const next = overview && nextExamTask(overview.task);
+  const primaryRoute = next ? next.to : "/quiz";
+  const primaryLabel = overview && next
+    ? `${next.start}（${overview.task[next.key]} 個）`
+    : "今日任務已完成，繼續高頻練習";
 
   return (
     <div className="exam-hub-page">
@@ -39,7 +40,8 @@ export default function ExamHubScreen() {
             <div><dt>今日新字</dt><dd>{overview?.task.new ?? "—"}<small>個</small></dd></div>
             <div><dt>當日再確認</dt><dd>{overview?.task.confirm ?? "—"}<small>個</small></dd></div>
           </dl>
-          <Link className="exam-primary-action" to={primaryRoute}>{primaryLabel}<span aria-hidden="true">→</span></Link>
+          {overview ? <Link className="exam-primary-action" to={primaryRoute}>{primaryLabel}<span aria-hidden="true">→</span></Link>
+          : <p role="status">正在整理今日任務…</p>}
         </section>
 
         <section className="exam-progress" aria-labelledby="exam-progress-title">
@@ -47,7 +49,7 @@ export default function ExamHubScreen() {
             <h2 id="exam-progress-title">高頻字進度</h2>
             <strong>{progressPct}<small>%</small></strong>
           </div>
-          <div className="exam-progress-track" aria-label={`已學 ${learned}／${total} 個高頻單字`}><i style={{ width: `${progressPct}%` }} /></div>
+          <div className="exam-progress-track" aria-label={`已開始 ${learned}／${total} 個高頻單字`}><i style={{ width: `${progressPct}%` }} /></div>
           <p className="exam-progress-caption">已開始 <b>{learned}</b>／{total || "—"} 個可獨立練習單字</p>
           <div className="exam-tier-lines">
             <div><span>S</span><p><b>{overview?.s.learned ?? 0}</b>／{overview?.s.total ?? "—"}</p><i style={{ width: `${overview?.s.total ? (overview.s.learned / overview.s.total) * 100 : 0}%` }} /></div>
