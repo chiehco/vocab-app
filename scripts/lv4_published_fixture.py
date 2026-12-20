@@ -16,6 +16,9 @@ LAYERS.insert(0,SHARED_U21)
 WITCH_MEANING=('docs/issue60/w1/witch-meaning-20261217.json','7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff')
 LAYERS.insert(0,WITCH_MEANING)
 
+AVENGE_U23=('docs/issue60/w1/lv4-u23-avenge.json','f435f70180e8d40221aa3af6b5c17073cd7aa26a1e3bf5154db4640dcae5a401')
+LAYERS.insert(0,AVENGE_U23)
+
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()
 def project(root,path,raw):

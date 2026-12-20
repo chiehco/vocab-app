@@ -9,8 +9,13 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+// Group verb subtypes only when ranking choices. Keep the printed POS on the card.
+function choicePos(pos: string): string {
+  return pos === "vt." || pos === "vi." ? "v." : pos;
+}
+
 function posOverlaps(a: WordRecord, b: WordRecord): boolean {
-  return a.posAll.some((p) => b.posAll.includes(p));
+  return a.posAll.some(p => b.posAll.some(q => choicePos(p) === choicePos(q)));
 }
 
 function levelNum(level: string): number {
@@ -26,16 +31,60 @@ function optionKey(value: string): string {
 
 // Only these complete labels conflict in a choice set. Keep the displayed senses intact.
 const conflictingLabels = new Map([
+  // U01 pp. 1–2 and 8–9 pair these meanings, including info and information.
+  [optionKey("能生產的；有生產價值的；多產的；產出性的；富有成效的"), optionKey("多產的")],
+  [optionKey("有說服力的；勸誘的；勸導性的"), optionKey("使人信服的")],
+  [optionKey("節儉的；經濟的；合算的；節約的"), optionKey("節省的")],
+  [optionKey("經濟；理財；節約；整體"), optionKey("節儉")],
+  [optionKey("消息；知識；通知；情報"), optionKey("information 的縮寫：消息；資料")],
+  // U02: the dictionary shows shared translations even where the book uses narrower senses.
+  [optionKey("名聲；宣傳；公開場合；廣告"), optionKey("廣告")],
+  [optionKey("文學；文藝；著作；廣告"), optionKey("廣告")],
+  [optionKey("覺察到；遵守；注意到；慶祝"), optionKey("遵守；慶祝")],
+  [optionKey("組成；存在於；一致"), optionKey("一致")],
+  // U02 pp. 17–18, 21 also pair these forms in the textbook.
+  [optionKey("保證；把握；信心；保險"), optionKey("自信")],
+  [optionKey("代理商；政府代表；動原；媒介"), optionKey("經紀人；掮客")],
+  [optionKey("偶然的；臨時的；特殊場合的"), optionKey("不常的")],
+  // U03 pp. 24, 27–28 and 31. Match the displayed labels, including both printed triples.
+  [optionKey("緊張；不安；拉緊；張力"), optionKey("緊張")],
+  [optionKey("不平常的；值得注意的；顯著的"), optionKey("非凡的")],
+  [optionKey("然而；雖然如此"), optionKey("但是")],
+  [optionKey("然而；無論如何；究竟怎樣；可是"), optionKey("但是")],
+  [optionKey("誤解；誤會"), optionKey("誤會")],
+  [optionKey("每年的；一年一度的；一年一次；每年"), optionKey("每年")],
+  [optionKey("年刊；年報；每年的；一年一次的"), optionKey("每年")],
+  [optionKey("意外的；偶然的；非主要的；附屬的"), optionKey("意料不到的")],
+  // U04 pp. 34, 36, 38 and 42. Each set uses the full labels shown in a quiz.
+  [optionKey("本質上；基本上"), optionKey("基本上")],
+  [optionKey("熟練的；巧妙的"), optionKey("熟練的")],
+  [optionKey("精通的"), optionKey("熟練的")],
+  [optionKey("熟練（於某種才藝）的；有造詣的"), optionKey("熟練的")],
+  [optionKey("哲學家；哲人；思想開創人；達觀的人"), optionKey("思想家")],
+  [optionKey("分配；指派；賦值；功課；任務"), optionKey("課堂作業")],
+  [optionKey("（名詞）部長；牧師；公使；（另有動詞用法）服侍"), optionKey("牧師")],
   // U05 pp. 45–50. These full dictionary labels share the same first translation.
   [optionKey("因此；所以"), optionKey("因此")],
   [optionKey("因此；從此"), optionKey("因此")],
   [optionKey("最後；終於"), optionKey("最後")],
   [optionKey("不適當的；不妥當的"), optionKey("不適當的")],
+  // U07 pp. 67–68 explicitly pairs contented with satisfied.
+  [optionKey("感到滿足的"), optionKey("滿足的")],
+  // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
+  [optionKey("絕對；非常"), optionKey("絕對地")],
+  // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
+  [optionKey("連續的；繼續的；連續不斷的"), optionKey("持續不斷的；繼續的；連續的")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
+  // U14 p. 150 gives both verbs 吹牛. U16 pp. 178–179 uses both as headwords.
+  [optionKey("吹牛；自誇；誇口說；自恃有"), optionKey("吹牛")],
+  // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.
+  [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
+  // U23 p. 248: avenge and revenge both allow 報仇.
+  [optionKey("報仇；復仇；報復"), optionKey("報仇")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
   [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
 ]);

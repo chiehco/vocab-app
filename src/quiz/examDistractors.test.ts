@@ -2,8 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 import type { RelationRecord, WordRecord } from "../db/types";
 import { pickDistractors } from "./distractors";
 import { buildChoiceQuestion, pickExamDistractors } from "./examDistractors";
+import unit1 from "../../scripts/sources/LV4Unit1.json";
+import unit2 from "../../scripts/sources/LV4Unit2.json";
+import unit3 from "../../scripts/sources/LV4Unit3.json";
+import unit4 from "../../scripts/sources/LV4Unit4.json";
 import unit5 from "../../scripts/sources/LV4Unit5.json";
+import unit7 from "../../scripts/sources/LV4Unit7.json";
+import unit8 from "../../scripts/sources/LV4Unit8.json";
+import unit9 from "../../scripts/sources/LV4Unit9.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
+import unit12 from "../../scripts/sources/LV4Unit12.json";
+import unit14 from "../../scripts/sources/LV4Unit14.json";
+import unit15 from "../../scripts/sources/LV4Unit15.json";
+import unit16 from "../../scripts/sources/LV4Unit16.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
@@ -40,6 +51,73 @@ function relation(wordValue: string, relatedWord: string): RelationRecord {
     status: "draft",
   };
 }
+
+describe("LV4 U23 verb choices", () => {
+  const verb = (id: string, value: string, pos = "v.") => ({
+    ...word(id, value, "LV4"), pos, posAll: pos.split("/"),
+  });
+  const avenge = { ...verb("W006576", "avenge", "vt."), meaningZh: "報仇" };
+  const revenge = { ...verb("W003860", "revenge", "n./v."), meaningZh: "報仇；復仇；報復" };
+  const others = [verb("A", "build"), verb("B", "carry"), verb("C", "write")];
+  const noun = word("N", "handwriting", "LV4");
+
+  it("keeps the printed labels distinct from the dictionary labels", () => {
+    expect(unit23.headwords.filter(w => w.sourcePage === 248 && ["avenge", "revenge"].includes(w.word))
+      .map(w => [w.word, w.sourcePos, w.chapterMeaningsZh])).toEqual([
+      ["revenge", "n./vt.", "報復；為……報仇"],
+      ["avenge", "vt.", "報仇"],
+    ]);
+  });
+
+  it.each([avenge, verb("W006185", "submerge", "vi.")])(
+    "prefers three verbs for $word before falling back to nouns", target => {
+      // Keep the noun first if the picker falls through to the unrestricted tier.
+      const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+      try {
+        expect(pickDistractors(target, [noun, ...others])).toEqual(others);
+        expect(pickDistractors(others[0], [noun, target], 1)).toEqual([target]);
+      } finally {
+        random.mockRestore();
+      }
+    },
+  );
+
+  it("preserves both original parts of speech for a mixed noun and verb", () => {
+    const toil = verb("W006132", "toil", "n./vi.");
+    const adjective = { ...word("D", "ambitious", "LV4"), pos: "adj.", posAll: ["adj."] };
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const choices = [noun, avenge, others[0]];
+      expect(pickDistractors(toil, [adjective, ...choices])).toEqual(choices);
+      expect(toil.posAll).toEqual(["n.", "vi."]);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it.each([[avenge, revenge], [revenge, avenge]])(
+    "excludes the other answer in direction %# even when explicitly preferred", (target, peer) => {
+      const pool = [peer, ...others];
+      for (const relations of [[], [relation(target.word, peer.word)]]) {
+        expect(buildChoiceQuestion(target, pool.slice(0, 3), relations)).toBeNull();
+        const question = buildChoiceQuestion(target, pool, relations);
+        expect(question?.options).toHaveLength(4);
+        expect(question?.options).not.toContain(peer);
+        expect(question?.options.every(w => w.posAll.includes("v.") || w === target)).toBe(true);
+      }
+    },
+  );
+
+  it("also keeps avenge and revenge apart as alternatives to a third word", () => {
+    const target = others[0];
+    const pool = [avenge, revenge, ...others.slice(1)];
+    const preferred = [avenge, revenge].map(w => relation(target.word, w.word));
+    const picked = pickExamDistractors(target, pool, preferred);
+    expect(picked).toHaveLength(3);
+    expect(picked).toContain(avenge);
+    expect(picked).not.toContain(revenge);
+  });
+});
 
 describe("LV4 U21 page 228 equivalent translations", () => {
   const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
@@ -157,11 +235,196 @@ describe("LV4 U05 ambiguous dictionary choices", () => {
   });
 });
 
-describe("LV4 U10 adjective choices", () => {
+describe("LV4 related choices", () => {
   const pairs = [
-    ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的"],
-    ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的"],
+    ["complicated", "複雜的", "complex", "綜合體；情結；絡合物；複雜的", "綜合體"],
+    ["dependable", "可靠的；穩定的", "reliable", "可靠的；可信賴的；確實的", "確實的"],
+    ["basically", "基本上", "essentially", "本質上；基本上", "本質上"],
+    ["adept", "熟練的", "skillful", "熟練的；巧妙的", "巧妙的"],
+    ["adept", "熟練的", "proficient", "精通的", "熟悉的"],
+    ["adept", "熟練的", "accomplished", "熟練（於某種才藝）的；有造詣的", "達成的"],
+    ["thinker", "思想家", "philosopher", "哲學家；哲人；思想開創人；達觀的人", "達觀的人"],
+    ["schoolwork", "課堂作業", "assignment", "分配；指派；賦值；功課；任務", "賦值"],
+    ["pastor", "牧師", "minister", "（名詞）部長；牧師；公使；（另有動詞用法）服侍", "部長"],
+    ["nervousness", "緊張", "tension", "緊張；不安；拉緊；張力", "張力"],
+    ["unusual", "非凡的", "remarkable", "不平常的；值得注意的；顯著的", "顯著的"],
+    ["nonetheless", "但是", "nevertheless", "然而；雖然如此", "然而"],
+    ["nonetheless", "但是", "however", "然而；無論如何；究竟怎樣；可是", "無論如何"],
+    ["misunderstanding", "誤會", "misunderstand", "誤解；誤會", "誤解"],
+    ["annually", "每年", "yearly", "每年的；一年一度的；一年一次；每年", "一年一度的"],
+    ["annually", "每年", "annual", "年刊；年報；每年的；一年一次的", "年刊"],
+    ["unexpected", "意料不到的", "accidental", "意外的；偶然的；非主要的；附屬的", "附屬的"],
+    ["advertising", "廣告", "publicity", "名聲；宣傳；公開場合；廣告", "名聲"],
+    ["advertising", "廣告", "literature", "文學；文藝；著作；廣告", "文學"],
+    ["observance", "遵守；慶祝", "observe", "覺察到；遵守；注意到；慶祝", "覺察到"],
+    ["consistency", "一致", "consist", "組成；存在於；一致", "組成"],
+    ["self-confidence", "自信", "assurance", "保證；把握；信心；保險", "保險"],
+    ["broker", "經紀人；掮客", "agent", "代理商；政府代表；動原；媒介", "政府代表"],
+    ["irregular", "不常的", "occasional", "偶然的；臨時的；特殊場合的", "特殊場合的"],
+    ["prolific", "多產的", "productive", "能生產的；有生產價值的；多產的；產出性的；富有成效的", "富有成效的"],
+    ["convincing", "使人信服的", "persuasive", "有說服力的；勸誘的；勸導性的", "勸誘的"],
+    ["frugal", "節省的", "economical", "節儉的；經濟的；合算的；節約的", "合算的"],
+    ["frugality", "節儉", "economy", "經濟；理財；節約；整體", "經濟"],
+    ["info", "information 的縮寫：消息；資料", "information", "消息；知識；通知；情報", "知識"],
+    ["satisfied", "滿足的", "contented", "感到滿足的", "不滿意的"],
+    ["absolutely", "絕對地", "definitely", "絕對；非常", "非常"],
+    ["continuous", "連續的；繼續的；連續不斷的", "continual", "持續不斷的；繼續的；連續的", "頻頻的"],
+    ["brag", "吹牛", "boast", "吹牛；自誇；誇口說；自恃有", "自恃有"],
+    ["repetitive", "（工作、動作等以乏味方式）重複的", "repeated", "重複的；屢次的", "屢次的"],
   ];
+
+  it("keeps the U04 printed synonym sets separate from the full dictionary labels", () => {
+    const terms = ["basically", "fundamentally", "skillful", "adept", "proficient", "thinker", "schoolwork", "pastor"];
+    expect(unit4.related.filter(r => terms.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [34, "essentially", "basically", "基本上"],
+      [34, "essentially", "fundamentally", "基本上"],
+      [34, "accomplished", "skillful", "熟練的"],
+      [34, "accomplished", "adept", "熟練的"],
+      [34, "accomplished", "proficient", "精通的"],
+      [36, "philosopher", "thinker", "思想家"],
+      [38, "assignment", "schoolwork", "課堂作業"],
+      [42, "minister", "pastor", "牧師"],
+    ]);
+    const heads = ["essentially", "accomplished", "philosopher", "assign", "assignment", "minister"];
+    expect(unit4.headwords.filter(r => heads.includes(r.word))
+      .map(r => [r.word, r.chapterMeaningsZh])).toEqual([
+      ["essentially", "本質上；基本上"],
+      ["accomplished", "熟練（於某種才藝）的；有造詣的"],
+      ["philosopher", "哲學家；哲人"],
+      ["assign", "分配；指派"],
+      ["assignment", "任命；派定的工作；指定作業或功課"],
+      ["minister", "部長；牧師"],
+    ]);
+  });
+
+  it("cannot form four options from the U04 skill adjectives and two unrelated labels", () => {
+    const pool = [
+      ["skillful", "熟練的；巧妙的"], ["adept", "熟練的"], ["proficient", "精通的"],
+      ["accomplished", "熟練（於某種才藝）的；有造詣的"],
+    ].map(([value, meaningZh]) => ({ ...word(value, value), meaningZh }));
+    for (const target of pool) {
+      const peers = pool.filter(r => r !== target);
+      const preferred = peers.map(peer => relation(target.word, peer.word));
+      expect(buildChoiceQuestion(target, [...peers, word("A", "safe"), word("B", "quick")], preferred)).toBeNull();
+    }
+  });
+
+  it("checks the printed U03 related terms separately from the dictionary labels", () => {
+    const related = ["nervousness", "unusual", "nonetheless", "however", "misunderstanding", "annually", "yearly", "unexpected"];
+    expect(unit3.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [24, "tension", "nervousness", "緊張"],
+      [27, "remarkable", "unusual", "非凡的"],
+      [28, "nevertheless", "nonetheless", "但是"],
+      [28, "nevertheless", "however", "然而"],
+      [28, "misunderstand", "misunderstanding", "誤會"],
+      [28, "annual", "annually", "每年"],
+      [28, "annual", "yearly", "一年一度的；每年"],
+      [31, "accidental", "unexpected", "意料不到的"],
+    ]);
+    const heads = ["tension", "remarkable", "nevertheless", "misunderstand", "annual", "accidental"];
+    expect(unit3.headwords.filter(r => heads.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [24, "tension", "緊張"],
+      [27, "remarkable", "了不起的；非凡的"],
+      [28, "nevertheless", "然而"],
+      [28, "misunderstand", "誤會；誤解"],
+      [28, "annual", "每年的；年度的；一年的"],
+      [31, "accidental", "意外的；突發的"],
+    ]);
+  });
+
+  it("traces the U02 related entries without replacing narrower textbook readings with dictionary labels", () => {
+    const related = ["observance", "advertising", "consistency", "self-confidence", "broker", "irregular"];
+    expect(unit2.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [11, "observation", "observance", "遵守；慶祝"],
+      [15, "publicity", "advertising", "廣告"],
+      [16, "consistent", "consistency", "一致"],
+      [17, "assurance", "self-confidence", "自信"],
+      [18, "agent", "broker", "經紀人；掮客"],
+      [21, "occasional", "irregular", "不常的"],
+    ]);
+    expect(unit2.related.find(r => r.word === "observe")).toMatchObject({
+      sourcePage: 11, parentWord: "observation", chapterMeaningsZh: "觀察；遵守",
+    });
+    const headwords = ["publicity", "literature", "consist", "assurance", "agent", "occasional"];
+    expect(unit2.headwords.filter(r => headwords.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [15, "publicity", "名氣；（公眾的）關注；宣傳"],
+      [15, "literature", "文學（不可數）；文獻"],
+      [16, "consist", "由……組成（與介詞 of 並用）；在於……（與介詞 in 並用）"],
+      [17, "assurance", "保證；自信；把握；胸有成竹"],
+      [18, "agent", "代理商；經紀人"],
+      [21, "occasional", "偶爾的"],
+    ]);
+  });
+
+  it("anchors U01 overlaps to the printed related entries, including the abbreviation", () => {
+    const pairs = ["info", "frugality", "frugal", "prolific", "convincing"];
+    expect(unit1.related.filter(r => pairs.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [1, "information", "info", "information 的縮寫：消息；資料"],
+      [2, "economy", "frugality", "節儉"],
+      [2, "economical", "frugal", "節省的"],
+      [8, "productive", "prolific", "多產的"],
+      [9, "persuasive", "convincing", "使人信服的"],
+    ]);
+  });
+
+  it("retains the related U07 adjective and its separate headword synonym", () => {
+    expect(unit7.related.find(r => r.word === "satisfied")).toMatchObject({
+      sourcePage: 67, parentWord: "content", sourcePos: "adj.", chapterMeaningsZh: "滿足的",
+    });
+    expect(unit7.headwords.find(r => r.word === "contented")).toMatchObject({
+      sourcePage: 68, sourcePos: "adj.", chapterMeaningsZh: "感到滿足的",
+    });
+    expect(unit7.related.find(r => r.word === "dissatisfied")).toMatchObject({
+      sourcePage: 68, parentWord: "content", sourcePos: "adj.", chapterMeaningsZh: "不滿意的",
+    });
+  });
+
+  it("retains the shared U14 translation and the two U16 entries", () => {
+    for (const word of ["brag", "boast"]) {
+      expect(unit14.related.find(r => r.word === word && r.parentWord === "exaggerate"))
+        .toMatchObject({ sourcePage: 150, sourcePos: "vi.", chapterMeaningsZh: "吹牛" });
+    }
+    expect(unit16.headwords.find(r => r.word === "boast")).toMatchObject({
+      sourcePage: 178, chapterMeaningsZh: "自誇；以擁有……而自豪；引以為榮的事物",
+    });
+    expect(unit16.headwords.find(r => r.word === "brag")).toMatchObject({
+      sourcePage: 179, chapterMeaningsZh: "自誇；吹噓；吹噓說",
+    });
+  });
+
+  it("retains the narrower repetitive reading alongside repeated on U15 p. 166", () => {
+    expect(unit15.headwords.filter(r => ["repetitive", "repeated"].includes(r.word))
+      .map(r => [r.word, r.sourcePage, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      ["repetitive", 166, "adj.", "（工作、動作等以乏味方式）重複的"],
+      ["repeated", 166, "adj.", "重複的；屢次的"],
+    ]);
+  });
+
+  it("keeps the U08 adverb labels distinct from the broader U12 textbook gloss", () => {
+    expect(unit8.headwords.find(r => r.word === "definitely")).toMatchObject({
+      sourcePage: 85, sourcePos: "adv.", chapterMeaningsZh: "絕對；非常",
+    });
+    expect(unit8.related.find(r => r.word === "absolutely")).toMatchObject({
+      sourcePage: 85, parentWord: "definitely", sourcePos: "adv.", chapterMeaningsZh: "絕對地",
+    });
+    expect(unit12.headwords.find(r => r.word === "absolutely")).toMatchObject({
+      sourcePage: 127, sourcePos: "adv.", chapterMeaningsZh: "絕對地；完全地",
+    });
+  });
+
+  it("keeps the U09 interruption distinction in the textbook readings", () => {
+    expect(unit9.headwords.filter(r => ["continuous", "continual"].includes(r.word))
+      .map(r => [r.word, r.sourcePage, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      ["continuous", 91, "adj.", "連續的（一直不中斷的）"],
+      ["continual", 91, "adj.", "持續的（偶有間歇的）；頻頻的；連續的"],
+    ]);
+  });
 
   it("distinguishes the printed related adjectives from the full dictionary labels", () => {
     expect(unit10.related.filter(r => ["complicated", "dependable"].includes(r.parentWord))
@@ -171,7 +434,7 @@ describe("LV4 U10 adjective choices", () => {
     ]);
   });
 
-  it.each(pairs)("keeps %s (%s) apart from %s (%s) in both directions", (a, first, b, second) => {
+  it.each(pairs)("keeps %s (%s) apart from %s (%s) in both directions", (a, first, b, second, otherLabel) => {
     const left = { ...word("L", a), meaningZh: first };
     const right = { ...word("R", b), meaningZh: second };
     const others = [word("A", "candidate"), word("B", "bond"), word("C", "revolution")];
@@ -190,7 +453,7 @@ describe("LV4 U10 adjective choices", () => {
     }
     expect(left.meaningZh).toBe(first);
     expect(right.meaningZh).toBe(second);
-    const other = { ...right, meaningZh: b === "complex" ? "綜合體" : "確實的" };
+    const other = { ...right, meaningZh: otherLabel };
     expect(pickDistractors(left, [other])).toEqual([other]);
   });
 });
