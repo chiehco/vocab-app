@@ -34,7 +34,7 @@ describe('LV3 U4 checked text delivery', () => {
       .toEqual(source.usage.map(i => [i.label, i.sourcePage]));
     expect(new Set(unit.items.map(i => i.learningItemId)).size).toBe(183);
     expect(vocabulary.filter(i => !i.officialWordId).map(i => i.displayWord)).toEqual([
-      'awareness', 'elective', 'occasionally', 'experimentation', 'unaware', 'consciousness',
+      'awareness', 'elective', 'experimentation', 'unaware', 'consciousness',
       'replaceable', 'info', 'vulgar', 'civilized', 'editor-in-chief', 'unfamiliar',
       'explorer', 'top-notch', 'spoken', 'prawn',
     ]);
@@ -58,9 +58,9 @@ describe('LV3 U4 checked text delivery', () => {
     const group = templateGroup(unit.templateId);
     expect(validGroup(group)).toBe(true);
     expect(group.itemIds).toHaveLength(183);
-    expect(mapped).toHaveLength(106);
+    expect(mapped).toHaveLength(107);
     expect((await contentDb.words.bulkGet(mapped)).every(Boolean)).toBe(true);
-    expect(resolveGroupWords(group, await contentDb.words.toArray())).toHaveLength(106);
+    expect(resolveGroupWords(group, await contentDb.words.toArray())).toHaveLength(107);
     for (const item of vocabulary.filter(i => i.officialWordId)) {
       expect((await contentDb.words.get(item.officialWordId!))?.word).toBe(item.displayWord);
     }

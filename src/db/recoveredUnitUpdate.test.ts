@@ -69,6 +69,7 @@ it('adds exactly the 51 existing IDs while retaining every original starter payl
   const {meta: oldMeta, ...datasets} = oldPack;
   expect(Object.keys(datasets).sort()).toEqual(baseline.datasets.map(dataset => dataset.name).sort());
   const restored = beforeStarterRowAudit(datasets);
+  expect(Object.keys(restored)).toEqual(baseline.datasets.map(dataset => dataset.name));
   for (const dataset of baseline.datasets) {
     const rows = datasets[dataset.name as keyof typeof datasets] as unknown as Record<string, unknown>[];
     expect(rows).toHaveLength(dataset.count);
@@ -149,7 +150,8 @@ it('updates the published 5779-word starter to U03 coverage while retaining all 
   await expect(updateDictionaryContent()).resolves.toMatchObject({scope:'starter',status:'updated'});
   expect(await contentDb.words.count()).toBe(publishedCurrentPack.words.length);
   const ids=findUnit(3,'LV3')!.items.flatMap(i=>i.kind==='vocabulary'&&i.officialWordId?[i.officialWordId]:[]);
-  expect(ids).toHaveLength(96);
+  expect(ids).toHaveLength(116);
+  expect(ids).toEqual(expect.arrayContaining(['W006096','W006099']));
   expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
   expect(await snapshot()).toEqual(before);
 },30000);
