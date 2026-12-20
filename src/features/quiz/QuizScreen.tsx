@@ -465,7 +465,7 @@ export default function QuizScreen() {
         <RewardReceipt answerId={`answer:quiz:${sessionId.current}:${index}`} roundId={rewardRound} word={question.word} correct={fillResult==='correct'} />
         {activeNotes}
         <p>正確答案：{question.answer}</p>
-        {fillResult === "wrong" && <Correction key={index} original={fillInput} answer={question.answer} />}
+        {fillResult === "wrong" && question.answer && <Correction key={index} original={fillInput} answer={question.answer} />}
         <div className="trial-answer-example"><h4>例句</h4><p>{question.sentenceEn}</p><p>{question.sentenceZh}</p></div>
       </section>
     </div>;
