@@ -12,11 +12,14 @@ import unit7 from "../../scripts/sources/LV4Unit7.json";
 import unit8 from "../../scripts/sources/LV4Unit8.json";
 import unit9 from "../../scripts/sources/LV4Unit9.json";
 import unit10 from "../../scripts/sources/LV4Unit10.json";
+import unit11 from "../../scripts/sources/LV4Unit11.json";
 import unit12 from "../../scripts/sources/LV4Unit12.json";
+import unit13 from "../../scripts/sources/LV4Unit13.json";
 import unit14 from "../../scripts/sources/LV4Unit14.json";
 import unit15 from "../../scripts/sources/LV4Unit15.json";
 import unit16 from "../../scripts/sources/LV4Unit16.json";
 import unit21 from "../../scripts/sources/LV4Unit21.json";
+import unit22 from "../../scripts/sources/LV4Unit22.json";
 import unit23 from "../../scripts/sources/LV4Unit23.json";
 
 function word(wordId: string, value: string, level = "LV3"): WordRecord {
@@ -144,6 +147,123 @@ describe("LV4 U23 verb choices", () => {
   });
 });
 
+describe("U13 choices with overlapping senses", () => {
+  const terms = {
+    destructive: { ...word("W004290", "destructive", "LV5"), meaningZh: "毀滅性的；破壞的；有害的；毀壞的" },
+    extravagance: { ...word("W006420", "extravagance", "LV4"), meaningZh: "奢侈；浪費" },
+    extravagant: { ...word("W006421", "extravagant", "LV4"), meaningZh: "奢侈的；浪費的" },
+    harmful: { ...word("W002388", "harmful", "LV3"), meaningZh: "有害的；傷害的" },
+    lavish: { ...word("W005503", "lavish", "LV6"), meaningZh: "大方的；豐富的；浪費的；浪費" },
+    luxurious: { ...word("W003613", "luxurious", "LV4"), meaningZh: "豪華的；奢侈的；放縱的" },
+    luxury: { ...word("W003614", "luxury", "LV4"), meaningZh: "奢侈；豪華；奢侈的；豪華的" },
+    mischievous: { ...word("W005570", "mischievous", "LV6"), meaningZh: "淘氣的；有害的；惡作劇的；胡攪的" },
+    noxious: { ...word("W006410", "noxious", "LV4"), meaningZh: "有害的；有毒的" },
+    poisonous: { ...word("W003751", "poisonous", "LV4"), meaningZh: "有毒的；惡毒的；討厭的" },
+    spend: { ...word("W000818", "spend", "LV1"), meaningZh: "花費；浪費；度過；消耗" },
+    toxic: { ...word("W004923", "toxic", "LV5"), meaningZh: "有毒的；中毒的；毒物的" },
+    trifle: { ...word("W005939", "trifle", "LV6"), meaningZh: "瑣事；少量；浪費；開玩笑" },
+    waste: { ...word("W001966", "waste", "LV3"), meaningZh: "浪費；廢物；損耗；消耗" },
+  };
+  const groups: WordRecord[][] = [
+    [terms.noxious, terms.harmful, terms.destructive, terms.mischievous],
+    [terms.noxious, terms.toxic, terms.poisonous],
+    [terms.luxury, terms.luxurious, terms.extravagant],
+    [terms.extravagant, terms.extravagance, terms.lavish, terms.waste, terms.spend, terms.trifle],
+    [terms.luxury, terms.extravagance],
+  ];
+
+  it("preserves the distinct U13 readings for harm, luxury and waste", () => {
+    const labels = new Set(["noxious", "luxury", "luxurious", "lavish", "extravagance", "extravagant"]);
+    const readings = [...unit13.headwords, ...unit13.related].filter(r => labels.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [146, "luxury", "奢侈（不可數）；奢侈品（可數）"],
+      [146, "luxurious", "豪華的；奢侈的"],
+      [144, "noxious", "有害的；有毒的"],
+      [146, "extravagance", "奢侈；浪費"],
+      [146, "extravagant", "奢侈的；浪費的"],
+      [146, "lavish", "浪費的"],
+    ]);
+  });
+
+  it("blocks all directly shared labels in both directions, including preferred choices", () => {
+    const other = [word("A", "fence"), word("B", "grant"), word("C", "inspect")];
+    for (const group of groups) {
+      for (const target of group) {
+        for (const peer of group) {
+          if (target === peer) continue;
+          const preferred = [relation(target.word, peer.word)];
+          expect(pickDistractors(target, [peer])).toEqual([]);
+          expect(buildChoiceQuestion(target, [peer, ...other.slice(0, 2)], preferred)).toBeNull();
+          expect(pickExamDistractors(target, [peer, ...other], preferred)).toEqual(expect.arrayContaining(other));
+        }
+      }
+    }
+  });
+
+  it("keeps unrelated endpoints and narrower meanings available", () => {
+    const values = Object.values(terms);
+    for (const left of values) {
+      for (const right of values) {
+        if (groups.some(group => group.includes(left) && group.includes(right))) continue;
+        expect(pickDistractors(left, [right])).toEqual([right]);
+      }
+    }
+    expect(pickDistractors(terms.luxury, [{ ...terms.lavish, meaningZh: "大方的" }])).toHaveLength(1);
+    expect(pickDistractors(terms.noxious, [{ ...terms.mischievous, meaningZh: "淘氣的" }])).toHaveLength(1);
+  });
+});
+
+describe("dictionary choices with two different shared senses", () => {
+  const pairs: [WordRecord, WordRecord, WordRecord][] = [
+      [
+        { ...word("W003235", "courtesy", "LV4"), meaningZh: "禮貌；謙恭；好意；優待" },
+        { ...word("W001526", "manner", "LV2"), meaningZh: "樣子；禮貌；風格；方式" },
+        { ...word("W000455", "kind", "LV1"), meaningZh: "種類；性質；方式；親切的" },
+      ],
+      [
+        { ...word("W001526", "manner", "LV2"), meaningZh: "樣子；禮貌；風格；方式" },
+        { ...word("W000455", "kind", "LV1"), meaningZh: "種類；性質；方式；親切的" },
+        { ...word("W006382", "amicable", "LV4"), meaningZh: "親切的" },
+      ],
+    [
+      { ...word("W006202", "estimation", "LV4"), meaningZh: "評價；預算" },
+      { ...word("W003367", "estimate", "LV4"), meaningZh: "估計；判斷；評價" },
+      { ...word("W001482", "judgment/judgement", "LV2"), wordVariants: ["judgment", "judgement"], meaningZh: "裁判；宣告；判決書；判斷；審判" },
+    ],
+    [
+      { ...word("W006268", "eminent", "LV4"), meaningZh: "重要的；有影響力的" },
+      { ...word("W003780", "prominent", "LV4"), meaningZh: "卓越的；顯著的；突出的；凸出的" },
+      { ...word("W006350", "inspired", "LV4"), meaningZh: "受到啟發的；卓越的" },
+    ],
+  ];
+  const others = [word("A", "basin"), word("B", "biology"), word("C", "blend")];
+
+  for (const [left, middle, right] of pairs) {
+    it(`excludes both meanings of ${middle.word} even with preferred choices`, () => {
+      for (const end of [left, right]) {
+        for (const [target, peer] of [[middle, end], [end, middle]]) {
+          const preferred = [relation(target.word, peer.word)];
+          expect(buildChoiceQuestion(target, [peer, ...others.slice(0, 2)], preferred)).toBeNull();
+          expect(pickDistractors(target, [peer])).toEqual([]);
+          expect(pickDistractors(target, others, 3, [peer])).toEqual(expect.arrayContaining(others));
+        }
+      }
+    });
+
+    it(`keeps the unrelated choices on either side of ${middle.word}`, () => {
+      const target = word("T", "tenant");
+      for (const ends of [[left, right], [right, left]]) {
+        expect(pickDistractors(ends[0], [ends[1]])).toEqual([ends[1]]);
+        const preferred = [ends[0], middle, ends[1]];
+        const picked = pickDistractors(target, others, 3, preferred);
+        expect(picked.slice(0, 2)).toEqual(ends);
+        expect(picked).not.toContain(middle);
+        expect(pickDistractors(target, [left, right], 3, [middle])).toEqual([middle]);
+      }
+    });
+  }
+});
+
 describe("LV4 U21 page 228 equivalent translations", () => {
   const broke = { ...word("W003113", "broke", "LV4"), meaningZh: "一文不名的", pos: "adj.", posAll: ["adj."] };
   const penniless = { ...word("W006522", "penniless", "LV4"), meaningZh: "身無分文的", pos: "a.", posAll: ["a."] };
@@ -177,6 +297,40 @@ describe("LV4 U21 page 228 equivalent translations", () => {
     expect(picked).not.toContain(penniless);
     const distinct = { ...broke, meaningZh: "打破（break 的過去式）" };
     expect(pickDistractors(penniless, [distinct])).toEqual([distinct]);
+  });
+});
+
+describe("LV4 U21 and U22 dictionary choices for troublesome and disgusting", () => {
+  const troublesome = { ...word("W003975", "troublesome", "LV4"), meaningZh: "麻煩的；令人討厭的", pos: "adj.", posAll: ["adj."] };
+  const disgusting = { ...word("W006547", "disgusting", "LV4"), meaningZh: "令人厭惡的（修飾事物）", pos: "a.", posAll: ["a."] };
+  const safe = [word("A", "blind"), word("B", "bright"), word("C", "brave")];
+
+  it("keeps the narrower textbook gloss and the adjective for a person available", () => {
+    const source = unit21.headwords.find(w => w.word === "troublesome" && w.sourcePage === 231);
+    expect(source?.chapterMeaningsZh).toBe("棘手的；麻煩的");
+    expect(unit22.headwords.find(w => w.word === "disgusting" && w.sourcePage === 237)?.chapterMeaningsZh)
+      .toBe(disgusting.meaningZh);
+    const narrower = { ...troublesome, meaningZh: source!.chapterMeaningsZh };
+    const disgusted = { ...word("W006546", "disgusted", "LV4"), meaningZh: "感到厭惡的（修飾人）" };
+    expect(pickDistractors(disgusting, [narrower, disgusted])).toHaveLength(2);
+  });
+
+  it.each([[disgusting, troublesome], [troublesome, disgusting]])("avoids overlapping labels even with relation priority (%#)", (target, peer) => {
+    const preferred = [relation(target.word, peer.word)];
+    const limited = [peer, ...safe.slice(0, 2)];
+    expect(buildChoiceQuestion(target, limited)).toBeNull();
+    expect(buildChoiceQuestion(target, limited, preferred)).toBeNull();
+    expect(pickExamDistractors(target, [peer, ...safe], preferred)).toEqual(expect.arrayContaining(safe));
+    expect(pickDistractors(target, [peer, ...safe])).toEqual(expect.arrayContaining(safe));
+  });
+
+  it("replaces the second overlapping distractor for another target", () => {
+    const target = word("T", "busy");
+    const preferred = [troublesome, disgusting].map(w => relation(target.word, w.word));
+    const picked = pickExamDistractors(target, [troublesome, disgusting, ...safe], preferred);
+    expect(picked).toHaveLength(3);
+    expect(picked[0]).toBe(troublesome);
+    expect(picked).not.toContain(disgusting);
   });
 });
 
@@ -269,6 +423,98 @@ describe("LV4 related choices", () => {
     ["determination", "決心；果斷；判定；測定", "resolve", "（動詞）解決；決定；分解；使分解；（名詞）決心", "解決"],
     ["co-worker", "同事", "colleague", "同事；同僚", "同僚"],
     ["proposition", "（尤指商業上的）提議／案", "proposal", "提議；計劃；求婚；提案", "求婚"],
+    ["collaborate", "合作", "cooperate", "合作；協力；配合", "協力"],
+    ["collaborate", "合作", "collaboration", "合作；勾結；通敵賣國者；奸細", "勾結"],
+    ["handbook", "手冊；指南", "manual", "（名詞）手冊；指南；（形容詞）手的；手動的；體力的", "手動的"],
+    ["squabble", "爭吵；口角", "quarrel", "吵架；反目；怨言；方頭鑿", "反目"],
+    ["renewal", "更新", "renew", "使更新；使恢復；復興；修補", "修補"],
+    ["eminent", "重要的；有影響力的", "prominent", "卓越的；顯著的；突出的；凸出的", "凸出的"],
+    ["incidental", "附帶的", "incident", "事件；事變；小事；附帶的", "事件"],
+    ["precisely", "精確地", "exactly", "精準地；正好地", "正好地"],
+    ["certainly", "必定地", "definitely", "絕對；非常", "非常"],
+    ["consultant", "顧問；徵詢意見者；顧問醫師", "adviser/advisor", "顧問；勸告者；指導教師", "指導教師"],
+    ["secluded", "與世隔絕的", "isolated", "隔絕的；孤立的", "孤立的"],
+    ["well-being", "福祉", "welfare", "福利；安寧；幸福；福利事業", "福利事業"],
+    ["demerit", "缺點", "disadvantage", "缺點；不利；壞處", "不利"],
+    ["demerit", "缺點", "objection", "異議；反對；不喜歡；缺點", "反對"],
+    ["differently", "不同地", "otherwise", "否則；不同地；別的方式", "否則"],
+    ["troubling", "令人煩惱的", "disturbing", "令人不安的", "打擾的"],
+    ["troubling", "令人煩惱的", "worrying", "令人擔憂的", "擔心的"],
+    ["foretell", "預言", "predict", "預知；預言；預報", "預報"],
+    ["foretell", "預言", "prediction", "預言；預報；預測", "預測"],
+    ["implementation", "實施；執行", "enforcement", "強迫；執行；堅持；予以強制執行；強制", "強制"],
+    ["epoch", "時代", "era", "時代；紀元；時期", "紀元"],
+    ["dependant", "扶養親屬；眷屬（英式拼法）", "dependent", "依賴他人者；依賴的；從屬的", "依賴的"],
+    ["reasoning", "推理", "logic", "邏輯；邏輯學；推理的方法；推理", "邏輯學"],
+    ["unreasonable", "不講理的", "brutal", "殘忍的；野蠻的；不講理的", "野蠻的"],
+    ["admittance", "（常指實際或實體的）進入（非抽象的進入）", "admission", "准許進入；入場費；錄用；承認", "入場費"],
+    ["ceaseless", "不停的", "continuous", "連續的；繼續的；連續不斷的", "繼續的"],
+    ["endlessly", "不停地", "continuously", "持續不斷地", "持續地"],
+    ["eyewitness", "目擊者", "witness", "證人；目擊者；證據；證詞", "證詞"],
+    ["domineering", "跋扈的", "bossy", "跋扈的；頤指氣使的", "頤指氣使的"],
+    ["domination", "統治；支配", "dominate", "支配；佔優勢", "佔優勢"],
+    ["perpetual", "永遠的", "permanent", "永久的；不變的；固定的；持久的", "固定的"],
+    ["fortress", "要塞", "fort", "堡壘；要塞；易貨站；設要塞保衛", "易貨站"],
+    ["primeval", "原始的", "primitive", "（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家", "簡陋的"],
+    ["human being", "人類", "human", "人；人類；人類的；似人類的；人性的", "人性的"],
+    ["human being", "人類", "mankind/humankind", "人類；（mankind 另可指）男性", "男性"],
+    ["human being", "人類", "humanity", "人性；人類；博愛", "博愛"],
+    ["human being", "人類", "man", "男人；人類；人；為...配備人手", "男人"],
+    ["human being", "人類", "mortal", "生物；人類；不免一死的；人類的", "不免一死的"],
+    ["humane", "人道的", "humanitarian", "人道的；人道主義者", "人道主義者"],
+    ["sadness", "悲傷", "sorrow", "悲傷；哀惜；不幸；懊悔", "懊悔"],
+    ["faithfulness", "忠誠", "loyalty", "忠貞；忠誠；忠實；忠心", "忠貞"],
+    ["appraise", "評估", "evaluate", "評估；評價；賦值", "賦值"],
+    ["appraisal", "評估", "evaluation", "評估；估價；求值；鑑定", "求值"],
+    ["appraise", "評估", "assess", "估定；對...徵稅；評定；估計；評估", "對...徵稅"],
+    ["appraisal", "評估", "assessment", "估定；對...徵稅；評定；估計；評估", "估定"],
+    ["tiring", "累人的", "tiresome", "累人的；煩人的", "煩人的"],
+    ["tiredness", "疲勞", "fatigue", "疲乏；疲勞；使疲勞；使心智衰弱", "使心智衰弱"],
+    ["mystical", "神祕的", "mysterious", "神祕的；難解的；不可思議的", "難解的"],
+    ["mystic", "神祕的", "mysterious", "神祕的；難解的；不可思議的", "不可思議的"],
+    ["fictional", "虛構的", "mythical", "神話的；虛構的", "神話的"],
+    ["err", "犯錯", "mistake", "錯誤；誤會；犯錯；誤認", "誤認"],
+    ["chitchat", "閒聊", "gossip", "閒聊；隨筆；流言；愛講閒話的人", "隨筆"],
+    ["earphone", "耳機；聽筒", "headphone(s)", "戴在頭上的收話器；耳機；頭載數話器；聽筒；頭戴式受話器（headphone的複數形式）", "頭戴式受話器"],
+    ["earphone", "耳機；聽筒", "telephone/phone", "電話；電話機；打電話；受話器；耳機", "打電話"],
+    ["lifesaver", "救生員", "lifeguard", "衛兵；禁衛軍；救生員", "衛兵"],
+    ["apprehension", "憂慮", "anxiety", "焦慮；憂慮；令人焦慮的事", "令人焦慮的事"],
+    ["apprehension", "憂慮", "tremble", "戰慄；顫抖；憂慮；搖晃", "搖晃"],
+    ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
+    ["repute", "名譽（不可數）", "reputation", "名譽；名聲；聲望；公認證據", "公認證據"],
+    ["withdrawal", "提款；撤退；收回", "withdraw", "撤回；取回；撤消；使撤退", "撤消"],
+    ["withdrawal", "提款；撤退；收回", "retire", "隱居；引退；退役；退休；撤退", "引退"],
+    ["withdrawal", "提款；撤退；收回", "retirement", "隱居；引退；退役；退休；撤退", "退休"],
+    ["withdrawal", "提款；撤退；收回", "retreat", "休息寓所；撤退；隱居；退避", "休息寓所"],
+    ["monumental", "巨大的", "enormous", "巨大的；龐大的", "數量繁多的"],
+    ["monumental", "巨大的", "gigantic", "巨人般的；巨大的", "巨人般的"],
+    ["monumental", "巨大的", "mountainous", "多山的；如山的；巨大的", "多山的"],
+    ["monumental", "巨大的", "tremendous", "巨大的；非常的；可怕的", "可怕的"],
+    ["monumental", "巨大的", "vast", "巨大的；廣大的；非常的；大量的", "廣大的"],
+    ["gratefulness", "感激", "gratitude", "感激之情", "恩惠"],
+    ["gratefulness", "感激", "appreciation", "感激；賞識；鑑別；漲價", "漲價"],
+    ["gratefulness", "感激", "thankfulness", "感謝", "謝詞"],
+    ["manner", "樣子；禮貌；風格；方式", "courtesy", "禮貌；謙恭；好意；優待", "優待"],
+    ["amicable", "親切的", "kind", "種類；性質；方式；親切的", "種類"],
+    ["amicable", "親切的", "friendly", "友好的；親切的；互助的；友善地", "互助的"],
+    ["amicable", "親切的", "pleasant", "愉快的；可愛的；活潑的；親切的", "活潑的"],
+    ["amicable", "親切的", "gracious", "親切的；慈善的", "慈善的"],
+    ["immature", "不成熟的", "juvenile", "少年；少年讀物；少年的；不成熟的", "少年讀物"],
+    ["immature", "不成熟的", "premature", "早產的；過早的；不成熟的；早產兒", "早產的"],
+    ["exactness", "準確", "accuracy", "精確；正確；準確度", "正確"],
+    ["permanent", "永久的；不變的；固定的；持久的", "enduring", "持久的；永久的", "忍耐的"],
+    ["permanent", "永久的；不變的；固定的；持久的", "durable", "持久的；耐用的", "耐用的"],
+    ["endurable", "可忍受的", "acceptable", "可接受的；合意的；可忍受的", "合意的"],
+    ["aristocratic", "貴族的", "noble", "貴族；高貴的；高尚的；貴族的", "高尚的"],
+    ["pocket money", "零用錢（英）", "allowance", "津貼；零用錢；限額；折扣", "折扣"],
+    ["unlucky", "不幸的", "unfortunate", "不幸的；倒楣的", "悲傷的"],
+    ["fictional", "虛構的", "imaginary", "想像的；虛構的；假想的", "假想的"],
+    ["fictional", "虛構的", "imaginative", "有想像力的；想像的；虛構的", "有想像力的"],
+    ["entertaining", "有娛樂性；令人愉快的", "enjoyable", "可從中得到樂趣的；令人愉快的", "可從中得到樂趣的"],
+    ["entertaining", "有娛樂性；令人愉快的", "agreeable", "隨和的；令人愉快的；同意的；合適的", "隨和的"],
+    ["entertaining", "有娛樂性；令人愉快的", "delightful", "令人愉快的；可愛的", "可愛的"],
+    ["frail", "虛弱的", "fragile", "易碎的；脆的；脆弱的", "易碎的"],
+    ["frail", "虛弱的", "weak", "不牢固的；弱的；虛弱的；軟弱的；薄弱的；不擅長的；（茶等）淡的", "不擅長的"],
     ["occupied", "忙碌的", "busy", "忙碌的；熱鬧的；沒空的；使忙", "熱鬧的"],
     ["estimation", "評價；預算", "estimate", "估計；判斷；評價", "判斷"],
     ["annihilate", "殲滅", "eliminate", "除去；排除；剔除；消除", "排除"],
@@ -327,6 +573,29 @@ describe("LV4 related choices", () => {
       [49, "candidate", "contender", "競爭者"],
       [50, "inappropriate", "unsuitable", "不合適的"],
       [52, "incredible", "unbelievable", "難以置信的"],
+    ]);
+  });
+
+  it("keeps the printed U07 word relationships and readings", () => {
+    const parents = ["cooperate", "cooperation", "manual", "quarrel", "renew"];
+    expect(unit7.headwords.filter(r => parents.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      [74, "cooperate", "vi.", "合作（與介詞 with 並用）"],
+      [74, "cooperation", "n.", "合作"],
+      [76, "manual", "n./adj.", "使用手冊；手工的；用手操作的"],
+      [76, "quarrel", "vi./n.", "爭吵"],
+      [77, "renew", "vt.", "更新"],
+    ]);
+    const terms = ["discontent", "dissatisfied", "collaborate", "collaboration", "handbook", "squabble", "renewal"];
+    expect(unit7.related.filter(r => terms.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [68, "content", "discontent", "不滿意的"],
+      [68, "content", "dissatisfied", "不滿意的"],
+      [74, "cooperate", "collaborate", "合作"],
+      [74, "cooperation", "collaboration", "合作"],
+      [76, "manual", "handbook", "手冊；指南"],
+      [77, "quarrel", "squabble", "爭吵；口角"],
+      [77, "renew", "renewal", "更新"],
     ]);
   });
 
@@ -476,6 +745,204 @@ describe("LV4 related choices", () => {
       .map(r => [r.word, r.sourcePage, r.sourcePos, r.chapterMeaningsZh])).toEqual([
       ["repetitive", 166, "adj.", "（工作、動作等以乏味方式）重複的"],
       ["repeated", 166, "adj.", "重複的；屢次的"],
+    ]);
+  });
+
+  it("keeps the U08 source readings and both adviser spellings", () => {
+    const parents = ["prominent", "incident", "precisely", "definitely", "consultant", "isolated", "welfare"];
+    expect(unit8.headwords.filter(r => parents.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.sourcePos, r.chapterMeaningsZh])).toEqual([
+      [79, "prominent", "adj.", "重要的；顯著的；突出的"],
+      [80, "incident", "n.", "事件"],
+      [80, "precisely", "adv.", "精確地"],
+      [85, "definitely", "adv.", "絕對；非常"],
+      [87, "consultant", "n.", "顧問（與介詞 to 並用）"],
+      [89, "isolated", "adj.", "隔絕的；孤立的"],
+      [89, "welfare", "n.", "幸福；福利"],
+    ]);
+    const related = ["eminent", "incidental", "exactly", "certainly", "advisor", "adviser", "secluded", "well-being"];
+    expect(unit8.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [79, "prominent", "eminent", "重要的；有影響力的"],
+      [80, "incident", "incidental", "附帶的"],
+      [80, "precisely", "exactly", "精準地；正好地"],
+      [85, "definitely", "certainly", "必定地"],
+      [87, "consultant", "advisor", "顧問"],
+      [87, "consultant", "adviser", "顧問（advisor 的另一拼法）"],
+      [89, "isolated", "secluded", "與世隔絕的"],
+      [89, "welfare", "well-being", "福祉"],
+    ]);
+  });
+
+  it("preserves the U13 source readings and printed variants behind the quiz choices", () => {
+    const terms = new Set([
+      "humanity", "loyalty", "evaluate", "evaluation", "exhausting", "mysterious",
+      "earphone", "lifeguard", "human", "humane", "humanitarian", "human being",
+      "mankind", "depressed", "sadness", "faithfulness", "assess", "appraise",
+      "assessment", "appraisal", "tiring", "grueling", "tiredness", "fatigue",
+      "mystical", "mystic", "mythical", "err", "headphones", "chitchat",
+      "lifesaver",
+    ]);
+    const readings = [...unit13.headwords, ...unit13.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [138, "humanity", "人類（總稱，不可數）；仁愛；慈悲"],
+      [140, "loyalty", "忠誠；忠實"],
+      [142, "evaluate", "評估"],
+      [143, "evaluation", "評估"],
+      [144, "exhausting", "使人耗費精力的"],
+      [145, "mysterious", "神祕的"],
+      [147, "earphone", "（塞在耳朵內的）耳機（之一）"],
+      [148, "lifeguard", "救生員"],
+      [139, "human", "人類；人類的；人性的"],
+      [139, "humane", "人道的"],
+      [139, "humanitarian", "人道的；人道主義者"],
+      [139, "human being", "人類"],
+      [139, "mankind", "人類"],
+      [139, "depressed", "感到沮喪的"],
+      [139, "sadness", "悲傷"],
+      [140, "faithfulness", "忠誠"],
+      [142, "assess", "評估"],
+      [142, "appraise", "評估"],
+      [143, "assessment", "評估"],
+      [143, "appraisal", "評估"],
+      [144, "tiring", "累人的"],
+      [144, "grueling", "使人耗費精力的"],
+      [144, "tiredness", "疲勞"],
+      [144, "fatigue", "疲勞"],
+      [145, "mystical", "神祕的"],
+      [145, "mystic", "神祕的"],
+      [145, "mythical", "神話的；虛構的"],
+      [146, "err", "犯錯"],
+      [147, "headphones", "（掛在頭上的）耳機（恆用複數）"],
+      [147, "chitchat", "閒聊"],
+      [148, "lifesaver", "救生員"],
+    ]);
+  });
+
+  it("keeps the polite sense tied to the printed U12 plural", () => {
+    expect(unit12.related.find(r => r.word === "kind")).toMatchObject({
+      sourcePage: 131, parentWord: "gracious", sourcePos: "adj.", chapterMeaningsZh: "仁慈的",
+    });
+    expect(unit12.related.filter(r => r.word === "manners")).toMatchObject([{
+      sourcePage: 131, parentWord: "graceful", sourcePos: "n.", chapterMeaningsZh: "禮貌（恆用複數）",
+    }]);
+  });
+
+  it("keeps the U12 textbook readings distinct from overlapping dictionary labels", () => {
+    const terms = new Set([
+      "anxiety", "recovery", "reputation", "withdraw", "gratitude", "gracious", "accuracy", "tremble", "noble",
+      "apprehension", "recuperation", "repute", "withdrawal", "monumental", "gratefulness", "thankfulness",
+      "appreciation", "amicable", "premature", "immature", "exactness", "enduring", "endurable", "aristocratic",
+    ]);
+    const readings = [...unit12.headwords, ...unit12.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [123, "anxiety", "焦慮"],
+      [126, "recovery", "找回；痊癒；復元"],
+      [127, "reputation", "名譽；名聲"],
+      [127, "withdraw", "提（款）；退出；撤退"],
+      [130, "gratitude", "感激"],
+      [131, "gracious", "親切的；仁慈的；富裕的"],
+      [133, "accuracy", "準確性"],
+      [134, "tremble", "顫抖"],
+      [135, "noble", "高貴的；貴族的"],
+      [123, "apprehension", "憂慮"],
+      [126, "recuperation", "復元"],
+      [127, "repute", "名譽（不可數）"],
+      [127, "withdrawal", "提款；撤退；收回"],
+      [128, "monumental", "巨大的"],
+      [130, "gratefulness", "感激"],
+      [130, "thankfulness", "感謝"],
+      [130, "appreciation", "感激"],
+      [131, "amicable", "親切的"],
+      [132, "premature", "早熟的"],
+      [132, "immature", "不成熟的"],
+      [133, "exactness", "準確"],
+      [134, "enduring", "持久的；永久的"],
+      [134, "endurable", "可忍受的"],
+      [135, "aristocratic", "貴族的"],
+    ]);
+  });
+
+  it("keeps the U11 British allowance variant and the distinct textbook readings", () => {
+    const terms = new Set([
+      "allowance", "pocket money", "fortunately", "luckily", "unfortunate", "unlucky",
+      "fictional", "entertaining", "fragile", "frail",
+    ]);
+    const readings = [...unit11.headwords, ...unit11.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [115, "allowance", "零用錢（美，＝pocket money［英］）；顧慮"],
+      [116, "fortunately", "幸運地"],
+      [116, "unfortunate", "不幸的；倒楣的"],
+      [121, "fragile", "脆弱的"],
+      [115, "pocket money", "零用錢（英）"],
+      [116, "luckily", "幸運地"],
+      [116, "unlucky", "不幸的"],
+      [120, "fictional", "虛構的"],
+      [120, "entertaining", "有娛樂性；令人愉快的"],
+      [121, "frail", "虛弱的"],
+    ]);
+  });
+
+  it("keeps U10 textbook readings separate from the full dictionary labels", () => {
+    const terms = new Set([
+      "demerit", "differently", "disturbing", "troubling", "worrying", "predict", "prediction", "foretell",
+      "implementation", "enforce", "enforcement", "epoch", "era", "dependant", "dependent", "reasoning",
+      "logic", "unreasonable", "admittance", "admission",
+    ]);
+    const readings = [...unit10.headwords, ...unit10.related].filter(r => terms.has(r.word));
+    expect(readings.map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [103, "disturbing", "令人不安的"],
+      [104, "predict", "預測"],
+      [104, "prediction", "預測"],
+      [106, "enforce", "實施；執行"],
+      [106, "enforcement", "實施；執行"],
+      [106, "era", "年代；時代"],
+      [107, "dependent", "依賴的（與介詞 on 並用）；扶養親屬；眷屬"],
+      [108, "logic", "邏輯學；邏輯（性）"],
+      [108, "admission", "入會；入場費；承認；供認"],
+      [101, "demerit", "缺點"],
+      [102, "differently", "不同地"],
+      [103, "troubling", "令人煩惱的"],
+      [103, "worrying", "令人擔憂的"],
+      [104, "foretell", "預言"],
+      [106, "implementation", "實施；執行"],
+      [106, "epoch", "時代"],
+      [107, "dependant", "扶養親屬；眷屬（英式拼法）"],
+      [108, "reasoning", "推理"],
+      [108, "unreasonable", "不講理的"],
+      [109, "admittance", "（常指實際或實體的）進入（非抽象的進入）"],
+    ]);
+  });
+
+  it("keeps the source readings for the U09 related choices", () => {
+    const heads = ["continuously", "witness", "dominate", "permanent", "fort", "primitive"];
+    expect(unit9.headwords.filter(r => heads.includes(r.word))
+      .map(r => [r.sourcePage, r.word, r.chapterMeaningsZh])).toEqual([
+      [91, "continuously", "持續不斷地"],
+      [94, "witness", "證人；目擊"],
+      [95, "dominate", "統治；支配；（山脈或建築物）俯瞰"],
+      [97, "permanent", "永恆的；常設的"],
+      [98, "fort", "要塞"],
+      [99, "primitive", "原始的"],
+    ]);
+    const related = [
+      "endless", "ceaseless", "endlessly", "ceaselessly", "eyewitness", "bossy", "domineering",
+      "domination", "perpetual", "fortress", "primeval",
+    ];
+    expect(unit9.related.filter(r => related.includes(r.word))
+      .map(r => [r.sourcePage, r.parentWord, r.word, r.chapterMeaningsZh])).toEqual([
+      [91, "continuous", "endless", "不停的"],
+      [91, "continuous", "ceaseless", "不停的"],
+      [91, "continuously", "endlessly", "不停地"],
+      [91, "continuously", "ceaselessly", "不停地"],
+      [95, "witness", "eyewitness", "目擊者"],
+      [95, "dominant", "bossy", "跋扈的；頤指氣使的"],
+      [95, "dominant", "domineering", "跋扈的"],
+      [95, "dominate", "domination", "統治；支配"],
+      [97, "permanent", "endless", "無盡的"],
+      [97, "permanent", "perpetual", "永遠的"],
+      [98, "fort", "fortress", "要塞"],
+      [99, "primitive", "primeval", "原始的"],
     ]);
   });
 

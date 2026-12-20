@@ -1,4 +1,4 @@
-import {nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforePluralU12PracticeIds,nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source11 from '../../../scripts/sources/LV4Unit11.json';
@@ -33,7 +33,17 @@ for (const [source, count, usage, mapped] of [[source11,103,38,74],[source12,143
     expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&!reviewedExample(i))).toBe(true);
     expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
     for (const row of rows.filter(r=>r.officialWordId)) {
-      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(row.word);
+      const record=pack.words.find(w=>w.wordId===row.officialWordId);
+      if(row.officialWordId==='W001289'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([11,114,'earring']);
+        expect(record).toMatchObject({word:'earring(s)',wordVariants:['earring','earrings']});
+      }else if(row.officialWordId==='W003918'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([12,133,'statistics']);
+        expect(record).toMatchObject({word:'statistic(s)',wordVariants:['statistic','statistics']});
+      }else if(row.officialWordId==='W001526'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([12,131,'manners']);
+        expect(record?.word).toBe('manner');
+      }else expect(record?.word).toBe(row.word);
     }
   });
   it(`LV4 U${source.unit} resolves every formal card after a one-fetch empty installation`, async () => {
@@ -49,6 +59,32 @@ for (const [source, count, usage, mapped] of [[source11,103,38,74],[source12,143
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });
 }
+
+it('maps only the printed polite plural in U12 to the existing LV2 manner card',()=>{
+  expect(source12.related.filter(r=>r.word==='manners')).toMatchObject([{
+    sourcePage:131,parentWord:'graceful',sourcePos:'n.',officialWordId:null,
+    chapterMeaningsZh:'禮貌（恆用複數）',
+  }]);
+  const item=findUnit(12,'LV4')!.items.find(r=>r.learningItemId==='LI-LV4U12-V113');
+  expect(item).toMatchObject({
+    displayWord:'manners',sourcePage:131,sourceRole:'related',sensePos:'n.',
+    chapterMeaningsZh:'禮貌（恆用複數）',targetMeaningZh:'禮貌（恆用複數）',
+    officialWordId:'W001526',lexemeRef:'W001526',officialSenseId:null,
+    practiceMode:'read_only',review:'source_checked_text_only',
+  });
+  expect(pack.words.filter(w=>w.wordId==='W001526'||w.word==='manners'||w.word==='manner')).toMatchObject([{
+    wordId:'W001526',word:'manner',wordVariants:['manner'],level:'LV2',pos:'n.',status:'reviewed',
+    meaningZh:'樣子；禮貌；風格；方式',meaningEn:expect.stringContaining('plural manners'),
+  }]);
+  const ids=groupWordIds(templateGroup(12,'LV4'));
+  const prior=beforePluralU12PracticeIds(12,ids);
+  expect(prior).toHaveLength(139);
+  expect(prior).not.toContain('W001526');
+  expect(ids).toEqual([...prior.slice(0,110),'W001526',...prior.slice(110)]);
+  expect(ids.slice(109,112)).toEqual(['W003342','W001526','W000455']);
+  expect(()=>beforePluralU12PracticeIds(12,prior)).toThrow('unrecorded');
+  expect(()=>beforePluralU12PracticeIds(12,[...ids,'W001526'])).toThrow('unrecorded');
+});
 
 it('keeps actual printed boundaries, repeated psychology roles and separate protest frames',()=>{
   expect(source11.headwords).toHaveLength(46);

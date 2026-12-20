@@ -7,7 +7,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeHeadwordsU09Text, beforeHeadwordsU10Text, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeHeadwordsU09Text, beforeHeadwordsU10Text, beforeRelatedCardsPracticeIds, beforeRelatedPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const text = (path: string) => beforeHeadwordsU10Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
@@ -59,7 +59,7 @@ it('reuses the existing laboratory/lab record and its exact supporting rows', ()
 
 it('inserts all five cards without dropping, moving or duplicating prior members', () => {
   const current = groupWordIds(templateGroup(9, 'LV4'));
-  const group = beforeRelatedPracticeIds(9, current);
+  const group = beforeRelatedPracticeIds(9, beforeRelatedCardsPracticeIds(9, current));
   const { beforeWordIds: prior, afterWordIds } = proof.practiceProjection;
   expect(prior).toHaveLength(90);
   const expected = [...prior];

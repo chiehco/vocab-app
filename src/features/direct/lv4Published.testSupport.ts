@@ -1,6 +1,15 @@
 import primaryD198 from '../../../docs/primary-releases-20261215/approved-D198.json';
 import primaryD197 from '../../../docs/primary-releases-20261215/approved-D197.json';
 import witchMeaning from '../../../docs/issue60/w1/witch-meaning-20261217.json';
+import pluralU12 from '../../../docs/issue60/w1/lv4-u12-manners.json';
+import britishU13 from '../../../docs/issue60/w1/lv4-u13-british.json';
+import cardsU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
+import cardsU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
+import cardsU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
+import cardsU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
+import cardsU09 from '../../../docs/issue60/w1/lv4-u09-related-cards.json';
+import cardsU08 from '../../../docs/issue60/w1/lv4-u08-related-cards.json';
+import cardsU07 from '../../../docs/issue60/w1/lv4-u07-related-cards.json';
 import cardsU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
 import pluralU05 from '../../../docs/issue60/w1/lv4-u05-circumstances.json';
 import cardsU05 from '../../../docs/issue60/w1/lv4-u05-related-cards.json';
@@ -148,8 +157,26 @@ const cardsU04Pin='014cf0ac94a7a25cf7acd98e6b8c5af8f7cde104f4f73e0e3413c79f14b69
 const cardsU05Pin='3170c09cb6fe1ba53b96c73b06e3c4d990d7c1e60eea46bd7dbe5766071b253e';
 const pluralU05Pin='e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62';
 const cardsU06Pin='a51ad43243893743ec74a5b8a7ec960bf3e519ea8a9a99821a7f4ad7a670a2f9';
+const cardsU07Pin='da8f2ca6f0f88442c56e294c152d06a2c774ac41b11c1bb88fec8f11b65e1d04';
+const cardsU08Pin='2d148cf730d902ab659bf2d1a745a238b1cd7b6a28bc280d9baf74d96b860eda';
+const cardsU09Pin='0e206e6d0031dfa9e64d90d1c1d3b92c9c0d5527e4ecd63b5bd71401bc8d0705';
+const cardsU10Pin='062b6d0c5047569a232b59a9b76e48caee0a25ef0a9d7661308ce3668c2e50e5';
+const cardsU11Pin='57ab3f1e7af7b2394cd60a88876002141915ea6a5b37a1d1f3f2a30c36a3d17a';
+const cardsU12Pin='e980f5312d11e582ff60e395376742b202a0e920c058787774e953670e20cda8';
+const pluralU12Pin='6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf99651857';
+const cardsU13Pin='2e429ad0bf95e136a3e2846e63035a5cc3ea11331e16bf404a93c2ba0f9696f2';
+const britishU13Pin='1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e';
 const witchMeaningPin='7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff';
-const layers=[{unit:58,manifest:cardsU06,pin:cardsU06Pin},
+const layers=[{unit:67,manifest:britishU13,pin:britishU13Pin},
+ {unit:66,manifest:cardsU13,pin:cardsU13Pin},
+ {unit:65,manifest:pluralU12,pin:pluralU12Pin},
+ {unit:64,manifest:cardsU12,pin:cardsU12Pin},
+ {unit:63,manifest:cardsU11,pin:cardsU11Pin},
+ {unit:62,manifest:cardsU10,pin:cardsU10Pin},
+ {unit:61,manifest:cardsU09,pin:cardsU09Pin},
+ {unit:60,manifest:cardsU08,pin:cardsU08Pin},
+ {unit:59,manifest:cardsU07,pin:cardsU07Pin},
+ {unit:58,manifest:cardsU06,pin:cardsU06Pin},
  {unit:57,manifest:pluralU05,pin:pluralU05Pin},
  {unit:56,manifest:cardsU05,pin:cardsU05Pin},
  {unit:55,manifest:cardsU04,pin:cardsU04Pin},
@@ -356,6 +383,33 @@ function beforeIncrement(path:string,text:string,checkpoint:number):string{
  if(!layers.some(layer=>layer.unit>checkpoint&&Object.hasOwn(layer.manifest.files,path)))return text;
  return beforeLV4LaterUnitsText(path,text,checkpoint);
 }
+export function beforePluralU12Text(path:string,text:string):string{
+ return beforeIncrement(path,text,64);
+}
+export function beforeBritishU13Text(path:string,text:string):string{
+ return beforeIncrement(path,text,66);
+}
+export function beforeCardsU13Text(path:string,text:string):string{
+ return beforeIncrement(path,text,65);
+}
+export function beforeCardsU12Text(path:string,text:string):string{
+ return beforeIncrement(path,text,63);
+}
+export function beforeCardsU11Text(path:string,text:string):string{
+ return beforeIncrement(path,text,62);
+}
+export function beforeCardsU10Text(path:string,text:string):string{
+ return beforeIncrement(path,text,61);
+}
+export function beforeCardsU09Text(path:string,text:string):string{
+ return beforeIncrement(path,text,60);
+}
+export function beforeCardsU08Text(path:string,text:string):string{
+ return beforeIncrement(path,text,59);
+}
+export function beforeCardsU07Text(path:string,text:string):string{
+ return beforeIncrement(path,text,58);
+}
 export function beforeCardsU06Text(path:string,text:string):string{
  return beforeIncrement(path,text,57);
 }
@@ -502,6 +556,15 @@ const relatedCards = [
  [cardsU05,cardsU05Pin],
  [pluralU05,pluralU05Pin],
  [cardsU06,cardsU06Pin],
+ [cardsU07,cardsU07Pin],
+ [cardsU08,cardsU08Pin],
+ [cardsU09,cardsU09Pin],
+ [cardsU10,cardsU10Pin],
+ [cardsU11,cardsU11Pin],
+ [cardsU12,cardsU12Pin],
+ [pluralU12,pluralU12Pin],
+ [cardsU13,cardsU13Pin],
+ [britishU13,britishU13Pin],
 ] as const;
 function linkLayersFor(unit:number){
  const entries=[...headwordLinks,...relatedLinks,...relatedCards].filter(([layer])=>layer.unit===unit);
@@ -511,7 +574,27 @@ function linkLayersFor(unit:number){
   const {beforeWordIds,afterWordIds}=layer.practiceProjection;
   if(previous)assert.deepEqual(beforeWordIds,previous,'LV4 link checkpoint drift');
   const added=new Set(layer.links.map(link=>link.wordId));
-  assert.equal(added.size,layer.links.length,'duplicate LV4 link');
+  if(layer===britishU13){
+   // The two British forms reuse cards already assigned to the US headwords.
+   assert.deepEqual(britishU13.links,[
+    {sourcePage:143,learningItemId:'LI-LV4U13-V092',word:'fulfil',wordId:'W003433'},
+    {sourcePage:143,learningItemId:'LI-LV4U13-V096',word:'fulfilment',wordId:'W006067'},
+   ]);
+   for(const id of added)assert.ok(beforeWordIds.includes(id),'missing U13 headword');
+   assert.deepEqual(afterWordIds,beforeWordIds,'U13 alias membership drift');
+   previous=afterWordIds;
+   continue;
+  }
+  if(layer===cardsU08){
+   // Two spellings on p. 87 share one existing card and one practice slot.
+   assert.deepEqual(cardsU08.links.filter(link=>link.wordId==='W002017'),[
+    {sourcePage:87,learningItemId:'LI-LV4U08-V103',word:'advisor',wordId:'W002017'},
+    {sourcePage:87,learningItemId:'LI-LV4U08-V104',word:'adviser',wordId:'W002017'},
+   ]);
+   assert.equal(added.size,layer.links.length-1,'unexpected shared U08 link');
+  }else{
+   assert.equal(added.size,layer.links.length,'duplicate LV4 link');
+  }
   assert.equal(new Set(afterWordIds).size,afterWordIds.length,'duplicate LV4 membership');
   assert.equal(afterWordIds.length,beforeWordIds.length+added.size,'missing LV4 link');
   assert.deepEqual(afterWordIds.filter(id=>!added.has(id)),beforeWordIds,'LV4 membership inverse drift');
@@ -523,6 +606,13 @@ export function beforePluralU05PracticeIds(unit:number,ids:readonly string[]):st
  if(unit!==5)return [...ids];
  assert.equal(hash(JSON.stringify(pluralU05)),pluralU05Pin,'U05 plural proof drift');
  const {beforeWordIds,afterWordIds}=pluralU05.practiceProjection;
+ assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
+ return [...beforeWordIds];
+}
+export function beforePluralU12PracticeIds(unit:number,ids:readonly string[]):string[]{
+ if(unit!==12)return [...ids];
+ assert.equal(hash(JSON.stringify(pluralU12)),pluralU12Pin,'U12 plural proof drift');
+ const {beforeWordIds,afterWordIds}=pluralU12.practiceProjection;
  assert.deepEqual([...ids],afterWordIds,'unrecorded practice membership changed');
  return [...beforeWordIds];
 }

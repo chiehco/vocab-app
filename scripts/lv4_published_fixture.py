@@ -62,10 +62,21 @@ CARDS_U03=('docs/issue60/w1/lv4-u03-related-cards.json','023884095ecb947e2b17cdd
 CARDS_U04=('docs/issue60/w1/lv4-u04-related-cards.json','014cf0ac94a7a25cf7acd98e6b8c5af8f7cde104f4f73e0e3413c79f14b6945b')
 CARDS_U05=('docs/issue60/w1/lv4-u05-related-cards.json','3170c09cb6fe1ba53b96c73b06e3c4d990d7c1e60eea46bd7dbe5766071b253e')
 CARDS_U06=('docs/issue60/w1/lv4-u06-related-cards.json','a51ad43243893743ec74a5b8a7ec960bf3e519ea8a9a99821a7f4ad7a670a2f9')
-RELATED_CARDS=[(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
+CARDS_U07=('docs/issue60/w1/lv4-u07-related-cards.json','da8f2ca6f0f88442c56e294c152d06a2c774ac41b11c1bb88fec8f11b65e1d04')
+CARDS_U08=('docs/issue60/w1/lv4-u08-related-cards.json','2d148cf730d902ab659bf2d1a745a238b1cd7b6a28bc280d9baf74d96b860eda')
+CARDS_U09=('docs/issue60/w1/lv4-u09-related-cards.json','0e206e6d0031dfa9e64d90d1c1d3b92c9c0d5527e4ecd63b5bd71401bc8d0705')
+CARDS_U10=('docs/issue60/w1/lv4-u10-related-cards.json','062b6d0c5047569a232b59a9b76e48caee0a25ef0a9d7661308ce3668c2e50e5')
+CARDS_U11=('docs/issue60/w1/lv4-u11-related-cards.json','57ab3f1e7af7b2394cd60a88876002141915ea6a5b37a1d1f3f2a30c36a3d17a')
+CARDS_U12=('docs/issue60/w1/lv4-u12-related-cards.json','e980f5312d11e582ff60e395376742b202a0e920c058787774e953670e20cda8')
+CARDS_U13=('docs/issue60/w1/lv4-u13-related-cards.json','2e429ad0bf95e136a3e2846e63035a5cc3ea11331e16bf404a93c2ba0f9696f2')
+RELATED_CARDS=[(CARDS_U13,13),(CARDS_U12,12),(CARDS_U11,11),(CARDS_U10,10),(CARDS_U09,9),(CARDS_U08,8),(CARDS_U07,7),(CARDS_U06,6),(CARDS_U05,5),(CARDS_U04,4),(CARDS_U03,3),(CARDS_U02,2),(CARDS_U01,1)]
 LAYERS[:0]=[layer for layer,_ in RELATED_CARDS]
 PLURAL_U05=('docs/issue60/w1/lv4-u05-circumstances.json','e2dd3757dd74c57ba6710648b62bea0bf1b04d484f705abdc140ac682b18fc62')
 LAYERS.insert(0,PLURAL_U05)
+PLURAL_U12=('docs/issue60/w1/lv4-u12-manners.json','6a340394d6965b7d6fbaa4c7c93bfe033e9b8bb19fcae52ac6bc20cf99651857')
+LAYERS.insert(0,PLURAL_U12)
+BRITISH_U13=('docs/issue60/w1/lv4-u13-british.json','1bdd5c70e34006106d7d19407a80c9d73d3be850feb3128390ed4dae14f46a5e')
+LAYERS.insert(0,BRITISH_U13)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import proofU13 from '../../../docs/issue60/w1/lv4-u13-related-cards.json';
+import proofU12 from '../../../docs/issue60/w1/lv4-u12-related-cards.json';
+import proofU11 from '../../../docs/issue60/w1/lv4-u11-related-cards.json';
+import proofU10 from '../../../docs/issue60/w1/lv4-u10-related-cards.json';
+import proofU09 from '../../../docs/issue60/w1/lv4-u09-related-cards.json';
+import proofU08 from '../../../docs/issue60/w1/lv4-u08-related-cards.json';
+import proofU07 from '../../../docs/issue60/w1/lv4-u07-related-cards.json';
 import proofU06 from '../../../docs/issue60/w1/lv4-u06-related-cards.json';
 import proofU05 from '../../../docs/issue60/w1/lv4-u05-related-cards.json';
 import proofU04 from '../../../docs/issue60/w1/lv4-u04-related-cards.json';
@@ -12,7 +19,7 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { groupWordIds } from './groupScope';
 import { matchImportRows, selectedImportIds } from './groupImport';
-import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforePluralU05Text, beforePluralU05PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
+import { beforeCardsU01Text, beforeCardsU02Text, beforeCardsU03Text, beforeCardsU04Text, beforeCardsU05Text, beforeCardsU06Text, beforeCardsU07Text, beforeCardsU08Text, beforeCardsU09Text, beforeCardsU10Text, beforeCardsU11Text, beforeCardsU12Text, beforeCardsU13Text, beforeBritishU13Text, beforePluralU05Text, beforePluralU05PracticeIds, beforePluralU12Text, beforePluralU12PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -140,6 +147,179 @@ const entriesU06 = [
   ['W006244', 'proposition', 'n.', '（尤指商業上的）提議／案', 'LI-LV4U06-V116', 66, 'proposal'],
 ] as const;
 
+const entriesU07 = [
+  ['W006248', 'discontent', 'adj.', '不滿意的', 'LI-LV4U07-V055', 68, 'content'],
+  ['W006250', 'disassemble', 'vt.', '分解', 'LI-LV4U07-V063', 69, 'assemble'],
+  ['W006251', 'automated', 'adj.', '自動化的', 'LI-LV4U07-V064', 70, 'assembly'],
+  ['W006252', 'phenomenal', 'adj.', '了不起的；令人印象深刻的', 'LI-LV4U07-V066', 71, 'phenomenon'],
+  ['W006253', 'situate', 'vt.', '使位於', 'LI-LV4U07-V073', 71, 'site'],
+  ['W006254', 'academically', 'adv.', '學術上', 'LI-LV4U07-V074', 73, 'academic'],
+  ['W006255', 'maximize', 'vt.', '使增加到最大極限', 'LI-LV4U07-V076', 73, 'maximum'],
+  ['W006256', 'pulp', 'n.', '紙漿', 'LI-LV4U07-V080', 73, 'manufacture'],
+  ['W006257', 'collaborate', 'vi.', '合作', 'LI-LV4U07-V084', 74, 'cooperate'],
+  ['W006258', 'cooperatively', 'adv.', '配合地', 'LI-LV4U07-V087', 74, 'cooperative'],
+  ['W001179', 'comic', 'adj./n.', '喜劇的；滑稽的；漫畫', 'LI-LV4U07-V098', 75, 'tragic'],
+  ['W006259', 'shrew', 'n.', '潑婦', 'LI-LV4U07-V101', 75, 'comedy'],
+  ['W006260', 'constituent', 'adj./n.', '組成的；成分；要素；選民', 'LI-LV4U07-V104', 75, 'constitute'],
+  ['W006261', 'handbook', 'n.', '手冊；指南', 'LI-LV4U07-V113', 76, 'manual'],
+  ['W006262', 'squabble', 'vi./n.', '爭吵；口角', 'LI-LV4U07-V114', 77, 'quarrel'],
+  ['W006263', 'renewal', 'n.', '更新', 'LI-LV4U07-V117', 77, 'renew'],
+] as const;
+
+const entriesU08 = [
+  ['W006267', 'prominence', 'n.', '傑出', 'LI-LV4U08-V047', 79, 'prominent'],
+  ['W006268', 'eminent', 'adj.', '重要的；有影響力的', 'LI-LV4U08-V048', 79, 'prominent'],
+  ['W006269', 'incidental', 'adj.', '附帶的', 'LI-LV4U08-V054', 80, 'incident'],
+  ['W006270', 'incidentally', 'adv.', '對了；附帶地；順帶一提', 'LI-LV4U08-V055', 80, 'incident'],
+  ['W006272', 'euthanasia', 'n.', '安樂死', 'LI-LV4U08-V068', 81, 'convention'],
+  ['W006273', 'sympathetically', 'adv.', '同情地', 'LI-LV4U08-V075', 83, 'sympathetic'],
+  ['W006274', 'attached', 'adj.', '喜歡的；依戀的', 'LI-LV4U08-V076', 84, 'attach'],
+  ['W006275', 'maternal', 'adj.', '母親的', 'LI-LV4U08-V080', 84, 'attachment'],
+  ['W006276', 'spiritually', 'adv.', '精神上', 'LI-LV4U08-V083', 84, 'spiritual'],
+  ['W006277', 'indefinite', 'adj.', '不確定的', 'LI-LV4U08-V091', 85, 'definite'],
+  ['W006279', 'certainly', 'adv.', '必定地', 'LI-LV4U08-V093', 85, 'definitely'],
+  ['W002017', 'advisor', 'n.', '顧問', 'LI-LV4U08-V103', 87, 'consultant'],
+  ['W002017', 'adviser', 'n.', '顧問（advisor 的另一拼法）', 'LI-LV4U08-V104', 87, 'consultant'],
+  ['W006280', 'installment', 'n.', '分期付款；一回；一集', 'LI-LV4U08-V110', 88, 'install'],
+  ['W006281', 'secluded', 'adj.', '與世隔絕的', 'LI-LV4U08-V112', 89, 'isolated'],
+  ['W006282', 'lumberjack', 'n.', '伐木工人', 'LI-LV4U08-V113', 89, 'isolated'],
+  ['W006283', 'well-being', 'n.', '福祉', 'LI-LV4U08-V116', 89, 'welfare'],
+  ['W006284', 'appreciative', 'adj.', '有欣賞能力的；感激的', 'LI-LV4U08-V118', 89, 'appreciation'],
+] as const;
+
+const entriesU09 = [
+  ['W006291', 'ceaseless', 'adj.', '不停的', 'LI-LV4U09-V050', 91, 'continuous'],
+  ['W006292', 'endlessly', 'adv.', '不停地', 'LI-LV4U09-V051', 91, 'continuously'],
+  ['W006293', 'ceaselessly', 'adv.', '不停地', 'LI-LV4U09-V052', 91, 'continuously'],
+  ['W006294', 'time-consuming', 'adj.', '耗時的', 'LI-LV4U09-V057', 92, 'consume'],
+  ['W006295', 'miscalculate', 'vt.', '算錯', 'LI-LV4U09-V062', 93, 'calculate'],
+  ['W006296', 'miscalculation', 'n.', '算錯', 'LI-LV4U09-V063', 93, 'calculation'],
+  ['W006297', 'mechanics', 'n.', '機械學（不可數）', 'LI-LV4U09-V073', 94, 'mechanical'],
+  ['W006298', 'eyewitness', 'n.', '目擊者', 'LI-LV4U09-V075', 95, 'witness'],
+  ['W006299', 'bossy', 'adj.', '跋扈的；頤指氣使的', 'LI-LV4U09-V078', 95, 'dominant'],
+  ['W006300', 'domineering', 'adj.', '跋扈的', 'LI-LV4U09-V079', 95, 'dominant'],
+  ['W006301', 'domination', 'n.', '統治；支配', 'LI-LV4U09-V080', 95, 'dominate'],
+  ['W006304', 'virtuous', 'adj.', '有品德的；清高的', 'LI-LV4U09-V090', 97, 'virtue'],
+  ['W006305', 'perpetual', 'adj.', '永遠的', 'LI-LV4U09-V092', 97, 'permanent'],
+  ['W006306', 'fortress', 'n.', '要塞', 'LI-LV4U09-V097', 98, 'fort'],
+  ['W006307', 'receptionist', 'n.', '（公司、醫院、辦公室的）接待員／櫃檯人員', 'LI-LV4U09-V101', 98, 'reception'],
+  ['W006308', 'authenticity', 'n.', '真實性', 'LI-LV4U09-V103', 98, 'authentic'],
+  ['W006309', 'indicator', 'n.', '指標；指示器；方向燈', 'LI-LV4U09-V107', 99, 'indication'],
+  ['W006310', 'primeval', 'adj.', '原始的', 'LI-LV4U09-V109', 99, 'primitive'],
+  ['W006311', 'tribesman', 'n.', '部落居民', 'LI-LV4U09-V110', 99, 'primitive'],
+  ['W006312', 'categorize', 'vt.', '將……分類', 'LI-LV4U09-V119', 100, 'category'],
+] as const;
+
+const entriesU10 = [
+  ['W006320', 'demerit', 'n.', '缺點', 'LI-LV4U10-V046', 101, 'merit'],
+  ['W006321', 'seniority', 'n.', '年資；資歷', 'LI-LV4U10-V047', 101, 'merit'],
+  ['W006322', 'dignitary', 'n.', '權貴顯要', 'LI-LV4U10-V048', 101, 'dignity'],
+  ['W006323', 'self-esteem', 'n.', '自尊', 'LI-LV4U10-V049', 101, 'dignity'],
+  ['W006324', 'differently', 'adv.', '不同地', 'LI-LV4U10-V051', 102, 'differ'],
+  ['W006325', 'differential', 'adj.', '差異的', 'LI-LV4U10-V053', 102, 'differ'],
+  ['W006326', 'troubling', 'adj.', '令人煩惱的', 'LI-LV4U10-V066', 103, 'disturbing'],
+  ['W006327', 'worrying', 'adj.', '令人擔憂的', 'LI-LV4U10-V067', 103, 'disturbing'],
+  ['W006329', 'predictable', 'adj.', '可預測的', 'LI-LV4U10-V069', 104, 'predict'],
+  ['W006330', 'foretell', 'vt.', '預言', 'LI-LV4U10-V070', 104, 'predict'],
+  ['W006293', 'ceaselessly', 'adv.', '不停地', 'LI-LV4U10-V072', 104, 'cease'],
+  ['W006333', 'implementation', 'n.', '實施；執行', 'LI-LV4U10-V082', 106, 'enforcement'],
+  ['W006334', 'epoch', 'n.', '時代', 'LI-LV4U10-V086', 106, 'era'],
+  ['W006335', 'dependant', 'n.', '扶養親屬；眷屬（英式拼法）', 'LI-LV4U10-V087', 107, 'dependent'],
+  ['W006336', 'frequently', 'adv.', '經常地', 'LI-LV4U10-V093', 107, 'frequency'],
+  ['W006337', 'reasoning', 'n.', '推理', 'LI-LV4U10-V094', 108, 'logic'],
+  ['W001482', 'judgment', 'n.', '判斷', 'LI-LV4U10-V095', 108, 'logic'],
+  ['W006338', 'illogically', 'adv.', '不合邏輯地', 'LI-LV4U10-V099', 108, 'illogical'],
+  ['W006339', 'irrational', 'adj.', '無理的', 'LI-LV4U10-V100', 108, 'illogical'],
+  ['W006340', 'unreasonable', 'adj.', '不講理的', 'LI-LV4U10-V101', 108, 'illogical'],
+  ['W006341', 'admittance', 'n.', '（常指實際或實體的）進入（非抽象的進入）', 'LI-LV4U10-V105', 109, 'admission'],
+] as const;
+
+const entriesU11 = [
+  ['W006347', 'psychiatrist', 'n.', '精神科醫師', 'LI-LV4U11-V053', 113, 'psychologist'],
+  ['W001289', 'earring', 'n.', '耳環', 'LI-LV4U11-V056', 114, 'bracelet'],
+  ['W006348', 'pendant', 'n.', '（項鍊上的）墜飾', 'LI-LV4U11-V057', 114, 'bracelet'],
+  ['W006349', 'enthusiastically', 'adv.', '熱衷地', 'LI-LV4U11-V061', 114, 'enthusiasm'],
+  ['W006123', 'inspiring', 'adj.', '激勵人心的', 'LI-LV4U11-V064', 115, 'inspire'],
+  ['W006350', 'inspired', 'adj.', '受到啟發的；卓越的', 'LI-LV4U11-V065', 115, 'inspire'],
+  ['W006351', 'pocket money', 'n.', '零用錢（英）', 'LI-LV4U11-V066', 115, 'allowance'],
+  ['W006352', 'harmoniously', 'adv.', '和諧地', 'LI-LV4U11-V067', 116, 'harmonious'],
+  ['W006353', 'melodious', 'adj.', '悅耳的', 'LI-LV4U11-V068', 116, 'harmonious'],
+  ['W006354', 'luckily', 'adv.', '幸運地', 'LI-LV4U11-V071', 116, 'fortunately'],
+  ['W006355', 'unlucky', 'adj.', '不幸的', 'LI-LV4U11-V072', 116, 'unfortunate'],
+  ['W006356', 'audible', 'adj.', '可聽見的', 'LI-LV4U11-V085', 118, 'audio'],
+  ['W006357', 'cassette', 'n.', '卡式錄音帶', 'LI-LV4U11-V086', 118, 'audio'],
+  ['W006358', 'rhythmic', 'adj.', '有節奏的', 'LI-LV4U11-V087', 118, 'rhythm'],
+  ['W006359', 'voluntarily', 'adv.', '自願地；自動地', 'LI-LV4U11-V089', 119, 'voluntary'],
+  ['W006360', 'fictional', 'adj.', '虛構的', 'LI-LV4U11-V090', 120, 'fiction'],
+  ['W006361', 'nonfiction', 'n.', '非小說類（集合名詞，不可數）', 'LI-LV4U11-V091', 120, 'fiction'],
+  ['W006362', 'entertaining', 'adj.', '有娛樂性；令人愉快的', 'LI-LV4U11-V093', 120, 'entertain'],
+  ['W006363', 'delicately', 'adv.', '精緻地', 'LI-LV4U11-V095', 121, 'delicate'],
+  ['W006364', 'frail', 'adj.', '虛弱的', 'LI-LV4U11-V097', 121, 'fragile'],
+  ['W006365', 'macaroni', 'n.', '（義大利）通心粉／麵', 'LI-LV4U11-V103', 122, 'pasta'],
+] as const;
+
+const entriesU12 = [
+  ['W006367', 'apprehension', 'n.', '憂慮', 'LI-LV4U12-V049', 123, 'anxiety'],
+  ['W006369', 'disciplined', 'adj.', '（人）有紀律的', 'LI-LV4U12-V057', 123, 'discipline'],
+  ['W006370', 'spoiled', 'adj.', '被寵壞的', 'LI-LV4U12-V059', 123, 'discipline'],
+  ['W006371', 'incompetence', 'n.', '不適任；無能力', 'LI-LV4U12-V061', 124, 'dismiss'],
+  ['W006372', 'retrieval', 'n.', '找回', 'LI-LV4U12-V068', 126, 'recovery'],
+  ['W006373', 'recuperation', 'n.', '復元', 'LI-LV4U12-V069', 126, 'recovery'],
+  ['W006374', 'repute', 'n.', '名譽（不可數）', 'LI-LV4U12-V084', 127, 'reputation'],
+  ['W006375', 'completely', 'adv.', '徹底地', 'LI-LV4U12-V088', 127, 'absolutely'],
+  ['W006376', 'withdrawal', 'n.', '提款；撤退；收回', 'LI-LV4U12-V091', 127, 'withdraw'],
+  ['W006377', 'monumental', 'adj.', '巨大的', 'LI-LV4U12-V093', 128, 'monument'],
+  ['W006378', 'conveyor belt', 'n.', '輸送帶', 'LI-LV4U12-V096', 129, 'convey'],
+  ['W006379', 'tortilla', 'n.', '玉米薄餅', 'LI-LV4U12-V101', 129, 'grind'],
+  ['W006380', 'gratefulness', 'n.', '感激', 'LI-LV4U12-V107', 130, 'gratitude'],
+  ['W006381', 'thankfulness', 'n.', '感謝', 'LI-LV4U12-V108', 130, 'gratitude'],
+  ['W006382', 'amicable', 'adj.', '親切的', 'LI-LV4U12-V115', 131, 'gracious'],
+  ['W006383', 'immature', 'adj.', '不成熟的', 'LI-LV4U12-V119', 132, 'maturity'],
+  ['W006384', 'neglectful', 'adj.', '疏忽的', 'LI-LV4U12-V120', 132, 'neglect'],
+  ['W006385', 'negligent', 'adj.', '疏忽的', 'LI-LV4U12-V121', 132, 'neglect'],
+  ['W006386', 'exactness', 'n.', '準確', 'LI-LV4U12-V125', 133, 'accuracy'],
+  ['W003918', 'statistics', 'n.', '統計數字（恆用複數）；統計學（不可數）', 'LI-LV4U12-V126', 133, 'accuracy'],
+  ['W006387', 'enduring', 'adj.', '持久的；永久的', 'LI-LV4U12-V128', 134, 'endure'],
+  ['W006388', 'endurable', 'adj.', '可忍受的', 'LI-LV4U12-V129', 134, 'endure'],
+  ['W006389', 'yarn', 'n.', '紗；紗線', 'LI-LV4U12-V140', 135, 'yawn'],
+  ['W006390', 'aristocratic', 'adj.', '貴族的', 'LI-LV4U12-V143', 135, 'noble'],
+] as const;
+
+const entriesU13 = [
+  ['W006395', 'honored', 'adj.', '榮幸的', 'LI-LV4U13-V050', 137, 'privileged'],
+  ['W006396', 'humane', 'adj.', '人道的', 'LI-LV4U13-V056', 139, 'humanity'],
+  ['W006397', 'humanist', 'n.', '人道／文主義者', 'LI-LV4U13-V057', 139, 'humanity'],
+  ['W006398', 'humanitarian', 'adj./n.', '人道的；人道主義者', 'LI-LV4U13-V058', 139, 'humanity'],
+  ['W006399', 'human being', 'n.', '人類', 'LI-LV4U13-V059', 139, 'humanity'],
+  ['W002521', 'mankind', 'n.', '人類', 'LI-LV4U13-V060', 139, 'humanity'],
+  ['W006400', 'inhuman', 'adj.', '沒人性的', 'LI-LV4U13-V061', 139, 'humanity'],
+  ['W006401', 'martyr', 'n.', '烈士；殉道者', 'LI-LV4U13-V062', 139, 'sacrifice'],
+  ['W006402', 'depressed', 'adj.', '感到沮喪的', 'LI-LV4U13-V064', 139, 'depression'],
+  ['W006403', 'depressing', 'adj.', '令人沮喪的', 'LI-LV4U13-V065', 139, 'depression'],
+  ['W006404', 'sadness', 'n.', '悲傷', 'LI-LV4U13-V066', 139, 'depression'],
+  ['W006405', 'faithfulness', 'n.', '忠誠', 'LI-LV4U13-V071', 140, 'loyalty'],
+  ['W006406', 'forerunner', 'n.', '先驅', 'LI-LV4U13-V082', 142, 'pioneer'],
+  ['W006407', 'accessibility', 'n.', '易接近', 'LI-LV4U13-V085', 142, 'access'],
+  ['W006408', 'appraise', 'vt.', '評估', 'LI-LV4U13-V088', 142, 'evaluate'],
+  ['W006409', 'appraisal', 'n.', '評估', 'LI-LV4U13-V090', 143, 'evaluation'],
+  ['W006410', 'noxious', 'adj.', '有害的；有毒的', 'LI-LV4U13-V100', 144, 'exhaust'],
+  ['W006411', 'tiring', 'adj.', '累人的', 'LI-LV4U13-V101', 144, 'exhausting'],
+  ['W006412', 'grueling', 'adj.', '使人耗費精力的', 'LI-LV4U13-V102', 144, 'exhausting'],
+  ['W006413', 'tiredness', 'n.', '疲勞', 'LI-LV4U13-V103', 144, 'exhaustion'],
+  ['W006414', 'rebellious', 'adj.', '造反的；有叛逆性格的', 'LI-LV4U13-V107', 144, 'rebel'],
+  ['W006415', 'mystical', 'adj.', '神祕的', 'LI-LV4U13-V119', 145, 'mysterious'],
+  ['W006416', 'mystic', 'adj.', '神祕的', 'LI-LV4U13-V120', 145, 'mysterious'],
+  ['W006417', 'mythical', 'adj.', '神話的；虛構的', 'LI-LV4U13-V121', 145, 'mysterious'],
+  ['W006418', 'heavenly', 'adj.', '天堂的', 'LI-LV4U13-V122', 146, 'divine'],
+  ['W006419', 'err', 'vi.', '犯錯', 'LI-LV4U13-V123', 146, 'divine'],
+  ['W006420', 'extravagance', 'n.', '奢侈；浪費', 'LI-LV4U13-V124', 146, 'luxury'],
+  ['W006421', 'extravagant', 'adj.', '奢侈的；浪費的', 'LI-LV4U13-V125', 146, 'luxurious'],
+  ['W005417', 'headphones', 'n.', '（掛在頭上的）耳機（恆用複數）', 'LI-LV4U13-V129', 147, 'earphone'],
+  ['W006422', 'chitchat', 'vi./n.', '閒聊', 'LI-LV4U13-V130', 147, 'chew'],
+  ['W006423', 'chewing gum', 'n.', '口香糖', 'LI-LV4U13-V131', 147, 'chew'],
+  ['W006424', 'lifesaver', 'n.', '救生員', 'LI-LV4U13-V132', 148, 'lifeguard'],
+] as const;
+
 const cases = [
   {
     unit: 1, entries: entriesU01, proof: proofU01, restore: beforeCardsU01Text, current: beforeCardsU02Text,
@@ -167,9 +347,44 @@ const cases = [
     offsets: [46, 47, 51, 57, 64, 64, 64, 65, 66, 70, 71, 73, 74, 74, 78, 84, 91, 96, 96, 106, 106, 107, 107, 107],
   },
   {
-    unit: 6, entries: entriesU06, proof: proofU06, restore: beforeCardsU06Text, current: (_: string, raw: string) => raw,
+    unit: 6, entries: entriesU06, proof: proofU06, restore: beforeCardsU06Text, current: beforeCardsU07Text,
     prior: 94, fullCount: 6276, starterCount: 5987,
     offsets: [58, 58, 61, 72, 73, 74, 75, 75, 78, 78, 84, 84, 88, 89, 92, 92, 92, 93],
+  },
+  {
+    unit: 7, entries: entriesU07, proof: proofU07, restore: beforeCardsU07Text, current: beforeCardsU08Text,
+    prior: 99, fullCount: 6291, starterCount: 6002,
+    offsets: [53, 60, 60, 61, 67, 67, 68, 71, 74, 76, 85, 86, 88, 96, 96, 98],
+  },
+  {
+    unit: 8, entries: entriesU08, proof: proofU08, restore: beforeCardsU08Text, current: beforeCardsU09Text,
+    prior: 103, fullCount: 6307, starterCount: 6018,
+    offsets: [46, 46, 51, 51, 63, 69, 69, 72, 74, 81, 82, 91, 96, 97, 97, 99, 100],
+  },
+  {
+    unit: 9, entries: entriesU09, proof: proofU09, restore: beforeCardsU09Text, current: beforeCardsU10Text,
+    prior: 96, fullCount: 6327, starterCount: 6038,
+    offsets: [49, 49, 49, 53, 57, 57, 66, 67, 69, 69, 69, 77, 77, 81, 84, 85, 87, 88, 88, 96],
+  },
+  {
+    unit: 10, entries: entriesU10, proof: proofU10, restore: beforeCardsU10Text, current: beforeCardsU11Text,
+    prior: 92, fullCount: 6346, starterCount: 6057,
+    offsets: [45, 45, 45, 45, 46, 47, 59, 59, 60, 60, 61, 68, 71, 71, 76, 76, 76, 79, 79, 79, 82],
+  },
+  {
+    unit: 11, entries: entriesU11, proof: proofU11, restore: beforeCardsU11Text, current: beforeCardsU12Text,
+    prior: 80, fullCount: 6365, starterCount: 6076,
+    offsets: [50, 52, 52, 55, 57, 57, 57, 57, 57, 59, 59, 71, 71, 71, 72, 72, 72, 73, 74, 75, 80],
+  },
+  {
+    unit: 12, entries: entriesU12, proof: proofU12, restore: beforeCardsU12Text, current: beforePluralU12Text,
+    prior: 115, fullCount: 6388, starterCount: 6099,
+    offsets: [47, 54, 55, 56, 62, 62, 75, 78, 80, 81, 83, 87, 92, 92, 97, 100, 100, 100, 103, 103, 104, 104, 114, 115],
+  },
+  {
+    unit: 13, entries: entriesU13, proof: proofU13, restore: beforeCardsU13Text, current: beforeBritishU13Text,
+    prior: 101, fullCount: 6418, starterCount: 6129,
+    offsets: [49, 54, 54, 54, 54, 54, 54, 54, 55, 55, 55, 58, 68, 70, 72, 73, 80, 80, 80, 80, 83, 92, 92, 92, 92, 92, 92, 92, 95, 95, 95, 95],
   },
 ] as const;
 
@@ -181,7 +396,8 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
   };
   const words: WordRecord[] = JSON.parse(text(full));
   const pack = JSON.parse(text(starter));
-  const ids: string[] = entries.map(([id]) => id);
+  const linkIds: string[] = entries.map(([id]) => id);
+  const ids = [...new Set(linkIds)];
 
   it(`links the exact U${unit} related entries without changing the textbook readings`, () => {
     const source = text(`scripts/sources/LV4Unit${unit}.json`);
@@ -204,7 +420,20 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     expect(JSON.parse(text(path))).toEqual(original);
     const items = unitItems(unit, 'LV4');
     const unlinked = items.filter(r => r.sourceRole === 'related' && !r.officialWordId);
-    expect(unlinked.map(r => r.displayWord)).toEqual(unit === 5 ? ['convincing', 'notwithstanding'] : unit === 6 ? ['primarily', 'devoted'] : []);
+    const pending: Partial<Record<number, string[]>> = {
+      5: ['convincing', 'notwithstanding'],
+      6: ['primarily', 'devoted'],
+      9: ['endless'],
+      12: ['unusual', 'virtuous'],
+      13: ['devoted'],
+    };
+    expect(unlinked.map(r => r.displayWord)).toEqual(pending[unit] ?? []);
+    if (unit === 9) {
+      expect(unlinked[0]).toMatchObject({
+        learningItemId: 'LI-LV4U09-V091', sourcePage: 97, targetMeaningZh: '無盡的',
+        lexemeRef: 'endless', officialWordId: null, officialSenseId: null,
+      });
+    }
     expect(practiceIds(items)).toEqual([]);
     expect(proof.links).toEqual(entries.map(([wordId, word, , , learningItemId, sourcePage]) =>
       ({ wordId, word, learningItemId, sourcePage })));
@@ -212,14 +441,14 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
 
   it(`preserves U${unit} memberships and inserts the additions in textbook order`, () => {
     const latest = groupWordIds(templateGroup(unit, 'LV4'));
-    const group = beforePluralU05PracticeIds(unit, latest);
+    const group = unit === 12 ? beforePluralU12PracticeIds(unit, latest) : beforePluralU05PracticeIds(unit, latest);
     const { beforeWordIds, afterWordIds } = proof.practiceProjection;
     expect(beforeWordIds).toHaveLength(prior);
     const expected = [...beforeWordIds];
     offsets.forEach((offset, i) => expected.splice(offset + i, 0, ids[i]));
     expect(group).toEqual(expected);
     expect(group).toEqual(afterWordIds);
-    expect(new Set(group).size).toBe(prior + entries.length);
+    expect(new Set(group).size).toBe(prior + ids.length);
     expect(unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === unit)!.wordIds).toEqual(latest);
     expect(beforeRelatedCardsPracticeIds(unit, latest)).toEqual(beforeWordIds);
     expect(beforeSharedU21PracticeIds(unit, group)).toEqual(beforeSharedU21PracticeIds(unit, beforeWordIds));
@@ -227,13 +456,106 @@ for (const { unit, entries, proof, restore, current, prior, fullCount, starterCo
     expect(() => beforeSharedU21PracticeIds(unit, [...group, ids[0]])).toThrow('unrecorded');
   });
 
-  it(`U${unit} keeps exactly one traced draft card in both dictionaries and resolves each import`, () => {
+  it(`U${unit} keeps one card per source link in both dictionaries and resolves each import`, () => {
     const input = entries.map(([, word], i) => ({ word, meaning: '', row: i + 2 }));
     const old = JSON.parse(restore(starter, text(starter)));
-    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(ids.map(() => 'pending'));
+    expect(matchImportRows(input, old.words).map(m => m.status)).toEqual(linkIds.map(id => ['W001179', 'W002017', 'W001482', 'W001289', 'W003918', 'W002521', 'W005417'].includes(id) || (unit === 10 && id === 'W006293') || (unit === 11 && id === 'W006123') ? 'matched' : 'pending'));
     for (const list of [words, pack.words] as WordRecord[][]) {
-      expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: 0 });
+      expect(selectedImportIds(matchImportRows(input, list), {})).toEqual({ ids, duplicates: unit === 8 ? 1 : 0 });
       for (const [wordId, word, pos, meaningZh, key] of entries) {
+        if (wordId === 'W006293' && unit === 10) {
+          expect([word, pos, key]).toEqual(['ceaselessly', 'adv.', 'LI-LV4U10-V072']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word, pos, meaningZh, level: 'LV4', status: 'draft',
+            sourceNote: expect.stringContaining('LI-LV4U09-V052'),
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          continue;
+        }
+        if (wordId === 'W001482') {
+          expect([unit, word, pos, meaningZh, key]).toEqual([10, 'judgment', 'n.', '判斷', 'LI-LV4U10-V095']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'judgment/judgement', pos, level: 'LV2', wordVariants: ['judgment', 'judgement'],
+            meaningZh: '裁判；宣告；判決書；判斷；審判', status: 'draft',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const withVariant = [...input, { word: 'judgement', meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(withVariant, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
+        if (wordId === 'W006123' && unit === 11) {
+          expect([word, pos, key]).toEqual(['inspiring', 'adj.', 'LI-LV4U11-V064']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word, pos, meaningZh, level: 'LV4', status: 'draft',
+            sourceNote: expect.stringContaining('LV4 U01'),
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          continue;
+        }
+        if (wordId === 'W001289') {
+          expect([unit, word, pos, meaningZh, key]).toEqual([11, 'earring', 'n.', '耳環', 'LI-LV4U11-V056']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'earring(s)', pos, level: 'LV2', wordVariants: ['earring', 'earrings'],
+            meaningZh: '耳環；耳飾（單數 earring；複數 earrings）',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const withPlural = [...input, { word: 'earrings', meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(withPlural, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
+        if (wordId === 'W003918') {
+          expect([unit, word, pos, key]).toEqual([12, 'statistics', 'n.', 'LI-LV4U12-V126']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'statistic(s)', pos, level: 'LV4', wordVariants: ['statistic', 'statistics'],
+            meaningZh: '統計量；統計的；統計學的；統計學；統計資料',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const withSingular = [...input, { word: 'statistic', meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(withSingular, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
+        if (wordId === 'W002521' || wordId === 'W005417') {
+          const human = wordId === 'W002521';
+          expect([unit, word, pos, key]).toEqual(human
+            ? [13, 'mankind', 'n.', 'LI-LV4U13-V060']
+            : [13, 'headphones', 'n.', 'LI-LV4U13-V129']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([human
+            ? { wordId, word: 'mankind/humankind', pos, level: 'LV3', wordVariants: ['mankind', 'humankind'] }
+            : { wordId, word: 'headphone(s)', pos, level: 'LV6', wordVariants: ['headphone', 'headphones'] }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const alternate = human ? 'humankind' : 'headphone';
+          const inputWithAlias = [...input, { word: alternate, meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(inputWithAlias, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
+        if (wordId === 'W002017') {
+          expect(unit).toBe(8);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'adviser/advisor', pos, level: 'LV3', wordVariants: ['adviser', 'advisor'],
+            meaningZh: '顧問；勸告者；指導教師', status: 'draft',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          continue;
+        }
+        if (wordId === 'W001179') {
+          expect([unit, word, pos, key]).toEqual([7, 'comic', 'adj./n.', 'LI-LV4U07-V098']);
+          const existing = list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word));
+          expect(existing).toMatchObject([{
+            wordId, word: 'comic(s)', pos, level: 'LV2', wordVariants: ['comic', 'comics'],
+            meaningZh: '連環漫畫；喜劇演員；滑稽的人；滑稽的；連環畫',
+          }]);
+          expect(existing).toEqual(old.words.filter((w: WordRecord) => w.wordId === wordId));
+          const withPlural = [...input, { word: 'comics', meaning: '', row: input.length + 2 }];
+          expect(selectedImportIds(matchImportRows(withPlural, list), {})).toEqual({ ids, duplicates: 1 });
+          continue;
+        }
         expect(list.filter(w => w.wordId === wordId || w.wordVariants?.includes(word))).toMatchObject([{
           wordId, word, pos, meaningZh, wordVariants: [word], level: 'LV4', status: 'draft',
           sourceNote: expect.stringContaining(key),

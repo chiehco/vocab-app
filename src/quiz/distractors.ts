@@ -24,14 +24,14 @@ function levelNum(level: string): number {
 }
 
 // Compare display labels only. Keep the original records and relation lookup intact.
-function optionKey(value: string): string {
+export function optionKey(value: string): string {
   return value.normalize("NFKC")
     .replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, c => /\s/u.test(c) ? c : "")
     .replace(/\s+/gu, " ").trim().toLowerCase().replace(/[‘’]/g, "'");
 }
 
 // Only these complete labels conflict in a choice set. Keep the displayed senses intact.
-const conflictingLabels = new Map([
+export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   // U01 pp. 1–2 and 8–9 pair these meanings, including info and information.
   [optionKey("能生產的；有生產價值的；多產的；產出性的；富有成效的"), optionKey("多產的")],
   [optionKey("有說服力的；勸誘的；勸導性的"), optionKey("使人信服的")],
@@ -86,28 +86,151 @@ const conflictingLabels = new Map([
   [optionKey("提議；計劃；求婚；提案"), optionKey("（尤指商業上的）提議／案")],
   // U07 pp. 67–68 explicitly pairs contented with satisfied.
   [optionKey("感到滿足的"), optionKey("滿足的")],
+  // U07 pp. 74 and 76–77. The dictionary also uses the cooperate label for cooperation.
+  [optionKey("合作；協力；配合"), optionKey("合作")],
+  [optionKey("合作；勾結；通敵賣國者；奸細"), optionKey("合作")],
+  [optionKey("（名詞）手冊；指南；（形容詞）手的；手動的；體力的"), optionKey("手冊；指南")],
+  [optionKey("吵架；反目；怨言；方頭鑿"), optionKey("爭吵；口角")],
+  [optionKey("使更新；使恢復；復興；修補"), optionKey("更新")],
+  // U08 pp. 79–80, 85, 87 and 89. Compare complete dictionary labels only.
+  [optionKey("卓越的；顯著的；突出的；凸出的"), optionKey("重要的；有影響力的")],
+  [optionKey("事件；事變；小事；附帶的"), optionKey("附帶的")],
+  [optionKey("精準地；正好地"), optionKey("精確地")],
+  [optionKey("必定地"), optionKey("絕對地")],
+  [optionKey("顧問；勸告者；指導教師"), optionKey("顧問；徵詢意見者；顧問醫師")],
+  [optionKey("隔絕的；孤立的"), optionKey("與世隔絕的")],
+  [optionKey("福利；安寧；幸福；福利事業"), optionKey("福祉")],
   // U08 p. 85 lists absolutely under definitely. Use the dictionary labels even in U12.
   [optionKey("絕對；非常"), optionKey("絕對地")],
+  // U09 pp. 91, 95 and 97–99. Compare complete dictionary labels only.
+  [optionKey("不停的"), optionKey("持續不斷的；繼續的；連續的")],
+  [optionKey("持續不斷地"), optionKey("不停地")],
+  [optionKey("證人；目擊者；證據；證詞"), optionKey("目擊者")],
+  [optionKey("跋扈的；頤指氣使的"), optionKey("跋扈的")],
+  [optionKey("支配；佔優勢"), optionKey("統治；支配")],
+  [optionKey("永久的；不變的；固定的；持久的"), optionKey("永遠的")],
+  [optionKey("堡壘；要塞；易貨站；設要塞保衛"), optionKey("要塞")],
+  [optionKey("（形容詞）原始的；上古的；簡陋的；（另有名詞用法）原始人；早期藝術家"), optionKey("原始的")],
   // U09 p. 91 distinguishes interruptions, but both dictionary labels include 連續的 and 繼續的.
   [optionKey("連續的；繼續的；連續不斷的"), optionKey("持續不斷的；繼續的；連續的")],
+  // U10 pp. 101–109: compare the full labels, including verb and noun fallbacks.
+  [optionKey("缺點；不利；壞處"), optionKey("缺點")],
+  [optionKey("異議；反對；不喜歡；缺點"), optionKey("缺點")],
+  [optionKey("否則；不同地；別的方式"), optionKey("不同地")],
+  [optionKey("令人不安的"), optionKey("令人煩惱的")],
+  [optionKey("令人擔憂的"), optionKey("令人煩惱的")],
+  [optionKey("預知；預言；預報"), optionKey("預言")],
+  [optionKey("預言；預報；預測"), optionKey("預言")],
+  [optionKey("強迫；執行；堅持；予以強制執行；強制"), optionKey("實施；執行")],
+  [optionKey("時代；紀元；時期"), optionKey("時代")],
+  [optionKey("依賴他人者；依賴的；從屬的"), optionKey("扶養親屬；眷屬（英式拼法）")],
+  [optionKey("邏輯；邏輯學；推理的方法；推理"), optionKey("推理")],
+  [optionKey("殘忍的；野蠻的；不講理的"), optionKey("不講理的")],
+  [optionKey("准許進入；入場費；錄用；承認"), optionKey("（常指實際或實體的）進入（非抽象的進入）")],
+  // judgment shares 判斷 with estimate, while estimation only shares 評價 with estimate.
+  [optionKey("裁判；宣告；判決書；判斷；審判"), optionKey("估計；判斷；評價")],
+  // inspired and prominent share 卓越的. The separate eminent reading is still available.
+  [optionKey("受到啟發的；卓越的"), optionKey("卓越的；顯著的；突出的；凸出的")],
   // U10 pp. 106–107 pairs these adjectives, even when the dictionary lists the noun first.
   [optionKey("綜合體；情結；絡合物；複雜的"), optionKey("複雜的")],
   [optionKey("可靠的；可信賴的；確實的"), optionKey("可靠的；穩定的")],
+  // U11 pp. 115–116 and 120–121. Compare complete dictionary labels only.
+  [optionKey("津貼；零用錢；限額；折扣"), optionKey("零用錢（英）")],
+  [optionKey("不幸的；倒楣的"), optionKey("不幸的")],
+  [optionKey("想像的；虛構的；假想的"), optionKey("虛構的")],
+  [optionKey("有想像力的；想像的；虛構的"), optionKey("虛構的")],
+  [optionKey("可從中得到樂趣的；令人愉快的"), optionKey("有娛樂性；令人愉快的")],
+  [optionKey("隨和的；令人愉快的；同意的；合適的"), optionKey("有娛樂性；令人愉快的")],
+  [optionKey("令人愉快的；可愛的"), optionKey("有娛樂性；令人愉快的")],
+  [optionKey("易碎的；脆的；脆弱的"), optionKey("虛弱的")],
+  [optionKey("不牢固的；弱的；虛弱的；軟弱的；薄弱的；不擅長的；（茶等）淡的"), optionKey("虛弱的")],
+  // U12 pp. 123–135. Compare complete dictionary labels only.
+  [optionKey("焦慮；憂慮；令人焦慮的事"), optionKey("憂慮")],
+  [optionKey("戰慄；顫抖；憂慮；搖晃"), optionKey("憂慮")],
+  [optionKey("恢復；復原；痊癒；重獲"), optionKey("復元")],
+  [optionKey("名譽；名聲；聲望；公認證據"), optionKey("名譽（不可數）")],
+  [optionKey("撤回；取回；撤消；使撤退"), optionKey("提款；撤退；收回")],
+  [optionKey("隱居；引退；退役；退休；撤退"), optionKey("提款；撤退；收回")],
+  [optionKey("休息寓所；撤退；隱居；退避"), optionKey("提款；撤退；收回")],
+  [optionKey("巨大的；龐大的"), optionKey("巨大的")],
+  [optionKey("巨人般的；巨大的"), optionKey("巨大的")],
+  [optionKey("多山的；如山的；巨大的"), optionKey("巨大的")],
+  [optionKey("巨大的；非常的；可怕的"), optionKey("巨大的")],
+  [optionKey("巨大的；廣大的；非常的；大量的"), optionKey("巨大的")],
+  [optionKey("感激之情"), optionKey("感激")],
+  [optionKey("感激；賞識；鑑別；漲價"), optionKey("感激")],
+  [optionKey("感謝"), optionKey("感激")],
+  [optionKey("親切的；慈善的"), optionKey("親切的")],
+  // U12 p. 131: manners uses manner. Keep 禮貌, 方式 and 親切的 as separate overlaps.
+  [optionKey("禮貌；謙恭；好意；優待"), optionKey("樣子；禮貌；風格；方式")],
+  [optionKey("樣子；禮貌；風格；方式"), optionKey("種類；性質；方式；親切的")],
+  [optionKey("種類；性質；方式；親切的"), optionKey("親切的")],
+  [optionKey("友好的；親切的；互助的；友善地"), optionKey("親切的")],
+  [optionKey("愉快的；可愛的；活潑的；親切的"), optionKey("親切的")],
+  [optionKey("少年；少年讀物；少年的；不成熟的"), optionKey("不成熟的")],
+  [optionKey("早產的；過早的；不成熟的；早產兒"), optionKey("不成熟的")],
+  [optionKey("精確；正確；準確度"), optionKey("準確")],
+  [optionKey("持久的；永久的"), optionKey("永久的；不變的；固定的；持久的")],
+  [optionKey("持久的；耐用的"), optionKey("永久的；不變的；固定的；持久的")],
+  [optionKey("可接受的；合意的；可忍受的"), optionKey("可忍受的")],
+  [optionKey("貴族；高貴的；高尚的；貴族的"), optionKey("貴族的")],
+  // U13 pp. 137–148: retain the printed readings and compare full option labels.
+  [optionKey("人；人類；人類的；似人類的；人性的"), optionKey("人類")],
+  [optionKey("人類；（mankind 另可指）男性"), optionKey("人類")],
+  [optionKey("人性；人類；博愛"), optionKey("人類")],
+  [optionKey("男人；人類；人；為...配備人手"), optionKey("人類")],
+  [optionKey("生物；人類；不免一死的；人類的"), optionKey("人類")],
+  [optionKey("人道的；人道主義者"), optionKey("人道的")],
+  [optionKey("悲傷；哀惜；不幸；懊悔"), optionKey("悲傷")],
+  [optionKey("忠貞；忠誠；忠實；忠心"), optionKey("忠誠")],
+  [optionKey("評估；評價；賦值"), optionKey("評估")],
+  [optionKey("評估；估價；求值；鑑定"), optionKey("評估")],
+  [optionKey("估定；對...徵稅；評定；估計；評估"), optionKey("評估")],
+  [optionKey("累人的；煩人的"), optionKey("累人的")],
+  [optionKey("疲乏；疲勞；使疲勞；使心智衰弱"), optionKey("疲勞")],
+  [optionKey("神祕的；難解的；不可思議的"), optionKey("神祕的")],
+  [optionKey("神話的；虛構的"), optionKey("虛構的")],
+  [optionKey("錯誤；誤會；犯錯；誤認"), optionKey("犯錯")],
+  [optionKey("閒聊；隨筆；流言；愛講閒話的人"), optionKey("閒聊")],
+  [optionKey("戴在頭上的收話器；耳機；頭載數話器；聽筒；頭戴式受話器（headphone的複數形式）"), optionKey("耳機；聽筒")],
+  [optionKey("電話；電話機；打電話；受話器；耳機"), optionKey("耳機；聽筒")],
+  [optionKey("衛兵；禁衛軍；救生員"), optionKey("救生員")],
+  // U13 p. 144: noxious shares 有害的 and 有毒的. Only noxious belongs to both groups.
+  [optionKey("有害的；有毒的"), optionKey("有害的；傷害的")],
+  [optionKey("毀滅性的；破壞的；有害的；毀壞的"), optionKey("有害的；傷害的")],
+  [optionKey("淘氣的；有害的；惡作劇的；胡攪的"), optionKey("有害的；傷害的")],
+  [optionKey("有毒的；中毒的；毒物的"), optionKey("有害的；有毒的")],
+  [optionKey("有毒的；惡毒的；討厭的"), optionKey("有害的；有毒的")],
+  // U13 p. 146: each label keeps its own key and one direct group key.
+  // 奢侈 links luxury and extravagance. Do not extend 浪費 to luxury or luxurious.
+  [optionKey("奢侈；豪華；奢侈的；豪華的"), optionKey("奢侈的；浪費的")],
+  [optionKey("豪華的；奢侈的；放縱的"), optionKey("奢侈的；浪費的")],
+  [optionKey("奢侈的；浪費的"), optionKey("奢侈；浪費")],
+  [optionKey("奢侈；浪費"), optionKey("奢侈；豪華；奢侈的；豪華的")],
+  [optionKey("大方的；豐富的；浪費的；浪費"), optionKey("奢侈；浪費")],
+  [optionKey("花費；浪費；度過；消耗"), optionKey("奢侈；浪費")],
+  [optionKey("浪費；廢物；損耗；消耗"), optionKey("奢侈；浪費")],
+  [optionKey("瑣事；少量；浪費；開玩笑"), optionKey("奢侈；浪費")],
   // U14 p. 150 gives both verbs 吹牛. U16 pp. 178–179 uses both as headwords.
   [optionKey("吹牛；自誇；誇口說；自恃有"), optionKey("吹牛")],
   // U15 p. 166: a bare 重複的 is also correct for the more specific adjective.
   [optionKey("（工作、動作等以乏味方式）重複的"), optionKey("重複的；屢次的")],
   // U21 p. 228 gives broke and penniless the same adjective gloss.
   [optionKey("一文不名的"), optionKey("身無分文的")],
+  // U21 p. 231 vs U22 p. 237: only the full dictionary label includes 令人討厭的.
+  [optionKey("麻煩的；令人討厭的"), optionKey("令人厭惡的（修飾事物）")],
   // U23 p. 248: avenge and revenge both allow 報仇.
   [optionKey("報仇；復仇；報復"), optionKey("報仇")],
   // U23 p. 252 distinguishes cyclone and tornado, but both dictionary labels start with 旋風.
   [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
 ]);
 
-function meaningKey(word: WordRecord): string {
+// Keep the label itself and its direct group. Do not follow a second link:
+// two different senses of the same word need not overlap with each other.
+function meaningKeys(word: WordRecord): string[] {
   const label = optionKey(word.meaningZh ?? "");
-  return conflictingLabels.get(label) ?? label;
+  const group = conflictingLabels.get(label);
+  return group ? [label, group] : [label];
 }
 
 function optionForms(word: WordRecord): string[] {
@@ -132,19 +255,19 @@ export function pickDistractors(
   const picked: WordRecord[] = [];
   const usedIds = new Set([target.wordId]);
   const usedForms = new Set(optionForms(target).filter(Boolean));
-  const meanings = new Set([meaningKey(target)]);
+  const meanings = new Set(meaningKeys(target));
 
   // Check at selection time so two candidates in the same shuffle cannot collide.
   function consider(w: WordRecord) {
     if (usedIds.has(w.wordId)) return;
-    const meaning = meaningKey(w);
-    if (!meaning || meanings.has(meaning)) return;
+    const keys = meaningKeys(w);
+    if (!keys[0] || keys.some(key => meanings.has(key))) return;
     const forms = optionForms(w);
     if (!forms[0] || forms.some(form => usedForms.has(form))) return;
     picked.push(w);
     usedIds.add(w.wordId);
     for (const form of forms) if (form) usedForms.add(form);
-    meanings.add(meaning);
+    for (const key of keys) meanings.add(key);
   }
 
   for (const w of preferred) {
