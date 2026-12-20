@@ -1,8 +1,8 @@
 import {recoveredUnit18OriginalItems} from './recoveredUnit18History.testSupport';
 import {beforeU03DirectNames} from './lv3U03Starter.testSupport';
-import {beforeLV4PublishedText} from './lv4Published.testSupport';
+import {beforeLV4PublishedTexts} from './lv4Published.testSupport';
 import {recoveredUnit12OriginalItems} from './recoveredUnit12History.testSupport';
-import {auditContract, auditHash, isAuditUnitStep, loadLV3Chain, lv3AfterUnit1PublishedText} from './lv3Audit.testSupport';
+import {auditContract, auditHash, isAuditUnitStep, loadLV3Chain, lv3AfterUnitPublishedTexts} from './lv3Audit.testSupport';
 import lv3Checkpoint from '../../../docs/lv3-audit-20261107/U01-checkpoint.json';
 import {lv3Unit1BeforeAudit} from './lv3Unit1Audit.testSupport';
 import {lv2Unit50BeforeAudit} from './lv2Unit50Audit.testSupport';
@@ -121,19 +121,31 @@ function historicalDirectProjection() {
   ]);
   expect(paths).toHaveLength(131);
   expect(paths.filter(path => !changed.has(path))).toHaveLength(113);
-  const project = (path: string, actualText: string) => {
-    if (!paths.includes(path)) throw new Error('Unregistered out-of-domain direct JSON path');
-    const text = beforeLV4PublishedText(path,actualText.replace(/\r\n/g, '\n'));
-    if (changed.has(path)) return JSON.parse(lv3AfterUnit1PublishedText(path, text));
-    expect(createHash('sha256').update(text).digest('hex'), `Unchanged checkpoint bytes: ${path}`).toBe(guards[path]);
-    return JSON.parse(text);
+  const project = (documents: Record<string, string>) => {
+    const entries = Object.entries(documents).map(([path, raw]) => {
+      if (!paths.includes(path)) throw new Error('Unregistered out-of-domain direct JSON path');
+      return [path, raw.replace(/\r\n/g, '\n')] as const;
+    });
+    // The LV3 inverse already checks later publications. Only untouched files
+    // need the separate release projection and the independent U01 byte guard.
+    const audited = entries.filter(([path]) => changed.has(path));
+    const untouched = entries.filter(([path]) => !changed.has(path));
+    const restored: Record<string, string> = audited.length ? lv3AfterUnitPublishedTexts('LV3-U01', Object.fromEntries(audited)) : {};
+    const original = beforeLV4PublishedTexts(Object.fromEntries(untouched));
+    return entries.map(([path]) => {
+      if (changed.has(path)) return JSON.parse(restored[path]);
+      const text = original[path];
+      expect(createHash('sha256').update(text).digest('hex'), 'Unchanged checkpoint bytes: ' + path).toBe(guards[path]);
+      return JSON.parse(text);
+    });
   };
   return {paths, changed, project};
 }
 
 const historicalFileBatches = [
-  {label: 'changed files 1-8', changed: true, start: 0, end: 8},
-  {label: 'changed files 9-18', changed: true, start: 8, end: 18},
+  {label: 'changed files 1-6', changed: true, start: 0, end: 6},
+  {label: 'changed files 7-12', changed: true, start: 6, end: 12},
+  {label: 'changed files 13-18', changed: true, start: 12, end: 18},
   {label: 'unchanged files 1-57', changed: false, start: 0, end: 57},
   {label: 'unchanged files 58-113', changed: false, start: 57, end: 113},
 ] as const;
@@ -146,7 +158,7 @@ it('partitions all historical direct files and baseline units exactly once', () 
   const {paths, changed} = historicalDirectProjection();
   const batches = historicalFileBatches.map(batch => historicalBatchPaths(paths, changed, batch));
   const coveredPaths = batches.flat();
-  expect(batches.map(batch => batch.length)).toEqual([8, 10, 57, 56]);
+  expect(batches.map(batch => batch.length)).toEqual([6, 6, 6, 57, 56]);
   expect(coveredPaths).toHaveLength(131);
   expect(new Set(coveredPaths).size).toBe(131);
   expect([...coveredPaths].sort()).toEqual(paths);
@@ -191,12 +203,12 @@ it.each(historicalFileBatches)('retains historical curriculum and question ident
   const {paths, changed, project} = historicalDirectProjection();
   const files = beforeU03DirectNames(readdirSync(dir).filter(name => name.endsWith('.json')));
   expect(files.map(file => 'src/features/direct/' + file).sort(), 'No missing or out-of-domain JSON files').toEqual(paths);
-  for (const path of historicalBatchPaths(paths, changed, batch)) {
-    const text = readFileSync(path, 'utf8');
-    const current = JSON.parse(text);
-    record(current, installed);
-    record(project(path, text));
-  }
+  const selected = historicalBatchPaths(paths, changed, batch);
+  const documents = Object.fromEntries(selected.map(path => [path, readFileSync(path, 'utf8')]));
+  for (const text of Object.values(documents)) record(JSON.parse(text), installed);
+  const restored = project(documents);
+  expect(restored).toHaveLength(selected.length);
+  for (const document of restored) record(document);
   expect(baseline.previousUnits).toHaveLength(124);
   for (const old of baseline.previousUnits.filter(old => installed.has(old.templateId))) {
     const retained = existing.get(old.templateId)!;
@@ -379,14 +391,33 @@ it.each(historicalFileBatches)('retains historical curriculum and question ident
   }
 });
 
-it('rejects unknown changed-file bytes, unchanged-file bytes, and out-of-domain direct files', () => {
+it.each([1, 2])('keeps mixed projections ordered and rechecks entry %i after a successful read', index => {
   const {project} = historicalDirectProjection();
-  for (const path of ['src/features/direct/curriculumLV3Unit13.json', 'src/features/direct/curriculumLV3Unit12.json', 'src/features/direct/curriculumLV3Unit10.json', 'src/features/direct/curriculumLV3Unit6.json', 'src/features/direct/curriculumLV1Unit16.json']) {
-    const text = readFileSync(path, 'utf8');
-    expect(() => project(path, text + ' ')).toThrow();
-    expect(() => project(path, JSON.stringify({...JSON.parse(text), unrecordedField: true}) + '\n')).toThrow();
-  }
-  expect(() => project('src/features/direct/unrecorded.json', '{}\n')).toThrow(/out-of-domain/);
+  const paths = ['src/features/direct/curriculumLV3Unit10.json', 'src/features/direct/curriculumLV1Unit16.json',
+    'src/features/direct/curriculumLV3Unit9.json'];
+  const documents = Object.fromEntries(paths.map(path => [path, readFileSync(path, 'utf8')]));
+  const original = { ...documents };
+  const restored = project(documents);
+  expect(restored.map(d => d.template.templateId)).toEqual(paths.map(p => JSON.parse(documents[p]).template.templateId));
+  expect(documents).toEqual(original);
+  const path = paths[index];
+  expect(() => project({ ...documents, [path]: documents[path] + ' ' })).toThrow();
+  expect(documents).toEqual(original);
+});
+
+it.each([
+  'curriculumLV3Unit13', 'curriculumLV3Unit12', 'curriculumLV3Unit10', 'curriculumLV3Unit6', 'curriculumLV1Unit16',
+])('rejects unknown bytes and fields in %s', name => {
+  const {project} = historicalDirectProjection();
+  const path = 'src/features/direct/' + name + '.json';
+  const text = readFileSync(path, 'utf8');
+  expect(() => project({[path]: text + ' '})).toThrow();
+  expect(() => project({[path]: JSON.stringify({...JSON.parse(text), unrecordedField: true}) + '\n'})).toThrow();
+});
+
+it('rejects out-of-domain direct files and drift in installed U12 items', () => {
+  const {project} = historicalDirectProjection();
+  expect(() => project({'src/features/direct/unrecorded.json': '{}\n'})).toThrow(/out-of-domain/);
   const changedCallerItems=structuredClone(pack12.learningItems);
   changedCallerItems[0].targetMeaningZh='unrecorded';
   expect(()=>recoveredUnit12OriginalItems(changedCallerItems)).toThrow(/Installed U12 items differ/);
@@ -394,7 +425,7 @@ it('rejects unknown changed-file bytes, unchanged-file bytes, and out-of-domain 
 
 it.each([
   {pack: pack12, vocabulary: 119, usage: 63, mapped: 96, unmapped: 22},
-  {pack: pack18, vocabulary: 102, usage: 44, mapped: 85, unmapped: 16},
+  {pack: pack18, vocabulary: 102, usage: 44, mapped: 86, unmapped: 15},
   {pack: pack21, vocabulary: 119, usage: 36, mapped: 74, unmapped: 44},
 ])('registers $pack.template.templateId as complete text with honest supplement and practice boundaries', ({pack, vocabulary, usage, mapped, unmapped}) => {
   const unit = findUnit(pack.template.templateId)!;

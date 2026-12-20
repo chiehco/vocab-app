@@ -13,11 +13,11 @@ const starter: WordRecord[] = read('public/data/v1/sa-pack.json').words;
 
 // [unit, printed vocabulary rows, linked rows, distinct practice IDs in this unit]
 const coverage = [
-  [1, 123, 100, 99], [2, 138, 116, 116], [3, 116, 116, 116], [4, 122, 107, 107],
-  [5, 112, 92, 90], [6, 105, 83, 82], [7, 100, 85, 84], [8, 98, 82, 81],
-  [9, 108, 81, 81], [10, 132, 95, 93], [11, 137, 113, 112], [12, 119, 97, 96],
-  [13, 112, 93, 89], [14, 92, 68, 68], [15, 122, 89, 88], [16, 134, 96, 95],
-  [17, 110, 78, 76], [18, 102, 86, 85], [19, 109, 79, 78], [20, 101, 70, 70],
+  [1, 123, 100, 99], [2, 138, 116, 116], [3, 116, 116, 116], [4, 122, 109, 109],
+  [5, 112, 92, 90], [6, 105, 83, 82], [7, 100, 86, 85], [8, 98, 82, 81],
+  [9, 108, 83, 83], [10, 132, 96, 94], [11, 137, 114, 113], [12, 119, 97, 96],
+  [13, 112, 95, 91], [14, 92, 69, 69], [15, 122, 89, 88], [16, 134, 98, 97],
+  [17, 110, 79, 77], [18, 102, 87, 86], [19, 109, 80, 79], [20, 101, 70, 70],
   [21, 87, 63, 63], [22, 112, 89, 88], [23, 141, 105, 104], [24, 115, 79, 79],
 ] as const;
 
@@ -39,7 +39,7 @@ it.each(coverage)('LV3 U%i preserves textbook order and resolves every linked ca
 it('resolves every distinct LV3 practice ID exactly once in each pool and the catalog', () => {
   expect(coverage.map(([unit]) => unit)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
   const ids = new Set(coverage.flatMap(([unit]) => groupWordIds(templateGroup(unit, 'LV3'))));
-  expect(ids.size).toBe(1945);
+  expect(ids.size).toBe(1959);
   for (const pool of [full, starter, wordCatalog]) {
     const found = pool.map(card => card.wordId).filter(id => ids.has(id));
     expect(found).toHaveLength(ids.size);
@@ -53,7 +53,7 @@ it('separates spelling candidates from actual membership and preserves the two e
   const gaps = coverage.flatMap(([unit]) => unitItems(unit, 'LV3')
     .filter(row => row.kind === 'vocabulary' && !row.officialWordId)
     .map(row => ({ unit, row })));
-  expect(gaps).toHaveLength(585);
+  expect(gaps).toHaveLength(570);
   expect(gaps.filter(({ row }) => row.practiceMode === 'target_word_cloze')).toHaveLength(45);
   for (const { unit, row } of gaps) {
     expect(row.practiceMode).toBe(unit <= 2 ? 'target_word_cloze' : 'read_only');
@@ -83,7 +83,7 @@ it('separates spelling candidates from actual membership and preserves the two e
       }];
     });
     expect(found).toEqual(candidates);
-    expect(found).toHaveLength(45);
-    expect(new Set(found.map(row => row.wordId)).size).toBe(41);
+    expect(found).toHaveLength(30);
+    expect(new Set(found.map(row => row.wordId)).size).toBe(28);
   }
 });

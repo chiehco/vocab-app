@@ -206,7 +206,7 @@ const endlessU09Pin='0a64ba9ce21e44c502466b3f6e8af3eaf107165d72c289f9a04bc209228
 const supplementsU19Pin='20d5a246f2a692fd02dcd6831d9418a1ed8df88248b5abb04ec8581e5d69ecac';
 const witchMeaningPin='7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff';
 const layers=[
- {unit:87,manifest:lv3ExistingCards,pin:'e28dccad163373c3cf0c05a690a927c37786a3339fa26815a92298a0f0a66a4c'},
+ {unit:87,manifest:lv3ExistingCards,pin:'214d7a560778de7c8cb5ab5c48fc7a390c2e1d3f2d939f60903722fe9156291d'},
  {unit:86,manifest:lv3U03Cards,pin:'0d3e77f97a0c786926fc7544aef62ccce98703034bf5c5d74f0d7d06538f51fc'},
  {unit:85,manifest:supplementsU19,pin:supplementsU19Pin},
  {unit:84,manifest:endlessU09,pin:endlessU09Pin},
@@ -377,6 +377,15 @@ export function beforeLV4LaterUnitsText(path:string,text:string,unit:number):str
  // Authenticate proofs and hash the entire current input on EVERY call, including hits.
  authenticate();
  return projectAuthenticated(path,text,unit);
+}
+
+/** Capture immutable file contents before checking the shared release manifests. */
+export function beforeLV4PublishedTexts(documents:Record<string,string>):Record<string,string>{
+ const entries=Object.entries(documents);
+ for(const [,raw] of entries)assert.equal(typeof raw,'string','expected LV4 source text');
+ if(!entries.length)return {};
+ authenticate();
+ return Object.fromEntries(entries.map(([path,raw])=>[path,projectAuthenticated(path,raw,0)]));
 }
 
 /** Compare both sides of a single historical release against the same input bytes. */
