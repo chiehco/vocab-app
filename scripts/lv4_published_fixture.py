@@ -12,7 +12,6 @@ LAYERS.insert(0,('docs/lv4-releases-20261203/december-mapping-approved.json','ed
 
 SHARED_U21=('docs/issue60/w1/lv4-u21-shared-word.json','2bd8a35d757e2b14e5b7caca1da54c764b545e151a9b1f5b67142fa08bbfa855')
 LAYERS.insert(0,SHARED_U21)
-
 WITCH_MEANING=('docs/issue60/w1/witch-meaning-20261217.json','7e2924420574fdcb6ce2bb97163f1dedf4077d1543247b0c6c1e1dd623c060ff')
 LAYERS.insert(0,WITCH_MEANING)
 
@@ -20,6 +19,26 @@ AVENGE_U23=('docs/issue60/w1/lv4-u23-avenge.json','f435f70180e8d40221aa3af6b5c17
 LAYERS.insert(0,AVENGE_U23)
 PAGE228_U21=('docs/issue60/w1/lv4-u21-page228.json','ccc009a17ca3f45642f79f43fa5038cb465c51afe01aed894be1fb93e820a9ac')
 LAYERS.insert(0,PAGE228_U21)
+DISGUSTING_U22=('docs/issue60/w1/lv4-u22-disgusting.json','9e7652b94dc3049089bdf2e7b8d6d13104d64e5c1ab6cef73510bcde6b9f2890')
+LAYERS.insert(0,DISGUSTING_U22)
+HEADWORDS_U23=('docs/issue60/w1/lv4-u23-cyclone-stocking.json','4132eb1a0c0bab4cf7895393a90047a0e61771fd5403ea31cc3c72e01edc4e3c')
+LAYERS.insert(0,HEADWORDS_U23)
+NYLON_U24=('docs/issue60/w1/lv4-u24-nylon.json','9781e3bbb933e64e50fe91311e7c0fd674653065b1dcc0237a0d6f97b61627da')
+LAYERS.insert(0,NYLON_U24)
+EMBARRASSING_U03=('docs/issue60/w1/lv4-u03-embarrassing.json','806ab2d6bb7e1f3012a29ffe0f7ea386839f9f10aab6356dbfe45ce1bdfa1144')
+LAYERS.insert(0,EMBARRASSING_U03)
+HEADWORDS_U04=('docs/issue60/w1/lv4-u04-essentially-accomplished.json','3b7b489cd048eeb8e47d0eac9f08a4c03510868987f2be71162658799b738af0')
+LAYERS.insert(0,HEADWORDS_U04)
+HEADWORDS_U05=('docs/issue60/w1/lv4-u05-headwords.json','66c52261591d7b8b20391c431e8faa2ac7e2b92176c247be024c0f7e7de99786')
+LAYERS.insert(0,HEADWORDS_U05)
+ISOLATED_U08=('docs/issue60/w1/lv4-u08-isolated.json','8bc158142fd8084a5f22f536c1949426a7d13361eb58190fe51bc87c52776dff')
+LAYERS.insert(0,ISOLATED_U08)
+HEADWORDS_U09=('docs/issue60/w1/lv4-u09-headwords.json','5cabb87f01410a6e9c230ad677e62e9325545ff13aa5d477b030b41e00d05104')
+LAYERS.insert(0,HEADWORDS_U09)
+HEADWORDS_U10=('docs/issue60/w1/lv4-u10-headwords.json','c0cbd4c507cdd44714ea5538ea8656bdb6511b8663d09fc74272c6f86d505807')
+LAYERS.insert(0,HEADWORDS_U10)
+HEADWORDS_U11=('docs/issue60/w1/lv4-u11-headwords.json','9146115b3f6fea454276bdc8a5bc74c7ef595954aa79b165d971fd24c7779a31')
+LAYERS.insert(0,HEADWORDS_U11)
 
 def encoded(value,indent=None):
  return json.dumps(value,ensure_ascii=False,indent=indent,separators=(',',':') if indent is None else None).encode()

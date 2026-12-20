@@ -7,10 +7,10 @@ import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import { matchImportRows, selectedImportIds } from './groupImport';
 import { groupWordIds } from './groupScope';
-import { beforePage228PracticeIds, beforePage228Text } from './lv4Published.testSupport';
+import { beforeDisgustingU22Text, beforePage228PracticeIds, beforePage228Text } from './lv4Published.testSupport';
 import { templateGroup, unitItems } from './model';
 
-const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const text = (path: string) => beforeDisgustingU22Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const data = 'public/data/v1/';
 const words: WordRecord[] = JSON.parse(text(data + 'words.json'));

@@ -1,0 +1,356 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 24,
+  "sourceLfSha256": "52dbd5286fb292a1c17a6c84208ba553fc153d43e07b0600cdff4ea7d4c1459e",
+  "links": [
+    {
+      "sourcePage": 259,
+      "learningItemId": "LI-LV4U24-V013",
+      "word": "nylon",
+      "wordId": "W006598"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "35f3acc95889643d73341c9ed2fd08e3198a0936bf3ebe544c3afdaa3d15cec2",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6129,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006598",
+            "word": "nylon",
+            "wordVariants": [
+              "nylon"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "尼龍",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U24 p259；沿用既有source_checked教材稿；LI-LV4U24-V013；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "f48ad99cde094a874910841468e5624485b273d2ccd97e4bf9fbf2cafd476cb6"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "26a7b2725a09f4c53cd12d4ba73bb82e2be89981768c724698f42be2bfb2dee3",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6129,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006598",
+            "word": "nylon",
+            "variants": [
+              "nylon"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "9b6765d8446c2744d7787f392933fe5a56ec581099e78c543cae56667010d425"
+    },
+    "src/features/direct/curriculumLV4Unit24.json": {
+      "beforeHash": "6df04368cf91a8f5ac2119b857447a361ea2e2bcf0e058071b9b5a62379c1908",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U24-V013"
+          },
+          "field": "lexemeRef",
+          "before": "nylon",
+          "after": "W006598"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U24-V013"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006598"
+        }
+      ],
+      "afterHash": "0505b3a98e85ed70764cb0d5534e155c791c29863c59990a94897c1a63e147ab"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "a887c3f59804733ae9abe89de420a8c33afa20823e555e30eb055c4d752de685",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6130,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "35f3acc95889643d73341c9ed2fd08e3198a0936bf3ebe544c3afdaa3d15cec2",
+        "contentHash": "1b3f55ac8babd75f1d9a30751425daf99e56e2af2d6086d865a275038022b1cb",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "e87d01d5be3d306352969342b4818c65d2e358781ed52966e14fad88bd19f313"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "11992f5f47016965aada7387a697bed15199abe841162c9b1cc9832fe0e2cca4",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 5839,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006598",
+            "word": "nylon",
+            "wordVariants": [
+              "nylon"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "尼龍",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U24 p259；沿用既有source_checked教材稿；LI-LV4U24-V013；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "counts": {
+          "words": 5840,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:e6ab6062d18f1a407061e577c33a851ef6d24ae392e6f83e26afc025674052bb",
+        "contentHash": "sa:d727d0d5e58a9b684bec543d31c46475450180ca7cf04b187d1da9815ed953de"
+      },
+      "afterHash": "b5b5094da4f536d575ff6972742057eb784d7ff1349082362a7c800c8d23b01d"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003403",
+      "W003446",
+      "W003462",
+      "W003498",
+      "W003502",
+      "W003513",
+      "W003512",
+      "W003582",
+      "W003583",
+      "W003563",
+      "W003587",
+      "W003600",
+      "W003610",
+      "W003648",
+      "W003656",
+      "W003661",
+      "W003671",
+      "W003675",
+      "W003681",
+      "W003684",
+      "W003683",
+      "W003693",
+      "W003694",
+      "W003695",
+      "W003711",
+      "W003715",
+      "W003729",
+      "W003747",
+      "W003751",
+      "W003764",
+      "W003763",
+      "W003805",
+      "W003880",
+      "W003961",
+      "W003908",
+      "W003758",
+      "W003665",
+      "W003601",
+      "W003525",
+      "W003453",
+      "W003368",
+      "W003326",
+      "W003641",
+      "W003735",
+      "W003682",
+      "W000121",
+      "W001397",
+      "W006599",
+      "W002369",
+      "W002422",
+      "W002552",
+      "W001447",
+      "W002445",
+      "W004738",
+      "W001496",
+      "W001500",
+      "W005996",
+      "W002057",
+      "W000867",
+      "W005570",
+      "W003452",
+      "W001761",
+      "W000556",
+      "W000666",
+      "W005629",
+      "W001591",
+      "W004188",
+      "W001948",
+      "W003263",
+      "W001743",
+      "W003265",
+      "W001629",
+      "W004852",
+      "W002651",
+      "W004014",
+      "W005014",
+      "W001644",
+      "W005304",
+      "W001936",
+      "W002792",
+      "W001655",
+      "W002696",
+      "W001806",
+      "W003472",
+      "W003248"
+    ],
+    "afterWordIds": [
+      "W003403",
+      "W003446",
+      "W003462",
+      "W003498",
+      "W003502",
+      "W003513",
+      "W003512",
+      "W003582",
+      "W003583",
+      "W003563",
+      "W003587",
+      "W003600",
+      "W006598",
+      "W003610",
+      "W003648",
+      "W003656",
+      "W003661",
+      "W003671",
+      "W003675",
+      "W003681",
+      "W003684",
+      "W003683",
+      "W003693",
+      "W003694",
+      "W003695",
+      "W003711",
+      "W003715",
+      "W003729",
+      "W003747",
+      "W003751",
+      "W003764",
+      "W003763",
+      "W003805",
+      "W003880",
+      "W003961",
+      "W003908",
+      "W003758",
+      "W003665",
+      "W003601",
+      "W003525",
+      "W003453",
+      "W003368",
+      "W003326",
+      "W003641",
+      "W003735",
+      "W003682",
+      "W000121",
+      "W001397",
+      "W006599",
+      "W002369",
+      "W002422",
+      "W002552",
+      "W001447",
+      "W002445",
+      "W004738",
+      "W001496",
+      "W001500",
+      "W005996",
+      "W002057",
+      "W000867",
+      "W005570",
+      "W003452",
+      "W001761",
+      "W000556",
+      "W000666",
+      "W005629",
+      "W001591",
+      "W004188",
+      "W001948",
+      "W003263",
+      "W001743",
+      "W003265",
+      "W001629",
+      "W004852",
+      "W002651",
+      "W004014",
+      "W005014",
+      "W001644",
+      "W005304",
+      "W001936",
+      "W002792",
+      "W001655",
+      "W002696",
+      "W001806",
+      "W003472",
+      "W003248"
+    ]
+  }
+}

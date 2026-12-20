@@ -1,0 +1,805 @@
+{
+  "decision": "D-112/D-114",
+  "unit": 9,
+  "sourceLfSha256": "a48ccbf8bf4043632225943c8e821c2729544d4f19db9baae16e7d87830c1601",
+  "links": [
+    {
+      "sourcePage": 91,
+      "learningItemId": "LI-LV4U09-V002",
+      "word": "continuously",
+      "wordId": "W006285"
+    },
+    {
+      "sourcePage": 96,
+      "learningItemId": "LI-LV4U09-V023",
+      "word": "dissatisfaction",
+      "wordId": "W006287"
+    },
+    {
+      "sourcePage": 99,
+      "learningItemId": "LI-LV4U09-V037",
+      "word": "laboratory",
+      "wordId": "W003581"
+    },
+    {
+      "sourcePage": 100,
+      "learningItemId": "LI-LV4U09-V042",
+      "word": "annoyed",
+      "wordId": "W006288"
+    },
+    {
+      "sourcePage": 100,
+      "learningItemId": "LI-LV4U09-V043",
+      "word": "annoying",
+      "wordId": "W006289"
+    }
+  ],
+  "files": {
+    "public/data/v1/words.json": {
+      "beforeHash": "d80146a8c79178e4ccbe877f8b8ec6ceb849e7dca70efb6e6cafcda5cfff3664",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6117,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006285",
+            "word": "continuously",
+            "wordVariants": [
+              "continuously"
+            ],
+            "level": "LV4",
+            "pos": "adv.",
+            "posAll": [
+              "adv."
+            ],
+            "meaningZh": "持續不斷地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p91；沿用既有source_checked教材稿；LI-LV4U09-V002；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6119,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006287",
+            "word": "dissatisfaction",
+            "wordVariants": [
+              "dissatisfaction"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "不滿；不平",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p96；沿用既有source_checked教材稿；LI-LV4U09-V023；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6120,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006288",
+            "word": "annoyed",
+            "wordVariants": [
+              "annoyed"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "感到惱怒的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p100；沿用既有source_checked教材稿；LI-LV4U09-V042；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6121,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006289",
+            "word": "annoying",
+            "wordVariants": [
+              "annoying"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "討厭的；煩人的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p100；沿用既有source_checked教材稿；LI-LV4U09-V043；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "b2022a84a5d6874c7f190f717c24128867242325760c9716affeaf0a1f930e36"
+    },
+    "src/features/direct/wordCatalog.json": {
+      "beforeHash": "a35c2ab72796970ea781aa3c5cf29f634adec4cf9bf2d325be2546cc5aaff963",
+      "indent": null,
+      "finalNewline": false,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": null,
+          "index": 6117,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006285",
+            "word": "continuously",
+            "variants": [
+              "continuously"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6119,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006287",
+            "word": "dissatisfaction",
+            "variants": [
+              "dissatisfaction"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6120,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006288",
+            "word": "annoyed",
+            "variants": [
+              "annoyed"
+            ]
+          },
+          "inserted": true
+        },
+        {
+          "dataset": null,
+          "index": 6121,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006289",
+            "word": "annoying",
+            "variants": [
+              "annoying"
+            ]
+          },
+          "inserted": true
+        }
+      ],
+      "afterHash": "ff3cb499075cabed43d36b96388f7a5749e99554b93ba52f260e1b1a5f7d38be"
+    },
+    "src/features/direct/curriculumLV4Unit9.json": {
+      "beforeHash": "91c08632afe42d55e2670e4047c8fc9bfef92a74d1ad29cfcd950f36359da7fb",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V037"
+          },
+          "field": "lexemeRef",
+          "before": "laboratory",
+          "after": "W003581"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V037"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W003581"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V002"
+          },
+          "field": "lexemeRef",
+          "before": "continuously",
+          "after": "W006285"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V002"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006285"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V023"
+          },
+          "field": "lexemeRef",
+          "before": "dissatisfaction",
+          "after": "W006287"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V023"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006287"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V042"
+          },
+          "field": "lexemeRef",
+          "before": "annoyed",
+          "after": "W006288"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V042"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006288"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V043"
+          },
+          "field": "lexemeRef",
+          "before": "annoying",
+          "after": "W006289"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV4U09-V043"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006289"
+        }
+      ],
+      "afterHash": "d23cff82e1fdbbb4705121faaaef7e614b7e1ec9e348729efd55eaa7605b01d9"
+    },
+    "public/data/v1/meta.json": {
+      "beforeHash": "a7cf6b4db1c0d475493b542dfcf6a71d1a2d2a7077f5dbdad3c607bfd16fc5b6",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "sourceFile": "萬詞譜母表_SA義項清理整合_20260904.xlsx",
+        "counts": {
+          "words": 6140,
+          "senses": 772,
+          "examples": 7871,
+          "relations": 40,
+          "morphemes": 3798,
+          "media": 1177,
+          "notes": 4291,
+          "examPriority": 3792,
+          "hooks": 0
+        },
+        "wordsHash": "d80146a8c79178e4ccbe877f8b8ec6ceb849e7dca70efb6e6cafcda5cfff3664",
+        "contentHash": "2ece9b1af38149f8692b280a0a696b709282f42baf1481676b47c5b358238b67",
+        "houseSourceSha256": "98fa208835caf7184acc95f26dcff56ace23ba281ff8d4b9b8c37e18e407be14"
+      },
+      "afterHash": "1805a9845feab61bfb78b0128205e2a52092a5005379e949706ca08fa7d32bc6"
+    },
+    "public/data/v1/sa-pack.json": {
+      "beforeHash": "fc23174f890e0d8c441c256aaad4bdfaf318f8d135bd74f4b2d6c631fcf079d8",
+      "indent": null,
+      "finalNewline": true,
+      "operations": [],
+      "appendedRows": [
+        {
+          "dataset": "words",
+          "index": 3428,
+          "key": "wordId",
+          "row": {
+            "wordId": "W003581",
+            "word": "laboratory/lab",
+            "wordVariants": [
+              "laboratory",
+              "lab"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "實驗室；研究室；化工廠；檢驗室；凝乳酶",
+            "meaningEn": "a room or building equipped for scientific experiments, research, or testing",
+            "usagePattern": "a science/chemistry lab; work in a lab; lab equipment",
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": "laboratory",
+            "isCore": true,
+            "sourceNote": "高中英文參考詞彙表（111學年度起適用，大考中心）",
+            "status": "reviewed",
+            "usagePatternZh": "科學／化學實驗室；在實驗室工作；實驗室設備"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5828,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006285",
+            "word": "continuously",
+            "wordVariants": [
+              "continuously"
+            ],
+            "level": "LV4",
+            "pos": "adv.",
+            "posAll": [
+              "adv."
+            ],
+            "meaningZh": "持續不斷地",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p91；沿用既有source_checked教材稿；LI-LV4U09-V002；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5830,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006287",
+            "word": "dissatisfaction",
+            "wordVariants": [
+              "dissatisfaction"
+            ],
+            "level": "LV4",
+            "pos": "n.",
+            "posAll": [
+              "n."
+            ],
+            "meaningZh": "不滿；不平",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p96；沿用既有source_checked教材稿；LI-LV4U09-V023；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5831,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006288",
+            "word": "annoyed",
+            "wordVariants": [
+              "annoyed"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "感到惱怒的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p100；沿用既有source_checked教材稿；LI-LV4U09-V042；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "words",
+          "index": 5832,
+          "key": "wordId",
+          "row": {
+            "wordId": "W006289",
+            "word": "annoying",
+            "wordVariants": [
+              "annoying"
+            ],
+            "level": "LV4",
+            "pos": "adj.",
+            "posAll": [
+              "adj."
+            ],
+            "meaningZh": "討厭的；煩人的",
+            "meaningEn": null,
+            "usagePattern": null,
+            "usagePatternZh": null,
+            "syllables": null,
+            "stressPattern": null,
+            "phoneticUs": null,
+            "familyKey": null,
+            "isCore": false,
+            "sourceNote": "D-112／D-114；LV4 U09 p100；沿用既有source_checked教材稿；LI-LV4U09-V043；App新ID待同步",
+            "status": "draft"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "examples",
+          "index": 3654,
+          "key": "exampleId",
+          "row": {
+            "exampleId": "EX7b269d6b",
+            "word": "laboratory/lab",
+            "sensePos": "n.",
+            "meaningHint": null,
+            "exampleType": "exam",
+            "sentenceEn": "Students are required to wear safety goggles whenever they conduct experiments in the laboratory.",
+            "sentenceZh": "學生在實驗室做實驗時，都必須配戴安全護目鏡。",
+            "blankSentence": "Students are required to wear safety goggles whenever they conduct experiments in the _____.",
+            "answer": "laboratory",
+            "difficulty": "LV4",
+            "status": "reviewed"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "examples",
+          "index": 5671,
+          "key": "exampleId",
+          "row": {
+            "exampleId": "EXc0b2509d",
+            "word": "laboratory/lab",
+            "sensePos": "n.",
+            "meaningHint": null,
+            "exampleType": "daily",
+            "sentenceEn": "The research team spent months in the lab testing the new vaccine.",
+            "sentenceZh": "研究團隊花了好幾個月在實驗室測試這款新疫苗。",
+            "blankSentence": "The research team spent months in the _____ testing the new vaccine.",
+            "answer": "lab",
+            "difficulty": "LV4",
+            "status": "reviewed"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "morphemes",
+          "index": 3035,
+          "key": "rowId",
+          "row": {
+            "rowId": "MXd236f8b5",
+            "word": "laboratory/lab",
+            "morpheme": "labor",
+            "morphemeType": "root",
+            "meaningZh": "工作，勞動",
+            "meaningEn": "work, labor",
+            "origin": "Latin",
+            "order": 1,
+            "note": "labor, collaborate, elaborate",
+            "status": "reviewed"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "morphemes",
+          "index": 3614,
+          "key": "rowId",
+          "row": {
+            "rowId": "MXfa3316c3",
+            "word": "laboratory/lab",
+            "morpheme": "atory",
+            "morphemeType": "suffix",
+            "meaningZh": "場所字尾",
+            "meaningEn": "place for",
+            "origin": "Latin",
+            "order": 2,
+            "note": null,
+            "status": "reviewed"
+          },
+          "inserted": true
+        },
+        {
+          "dataset": "examPriorities",
+          "index": 1039,
+          "key": "wordId",
+          "row": {
+            "wordId": "W003581",
+            "word": "laboratory/lab",
+            "rank": 1092,
+            "level": "LV4",
+            "pos": "n.",
+            "meaningZh": "實驗室；研究室；化工廠；檢驗室；凝乳酶",
+            "priorityTier": "B",
+            "scoreXuece": 9,
+            "xtBase": 4,
+            "xtOption": 0,
+            "xtCross": 5,
+            "xtYears": 3,
+            "xtYearList": "106,109,111",
+            "xtOptionCount": 0,
+            "xtAnswerCount": 0,
+            "advancedTier": "B",
+            "scoreZhikao": 8,
+            "zkYears": 3,
+            "zkYearList": "107,108,109",
+            "zkOptionCount": 0,
+            "zkAnswerCount": 0,
+            "isFunctionWord": false
+          },
+          "inserted": true
+        }
+      ],
+      "beforeMeta": {
+        "schemaVersion": 2,
+        "generatedAt": "2026-12-17T05:03:28Z",
+        "counts": {
+          "words": 5850,
+          "senses": 771,
+          "examples": 7453,
+          "relations": 31,
+          "morphemes": 3708,
+          "notes": 4123,
+          "media": 1128,
+          "examPriority": 3623
+        },
+        "wordsHash": "sa:933c5a6324e40750811dcb1a4da85b901ed3b3d139648524fe25f967eecd5449",
+        "contentHash": "sa:592471271b2c2389229d0330d1c521ad7f249ae6f16ec604cf6dcfc607106edc"
+      },
+      "afterHash": "1ede0ecde2b35badecd009ff123baba81a1ba107b3afc7305a2ced1dde3fa457"
+    }
+  },
+  "practiceProjection": {
+    "beforeWordIds": [
+      "W003212",
+      "W003211",
+      "W003748",
+      "W003204",
+      "W003205",
+      "W003237",
+      "W003569",
+      "W006068",
+      "W006286",
+      "W003119",
+      "W003120",
+      "W003828",
+      "W003829",
+      "W003615",
+      "W003628",
+      "W003629",
+      "W004003",
+      "W003769",
+      "W003320",
+      "W003321",
+      "W003877",
+      "W003562",
+      "W003967",
+      "W003968",
+      "W003969",
+      "W003989",
+      "W003731",
+      "W003965",
+      "W003825",
+      "W003420",
+      "W003810",
+      "W003448",
+      "W003083",
+      "W003530",
+      "W003496",
+      "W003770",
+      "W003887",
+      "W003048",
+      "W003642",
+      "W003133",
+      "W003840",
+      "W001197",
+      "W005199",
+      "W004211",
+      "W002347",
+      "W002190",
+      "W004219",
+      "W004459",
+      "W005123",
+      "W000197",
+      "W003367",
+      "W002007",
+      "W001717",
+      "W001199",
+      "W003027",
+      "W003872",
+      "W000730",
+      "W000512",
+      "W003942",
+      "W003982",
+      "W004538",
+      "W000516",
+      "W001668",
+      "W001753",
+      "W006247",
+      "W006302",
+      "W002758",
+      "W006303",
+      "W006249",
+      "W004493",
+      "W005470",
+      "W002901",
+      "W000004",
+      "W001715",
+      "W005370",
+      "W001709",
+      "W002707",
+      "W002706",
+      "W002146",
+      "W002314",
+      "W001460",
+      "W004442",
+      "W001857",
+      "W003484",
+      "W001398",
+      "W002964",
+      "W000752",
+      "W005055",
+      "W000032",
+      "W000540"
+    ],
+    "afterWordIds": [
+      "W003212",
+      "W006285",
+      "W003211",
+      "W003748",
+      "W003204",
+      "W003205",
+      "W003237",
+      "W003569",
+      "W006068",
+      "W006286",
+      "W003119",
+      "W003120",
+      "W003828",
+      "W003829",
+      "W003615",
+      "W003628",
+      "W003629",
+      "W004003",
+      "W003769",
+      "W003320",
+      "W003321",
+      "W003877",
+      "W006287",
+      "W003562",
+      "W003967",
+      "W003968",
+      "W003969",
+      "W003989",
+      "W003731",
+      "W003965",
+      "W003825",
+      "W003420",
+      "W003810",
+      "W003448",
+      "W003083",
+      "W003530",
+      "W003581",
+      "W003496",
+      "W003770",
+      "W003887",
+      "W003048",
+      "W006288",
+      "W006289",
+      "W003642",
+      "W003133",
+      "W003840",
+      "W001197",
+      "W005199",
+      "W004211",
+      "W002347",
+      "W002190",
+      "W004219",
+      "W004459",
+      "W005123",
+      "W000197",
+      "W003367",
+      "W002007",
+      "W001717",
+      "W001199",
+      "W003027",
+      "W003872",
+      "W000730",
+      "W000512",
+      "W003942",
+      "W003982",
+      "W004538",
+      "W000516",
+      "W001668",
+      "W001753",
+      "W006247",
+      "W006302",
+      "W002758",
+      "W006303",
+      "W006249",
+      "W004493",
+      "W005470",
+      "W002901",
+      "W000004",
+      "W001715",
+      "W005370",
+      "W001709",
+      "W002707",
+      "W002706",
+      "W002146",
+      "W002314",
+      "W001460",
+      "W004442",
+      "W001857",
+      "W003484",
+      "W001398",
+      "W002964",
+      "W000752",
+      "W005055",
+      "W000032",
+      "W000540"
+    ]
+  }
+}

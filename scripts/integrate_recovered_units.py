@@ -7,7 +7,7 @@ from pathlib import Path
 
 from apply_lv3_unit_audit import file_hash, node_hash, read_json
 from build_text_unit import build
-from prepare_recovered_unit_drafts import DRAFTS, NAMES, ROOT, encoded, prepare_source
+from prepare_recovered_unit_drafts import DRAFTS, NAMES, ROOT, encoded, prepare_source, recovered_dictionary
 
 
 def recovered_audit_guards():
@@ -47,7 +47,7 @@ def verify_or_write(path, expected, guard, check):
 
 def integrate(check=False):
     guards = recovered_audit_guards()
-    words = json.loads((ROOT / "public/data/v1/words.json").read_text(encoding="utf-8"))
+    words = recovered_dictionary()
     scratch = ROOT / "output/recovered-unit-integration-check"
     scratch.resolve().relative_to(ROOT)
     scratch.mkdir(parents=True, exist_ok=True)
