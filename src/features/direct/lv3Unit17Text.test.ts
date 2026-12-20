@@ -36,11 +36,15 @@ it('preserves printed supplements, articles, capitalization and use pages',()=>{
 });
 it('uses existing official identities and preserves the original 27 pending supplements in history',()=>{
  for(const [index,row] of [...source.headwords,...source.related].entries()) {
-  expect(vocabulary[index].officialWordId).toBe(row.officialWordId);if(!row.officialWordId)continue;
+  if(vocabulary[index].learningItemId==='LI-LV3U17-V052'){
+   expect(row).toMatchObject({word:'chitchat',officialWordId:null});
+   expect(vocabulary[index].officialWordId).toBe('W006422');
+  }else expect(vocabulary[index].officialWordId).toBe(row.officialWordId);
+  if(!row.officialWordId)continue;
   const word=pack.words.find(w=>w.wordId===row.officialWordId)!;expect(word.word).toBe(row.officialWord);
   expect(word.word===row.word||word.wordVariants.includes(row.word)).toBe(true);
  }
- expect(vocabulary.filter(i=>!i.officialWordId)).toHaveLength(32);
+ expect(vocabulary.filter(i=>!i.officialWordId)).toHaveLength(31);
  const originalVocabulary=originalUnit17Items(unit.items).filter(i=>i.kind==='vocabulary');
  expect(originalVocabulary.filter(i=>i.meaningSource==='unmapped_supplement')).toHaveLength(27);
  expect(originalVocabulary.filter(i=>i.meaningSource==='unmapped_supplement').every(i=>i.targetMeaningZh==='教材補充詞；義項待核對。')).toBe(true);
@@ -51,11 +55,11 @@ it('adopts no pictures, running examples, sense IDs or textbook questions',()=>{
  expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
  expect(unit.items.some(i=>i.kind==='grammar'&&i.pattern?.includes('A stitch in time saves nine'))).toBe(false);
 });
-it('fresh starter resolves all 76 mapped identities in a complete 165-item group',async()=>{
+it('fresh starter resolves all 77 mapped identities in a complete 165-item group',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(pack))));await ensureContentAvailable();
  const group=templateGroup(unit.templateId);const ids=groupWordIds(group);expect(validGroup(group)).toBe(true);
- expect(group.itemIds).toHaveLength(165);expect(ids).toHaveLength(76);expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
- expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(76);expect(fetch).toHaveBeenCalledTimes(1);
+ expect(group.itemIds).toHaveLength(165);expect(ids).toHaveLength(77);expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
+ expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(77);expect(fetch).toHaveBeenCalledTimes(1);
  expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
 });
 it('siege excludes pending clues but retains four checked ASCII unmapped independent boxes and excludes printed afterward(s)',()=>{

@@ -12,6 +12,15 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const full: WordRecord[] = JSON.parse(text('public/data/v1/words.json'));
 const starter: WordRecord[] = JSON.parse(text('public/data/v1/sa-pack.json')).words;
 
+// Exact dictionary labels where the textbook retains a usage note, lists
+// the two parts of speech in reverse order, or quotes only one listed sense.
+const cardReadings = new Map([
+  ['W006399', { pos: 'n.', meaning: '人類' }],
+  ['W006389', { pos: 'n.', meaning: '紗；紗線' }],
+  ['W006422', { pos: 'vi./n.', meaning: '閒聊' }],
+  ['W006224', { pos: 'n.', meaning: '拔河比賽' }],
+]);
+
 for (const unit of new Set(proof.links.map(link => link.unit))) {
   it('LV3 U' + unit + ' uses existing cards without changing either source reading', () => {
     const links = proof.links.filter(link => link.unit === unit);
@@ -36,16 +45,19 @@ for (const unit of new Set(proof.links.map(link => link.unit))) {
       expect([...source.headwords, ...source.related].filter(r => r.word === word)).toMatchObject([{
         word, sourcePage: page, officialWordId: null,
       }]);
+      const card = cardReadings.get(wordId) ?? { pos, meaning };
+      expect(pos.split('/').sort()).toEqual(card.pos.split('/').sort());
+      expect(card.meaning.split('；')).toContain(meaning.split('（')[0]);
       const origin = JSON.parse(text('scripts/sources/LV4Unit' + lv4Unit + '.json'));
       expect(origin.related).toContainEqual(expect.objectContaining({
-        word, sourcePage: lv4Page, sourcePos: pos, chapterMeaningsZh: meaning,
+        word, sourcePage: lv4Page, sourcePos: card.pos, chapterMeaningsZh: card.meaning,
       }));
       expect(unitItems(lv4Unit, 'LV4').filter(r => r.displayWord === word)).toMatchObject([{
         sourcePage: lv4Page, officialWordId: wordId,
       }]);
       for (const pool of [full, starter]) {
         expect(pool.filter(w => w.wordId === wordId || w.wordVariants?.includes(word))).toMatchObject([{
-          wordId, word, level: 'LV4', pos, meaningZh: meaning, status: 'draft',
+          wordId, word, level: 'LV4', pos: card.pos, meaningZh: card.meaning, status: 'draft',
         }]);
       }
       const rows = previous.learningItems.filter((r: { learningItemId: string }) => r.learningItemId === item);

@@ -129,6 +129,58 @@
       "photoSha256": "3b532b5484d0c731a77b137cc0e2cf6bf11e7c08501db4bd3c1fe5edd171fbf5",
       "lv4Unit": 8,
       "lv4Page": 89
+    },
+    {
+      "unit": 13,
+      "page": 134,
+      "word": "human being",
+      "wordId": "W006399",
+      "item": "LI-LV3U13-V067",
+      "pos": "n.",
+      "meaning": "人類（可數；單數 a human being，複數 human beings）",
+      "sourceSha256": "c1d7ef819ec2cf4157aceeda93d1470c5dc2076e26dc34a2087c45e0019b3f93",
+      "photoSha256": "3da899a3c39d9959bcd6027329d67db3d955fe17d21f9e08d090ec60cc93907d",
+      "lv4Unit": 13,
+      "lv4Page": 139
+    },
+    {
+      "unit": 13,
+      "page": 138,
+      "word": "yarn",
+      "wordId": "W006389",
+      "item": "LI-LV3U13-V085",
+      "pos": "n.",
+      "meaning": "紗線",
+      "sourceSha256": "c1d7ef819ec2cf4157aceeda93d1470c5dc2076e26dc34a2087c45e0019b3f93",
+      "photoSha256": "ecce3fe63ab2d241e2fde332dc88ac7dc6039b6ee333c05dc17de11fa331ea78",
+      "lv4Unit": 12,
+      "lv4Page": 135
+    },
+    {
+      "unit": 17,
+      "page": 176,
+      "word": "chitchat",
+      "wordId": "W006422",
+      "item": "LI-LV3U17-V052",
+      "pos": "n./vi.",
+      "meaning": "閒聊",
+      "sourceSha256": "ac5c701ec49b89ef1ffd8fb226d81c4ae2c4093c0dad3cb0af00c3323d3b1675",
+      "photoSha256": "18e11ab1342625bd581437e7ead78599983d9f821dd1c7b1a117c6799fea1620",
+      "lv4Unit": 13,
+      "lv4Page": 147
+    },
+    {
+      "unit": 19,
+      "page": 204,
+      "word": "tug-of-war",
+      "wordId": "W006224",
+      "item": "LI-LV3U19-V036",
+      "pos": "n.",
+      "meaning": "拔河比賽（可數）",
+      "sourceSha256": "91582d537cf39eb5038c41ef61ca782b2cc26a9223d78c70d6ea3a12765ea399",
+      "photoSha256": "5b0ef197aef9f57041853b113339f12e37a238882aee14b1931266a27bbff706",
+      "lv4Unit": 5,
+      "lv4Page": 53
     }
   ],
   "files": {
@@ -353,6 +405,94 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006282"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit13.json": {
+      "beforeHash": "715362aff45a58394b049a1a3b5b7c7d721950a2c0cb50a53da44042a7d375ae",
+      "afterHash": "a902cae62a028bf97565a0b04f2a06d9fe5ec8efb9f658ddba72b0a107237e33",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U13-V067"
+          },
+          "field": "lexemeRef",
+          "before": "human being",
+          "after": "W006399"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U13-V067"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006399"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U13-V085"
+          },
+          "field": "lexemeRef",
+          "before": "yarn",
+          "after": "W006389"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U13-V085"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006389"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit17.json": {
+      "beforeHash": "c4e2dc8dbdc75411d61a1ef4ce2d62c28d6e4045f78a2c2e4d6a91b504ed323f",
+      "afterHash": "9846e4ba499a00373b562bd963c00860bd348ff1ed6a54dd6de46d7e5275c7ed",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U17-V052"
+          },
+          "field": "lexemeRef",
+          "before": "chitchat",
+          "after": "W006422"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U17-V052"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006422"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit19.json": {
+      "beforeHash": "2675da911271be3019972e12e544e6e8201cb46d355e09bc1b22b2af266da7f9",
+      "afterHash": "de8338830d129319d440da3d9141a863f145d0aa834624c5f2978ddb30b1f733",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U19-V036"
+          },
+          "field": "lexemeRef",
+          "before": "tug-of-war",
+          "after": "W006224"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U19-V036"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006224"
         }
       ]
     }

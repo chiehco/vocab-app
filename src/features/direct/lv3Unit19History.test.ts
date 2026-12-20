@@ -12,8 +12,8 @@ it('authenticates all150 current U19 items and protects original counts/mappings
  const current=JSON.parse(readFileSync(path,'utf8'));
  expect(unit.items).toEqual(current.learningItems);expect(unit.items).toHaveLength(150);
  expect(unit.items.filter(i=>i.kind==='vocabulary')).toHaveLength(109);expect(unit.items.filter(i=>i.kind==='grammar')).toHaveLength(41);
- expect(unit.items.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(30);
- expect(new Set(unit.items.filter(i=>i.officialWordId).map(i=>i.officialWordId)).size).toBe(78);
+ expect(unit.items.filter(i=>i.kind==='vocabulary'&&!i.officialWordId)).toHaveLength(29);
+ expect(new Set(unit.items.filter(i=>i.officialWordId).map(i=>i.officialWordId)).size).toBe(79);
  const original=originalUnit19Items(unit.items);expect(original).toHaveLength(150);
  expect(original.filter(i=>i.meaningSource==='unmapped_supplement')).toHaveLength(26);
  expect(original.filter(i=>i.meaningSource==='unmapped_supplement').every(i=>i.targetMeaningZh==='教材補充詞；義項待核對。')).toBe(true);
@@ -38,6 +38,10 @@ it('preserves source identity/order, mappings, review/practice, examples and art
  const original=originalUnit19Items(unit.items);
  const keys=['learningItemId','kind','displayWord','lexemeRef','officialWordId','officialSenseId','sourcePage','sourceRole','printedNumber','printedLabel','review','practiceMode','pattern','originalExample','originalExamples','illustration'];
  const metadata=(rows:typeof unit.items)=>rows.map(row=>Object.fromEntries(keys.filter(key=>Object.hasOwn(row,key)).map(key=>[key,(row as unknown as Record<string,unknown>)[key]])));
- expect(metadata(unit.items)).toEqual(metadata(original));
+ const actual=metadata(unit.items);
+ const linked=actual.filter(row=>row.learningItemId==='LI-LV3U19-V036');
+ expect(linked).toMatchObject([{displayWord:'tug-of-war',lexemeRef:'W006224',officialWordId:'W006224'}]);
+ Object.assign(linked[0],{lexemeRef:'tug-of-war',officialWordId:null});
+ expect(actual).toEqual(metadata(original));
  expect(new Set(unit.items.map(i=>i.learningItemId)).size).toBe(150);
 });

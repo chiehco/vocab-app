@@ -34,11 +34,15 @@ it('preserves printed supplements, articles, capitalization and use pages',()=>{
 });
 it('uses existing official identities and preserves the original26 pending supplements in history',()=>{
  for(const [index,row] of [...source.headwords,...source.related].entries()) {
-  expect(vocabulary[index].officialWordId).toBe(row.officialWordId);if(!row.officialWordId)continue;
+  if(vocabulary[index].learningItemId==='LI-LV3U19-V036'){
+   expect(row).toMatchObject({word:'tug-of-war',officialWordId:null});
+   expect(vocabulary[index].officialWordId).toBe('W006224');
+  }else expect(vocabulary[index].officialWordId).toBe(row.officialWordId);
+  if(!row.officialWordId)continue;
   const word=pack.words.find(w=>w.wordId===row.officialWordId)!;expect(word.word).toBe(row.officialWord);
   expect(word.word===row.word||word.wordVariants.includes(row.word)).toBe(true);
  }
- expect(vocabulary.filter(i=>!i.officialWordId)).toHaveLength(30);
+ expect(vocabulary.filter(i=>!i.officialWordId)).toHaveLength(29);
  const originalVocabulary=originalUnit19Items(unit.items).filter(i=>i.kind==='vocabulary');
  expect(originalVocabulary.filter(i=>i.meaningSource==='unmapped_supplement')).toHaveLength(26);
  expect(originalVocabulary.filter(i=>i.meaningSource==='unmapped_supplement').every(i=>i.targetMeaningZh==='教材補充詞；義項待核對。')).toBe(true);
@@ -48,11 +52,11 @@ it('adopts no pictures, running examples, sense IDs or textbook questions',()=>{
  expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&i.practiceMode==='read_only')).toBe(true);
  expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
 });
-it('fresh starter resolves all 78 mapped identities in a complete 150-item group',async()=>{
+it('fresh starter resolves all 79 mapped identities in a complete 150-item group',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(pack))));await ensureContentAvailable();
  const group=templateGroup(unit.templateId);const ids=groupWordIds(group);expect(validGroup(group)).toBe(true);
- expect(group.itemIds).toHaveLength(150);expect(ids).toHaveLength(78);expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
- expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(78);expect(fetch).toHaveBeenCalledTimes(1);
+ expect(group.itemIds).toHaveLength(150);expect(ids).toHaveLength(79);expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
+ expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(79);expect(fetch).toHaveBeenCalledTimes(1);
  expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
 });
 it('siege excludes all pending supplements while respecting printed head spellings',()=>{
