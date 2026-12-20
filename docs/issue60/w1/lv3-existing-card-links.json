@@ -103,6 +103,32 @@
       "photoSha256": "3180a70db6e922cd0b737558527255fc1c4fb2e1d911103b0612b9fe6ecd84b9",
       "lv4Unit": 23,
       "lv4Page": 249
+    },
+    {
+      "unit": 16,
+      "page": 172,
+      "word": "Siamese twins",
+      "wordId": "W006584",
+      "item": "LI-LV3U16-V125",
+      "pos": "n.",
+      "meaning": "連體嬰",
+      "sourceSha256": "5b4a44db190faed3c33c610835d78bec57ca0eaa512da864e0a2fe8172702cc2",
+      "photoSha256": "2917310620179f8f4584fed3d65b2c475a9c96c2b66204355a1e4b8fcd1bc739",
+      "lv4Unit": 23,
+      "lv4Page": 249
+    },
+    {
+      "unit": 18,
+      "page": 188,
+      "word": "lumberjack",
+      "wordId": "W006282",
+      "item": "LI-LV3U18-P188-lumberjack",
+      "pos": "n.",
+      "meaning": "伐木工人",
+      "sourceSha256": "e859817eb1d6d0b55c0d3154b714d48f115f2733cb4988de2592e4518d3632d2",
+      "photoSha256": "3b532b5484d0c731a77b137cc0e2cf6bf11e7c08501db4bd3c1fe5edd171fbf5",
+      "lv4Unit": 8,
+      "lv4Page": 89
     }
   ],
   "files": {
@@ -156,7 +182,7 @@
     },
     "src/features/direct/curriculumLV3Unit16.json": {
       "beforeHash": "c1b15bc3318bf783bf7e09b9aae6caf8f706db1e92fb13f944c0ec9cea2d7f86",
-      "afterHash": "4d6c56f9df3acad7b87728b5eb95a3bcbc723b4295cbf36b16820f518da8387d",
+      "afterHash": "53ab2c62d0df981ecc1b3a5d9b1a6e5654c8e2dfac6017515fbc1d06c28979ba",
       "indent": 2,
       "finalNewline": true,
       "operations": [
@@ -175,6 +201,22 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006506"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U16-V125"
+          },
+          "field": "lexemeRef",
+          "before": "Siamese twins",
+          "after": "W006584"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U16-V125"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006584"
         }
       ]
     },
@@ -287,6 +329,30 @@
           "field": "officialWordId",
           "before": null,
           "after": "W006582"
+        }
+      ]
+    },
+    "src/features/direct/curriculumLV3Unit18.json": {
+      "beforeHash": "0fcc29427b629634641ab52ac52c023542d0f7949a88c1a033864680b5a66a4d",
+      "afterHash": "1bb201d200558881622d4c7ff75fa19e59fa90806e2cadbb561e6a15acd10d33",
+      "indent": 2,
+      "finalNewline": true,
+      "operations": [
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U18-P188-lumberjack"
+          },
+          "field": "lexemeRef",
+          "before": "lumberjack",
+          "after": "W006282"
+        },
+        {
+          "selector": {
+            "learningItemId": "LI-LV3U18-P188-lumberjack"
+          },
+          "field": "officialWordId",
+          "before": null,
+          "after": "W006282"
         }
       ]
     }
