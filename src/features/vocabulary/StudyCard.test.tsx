@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import 'fake-indexeddb/auto';
+import { act } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { createComponentHarness } from '../../test/componentHarness';
@@ -69,6 +70,14 @@ it('keeps the bookmark and open section when consulting another word, resets on 
   await view.click(button('衍生字'));
   await view.click(button('lover ↗'));
   await view.waitFor(() => expect(document.querySelector('dialog h1')?.textContent).toContain('lover'));
+  const heading = document.querySelector('dialog h1')!;
+  await act(async () => {
+    for (const [type, clientX] of [['pointerdown', 220], ['pointermove', 80], ['pointerup', 80]] as const) {
+      heading.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: 1, clientX }));
+    }
+  });
+  expect(document.querySelector('dialog h1')).toBe(heading);
+  expect(view.container.querySelector('.study-heading h2')?.textContent).toBe('love');
   await view.click(document.querySelector('.study-dismiss'));
   expect(document.querySelector('dialog')).toBeNull();
   expect(button('衍生字')?.getAttribute('aria-expanded')).toBe('true');

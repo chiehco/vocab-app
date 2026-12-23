@@ -85,6 +85,8 @@ function StudyDialog({ wordId, image, onDismiss }: {
     return () => dialog.close();
   }, []);
   return createPortal(<dialog ref={ref} className="study-dialog" aria-label={target ? '完整單字卡' : '放大圖卡'}
+    // A portal still bubbles React events to the underlying card's swipe handler.
+    onPointerDown={event => event.stopPropagation()}
     onCancel={onDismiss} onClickCapture={e => {
       // Keep nested dictionary links inside the dialog, without changing the study URL or bookmark.
       const href = (e.target as Element).closest('a')?.getAttribute('href');
