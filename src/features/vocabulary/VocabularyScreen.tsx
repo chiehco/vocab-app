@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import SpeakerButton from '../../components/SpeakerButton';
-import DictionaryMeanings, { DictionarySenseLabel } from '../browser/DictionaryMeanings';
+import StudyCard from './StudyCard';
 import StudyActions from '../../components/StudyActions';
 import { useCardSwipe } from '../../hooks/useCardSwipe';
 import { reviewedChapterMeaning } from '../direct/lv3U21Meanings';
@@ -16,9 +16,10 @@ import { textbookLevels, textbookPath, volumeName } from './textbookCatalog';
 import { isUnitPublished, unitReleaseHold } from './unitReleasePolicy';
 
 const LEVELS = textbookLevels;
-const ASSET_BASE = import.meta.env.BASE_URL;
+
 
 export default function VocabularyScreen(){
+  const [hideChinese,setHideChinese]=useState(false);
   const [params,setParams]=useSearchParams(),navigate=useNavigate();
   const level=LEVELS.includes(params.get('level')??'')?params.get('level')!:'LV3';
   const levelUnits=unitsForLevel(level).filter(u=>isUnitPublished(u.level,u.unit)).sort((a,b)=>a.unit-b.unit);
@@ -58,10 +59,11 @@ export default function VocabularyScreen(){
   async function createGroup(){if(busy||!current)return;setBusy(true);setError('');try{const {group:g}=await getOrCreateTemplateGroup(current.templateId);navigate(`/groups?group=${g.id}`);}catch{setError('群組未能保存，請重試。');}finally{setBusy(false);}}
   return <div className="direct-page vocab-page">
     <nav><Link to={hold?`/textbook?level=${level}`:textbookPath(level,unit)}>← 課本單元</Link><Link to="/">首頁</Link></nav>
-    <p className="direct-kicker">單字模式 · 教材</p><h1>教材字卡</h1>
-    <p className="direct-muted">直接看字卡、中文意思與例句，再依需要自由練習。</p>
-    <div className="level-tabs vocab-levels" aria-label="選擇等級">{LEVELS.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{setQuery('');choose({level:l});}}>{volumeName(l)}</button>)}</div>
+    <details className="study-picker"><summary>切換教材等級</summary>
+      <div className="level-tabs vocab-levels" aria-label="選擇等級">{LEVELS.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{setQuery('');choose({level:l});}}>{volumeName(l)}</button>)}</div>
+    </details>
     {hold?<section aria-label="來源待補"><h2>來源待補</h2><p role="status">{hold.message}</p><Link className="direct-primary" to={`/textbook?level=${level}`}>返回選單元</Link></section>:!current?<section><h2>{level} 教材內容整理中</h2><p>單元、完整義項與原創例句核對完成後開放。</p><button onClick={()=>{const first=curriculumUnits[0];choose({level:first.level,unit:String(first.unit)});}}>先看 {curriculumUnits[0].name}</button></section>:<>
+      <details className="study-picker"><summary>{current.name} · 選單元或搜尋</summary>
       <label>教材單元<select aria-label="教材單元" value={unit} onChange={e=>{setQuery('');choose({level,unit:e.target.value});}}>{levelUnits.map(u=><option key={u.templateId} value={u.unit}>Unit {u.unit}</option>)}</select></label>
       <h2>{current.name}</h2><p className="direct-muted">已核對 {vocabCount} 個詞彙、{grammarCount} 項{usageLabel}。{levelUnits.length<2?'其他 Unit 整理中。':''}</p>
       {textOnly&&<p className="direct-muted">文字教材：主詞與延伸詞依教材順序；相關補充詞另列，保留來源頁碼。例句與教材題目整理中。</p>}
@@ -70,23 +72,21 @@ export default function VocabularyScreen(){
         <label>搜尋本類項目<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="輸入英文或中文" /></label>
         {item&&<label>跳到項目<select aria-label="跳到項目" value={item.learningItemId} onChange={e=>show(e.target.value)}>{matches.map((i,n)=><option key={i.learningItemId} value={i.learningItemId}>{n+1}. {learningItemTitle(i)}</option>)}</select></label>}
       </details>
+      </details>
       {item?<>
         <article className="vocab-card study-swipe-surface" aria-label="學習字卡" {...swipe}>
           <p className="direct-kicker">{index+1} / {matches.length} · 教材第 {item.sourcePage} 頁</p>
-          <h2>{learningItemTitle(item)}</h2>
-          {item.displayWord&&<SpeakerButton text={item.displayWord}/>}
-          {kind==='vocabulary'?<><p className="vocab-meaning">{reviewedChapterMeaning(item.learningItemId) ?? [item.sensePos, item.chapterMeaningsZh].filter(Boolean).join(' ')}</p>
-            <DictionaryMeanings wordId={item.officialWordId} />
+          {kind==='vocabulary'?<StudyCard key={item.learningItemId} cardId={item.learningItemId}
+            title={learningItemTitle(item) ?? item.displayWord ?? '教材單字'} wordId={item.officialWordId} senseId={item.officialSenseId}
+            pronunciation={item.displayWord ?? ''} hideChinese={hideChinese} onToggleChinese={()=>setHideChinese(!hideChinese)}
+            meaning={reviewedChapterMeaning(item.learningItemId) ?? [item.sensePos, item.chapterMeaningsZh].filter(Boolean).join(' ')}
+            illustration={illustration} imageMeaning={approvedPair && [approvedPair.sensePos, approvedPair.targetMeaningZh].join(' ')}
+            example={example}>
             {(item.meaningSource==='existing_dictionary'||item.meaningSource==='textbook_transcription'&&item.sourceRole==='printed_related_word')&&<p className="direct-muted">教材相關補充詞 · {item.meaningSource==='existing_dictionary'?'這裡顯示既有一般字義':'教材收錄義'}{item.printedLabel&&` · 書上標記：${item.printedLabel}`}</p>}
             {!item.officialWordId&&textOnly&&<p className="direct-muted">教材補充詞，尚未連到一般字卡。</p>}
-            {illustration&&<figure className="vocab-illustration">
-              <DictionarySenseLabel wordId={item.officialWordId} senseId={item.officialSenseId} />
-              <img src={`${ASSET_BASE}${illustration.path}`} alt={illustration.captionZh} width="768" height="768" loading="eager" decoding="async"/>
-              <figcaption>{approvedPair && <small>{approvedPair.sensePos} {approvedPair.targetMeaningZh}</small>}<p lang="en">{illustration.captionEn}</p><p lang="zh-Hant">{illustration.captionZh}</p></figcaption>
-            </figure>}
-            {example?<><h3>情境例句 · {item.targetMeaningZh}</h3><p className="direct-stem">{example.sentenceEn}</p><p>{example.sentenceZh}</p><SpeakerButton text={example.sentenceEn}/></>:!approvedPair&&<p>例句待核對。</p>}
-            {related.length>0&&<div className="vocab-related"><h3>相關詞</h3><ul>{related.map(n=><li key={`${n.word}:${n.meaningZh}`}><b>{n.word}</b><span>{n.meaningZh}</span></li>)}</ul></div>}
-          </>:<><p className="vocab-meaning">{learningItemExplanation(item)}</p>
+            {!example&&!approvedPair&&<p>例句待核對。</p>}
+            {related.length>0&&<details className="vocab-related"><summary>教材相關詞</summary><ul>{related.map(n=><li key={`${n.word}:${n.meaningZh}`}><b>{n.word}</b><span>{n.meaningZh}</span></li>)}</ul></details>}
+          </StudyCard>:<><h2>{learningItemTitle(item)}</h2>{item.displayWord&&<SpeakerButton text={item.displayWord}/>}<p className="vocab-meaning">{learningItemExplanation(item)}</p>
             {example&&<><h3>情境例句</h3><p className="direct-stem">{example.sentenceEn}</p><p>{example.sentenceZh}</p><SpeakerButton text={example.sentenceEn}/></>}
           </>}
         </article>

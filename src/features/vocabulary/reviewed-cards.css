@@ -16,29 +16,6 @@
   margin-bottom: var(--ui-sp-3);
 }
 
-.reviewed-card-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-sp-3);
-}
-
-.reviewed-card-heading h1 {
-  flex: 1;
-  min-width: 0;
-  margin-block: var(--ui-sp-2);
-  overflow-wrap: anywhere;
-}
-
-.reviewed-cards-page .learning-illustration {
-  margin-block: var(--ui-sp-3);
-}
-
-.reviewed-cards-page .learning-illustration img {
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  background: var(--ui-surface);
-}
-
 .reviewed-cards-page .learning-card-nav {
   position: fixed;
   z-index: 30;
