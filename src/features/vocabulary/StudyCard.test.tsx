@@ -68,6 +68,36 @@ it('keeps the same illustration and sentence when switching, paging and collapsi
   expect(view.container.querySelector('.study-entry')).toBeNull();
 });
 
+it.each([
+  ['word', 'cancel'],
+  ['word', 'return'],
+  ['image', 'cancel'],
+  ['image', 'return'],
+])('returns focus to the %s trigger on %s', async (entry, action) => {
+  await mount();
+  if (entry === 'word') await view.click(button('衍生字'));
+  const trigger = entry === 'word'
+    ? button('lover ↗')!
+    : view.container.querySelector<HTMLButtonElement>('.study-art')!;
+  trigger.focus();
+  await view.click(trigger);
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')!;
+  const dismiss = dialog.querySelector<HTMLButtonElement>('.study-dismiss')!;
+  // happy-dom does not move focus into a modal or translate Escape to cancel.
+  dismiss.focus();
+  expect(document.activeElement).toBe(dismiss);
+  if (action === 'cancel') {
+    await act(async () => {
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    });
+  } else {
+    await view.click(dismiss);
+  }
+  expect(dialog.isConnected).toBe(false);
+  expect(document.activeElement === trigger).toBe(true);
+});
+
 it('keeps the bookmark and open section when consulting another word, resets on next card', async () => {
   await mount();
   await view.click(button('衍生字'));
