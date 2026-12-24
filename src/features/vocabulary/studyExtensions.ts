@@ -3,7 +3,7 @@ import { isPublicContent } from '../browser/meaningRecords';
 
 export const sections = ['衍生字', '同反義', '片語', '文法'] as const;
 export type Section = typeof sections[number];
-export type Entry = { id: string; title: string; label?: string; text: string; wordId?: string; pos?: string };
+export type Entry = { id: string; title: string; label?: string; text: string; wordId?: string; pos?: WordRecord['pos'] };
 
 const reviewed = (row: NoteRecord | RelationRecord) =>
   isPublicContent(row) && (row.status === 'approved' || row.status === 'reviewed');
