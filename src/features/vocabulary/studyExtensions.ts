@@ -3,7 +3,7 @@ import { isPublicContent } from '../browser/meaningRecords';
 
 export const sections = ['衍生字', '同反義', '片語', '文法'] as const;
 export type Section = typeof sections[number];
-export type Entry = { id: string; title: string; label?: string; text: string; wordId?: string };
+export type Entry = { id: string; title: string; label?: string; text: string; wordId?: string; pos?: string };
 
 const reviewed = (row: NoteRecord | RelationRecord) =>
   isPublicContent(row) && (row.status === 'approved' || row.status === 'reviewed');
@@ -25,9 +25,10 @@ export function studyExtensions(word: string, relations: RelationRecord[], notes
     const target = matches.length === 1 ? matches[0] : undefined;
     const label = kind === 'synonym' ? '近義' : kind === 'antonym' ? '反義' : reverse ? '原字' : undefined;
     const meaning = target && ['approved', 'reviewed'].includes(target.status)
-      ? [target.pos, target.meaningZh].filter(Boolean).join(' ') : '';
+      ? target.meaningZh : '';
     groups[kind === 'derivative' ? '衍生字' : '同反義'].push({
-      id: r.relationId, title, label, wordId: target?.wordId, text: meaning || r.note || '',
+      id: r.relationId, title, label, wordId: target?.wordId, pos: meaning ? target?.pos : undefined,
+      text: meaning || r.note || '',
     });
   }
   for (const n of notes) {

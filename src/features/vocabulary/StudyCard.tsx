@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { contentDb } from '../../db/contentDb';
 import { progressDb } from '../../db/progressDb';
-import SpeakerButton from '../../components/SpeakerButton';
+import { StudyIcon, StudySpeaker } from './StudyControls';
 import DictionaryMeanings, { DictionarySenseLabel } from '../browser/DictionaryMeanings';
 import { isPublicContent, recordedSummary } from '../browser/meaningRecords';
 import WordDetailScreen from '../browser/WordDetailScreen';
@@ -47,28 +47,35 @@ function ExtensionPanel({ groups, openWord, hidden }: {
 }) {
   const [selected, select] = useState<Section>();
   const [page, setPage] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Leave the word in place unless the new content extends behind the fixed controls.
+    if (selected) panel.current?.scrollIntoView({ block: 'nearest' });
+  }, [selected, page]);
   const available = sections.filter(name => groups[name].length);
   if (!available.length) return null;
   const rows = selected ? groups[selected] : [];
   const size = selected === '衍生字' || selected === '同反義' ? 2 : 1;
   const count = Math.ceil(rows.length / size);
   const current = Math.min(page, count - 1);
-  return <div className="study-extension">
+  return <div className="study-extension" ref={panel}>
     <div className="study-options" role="group" aria-label="延伸學習">
       {available.map(name => <button key={name} type="button" aria-expanded={selected === name}
-        onClick={() => { select(selected === name ? undefined : name); setPage(0); }}>{name}</button>)}
+        onClick={() => { select(selected === name ? undefined : name); setPage(0); }}>
+        <StudyIcon name={name} />{name}
+      </button>)}
     </div>
-    {rows.length > 0 && <section aria-label={selected} aria-live="polite">
+    {rows.length > 0 && <section key={selected} aria-label={selected} aria-live="polite">
       {count > 1 && <div className="study-pager">
-        <button aria-label={'上一頁' + selected} disabled={!current} onClick={() => setPage(current-1)}>‹</button>
+        <button aria-label={'上一頁' + selected} disabled={!current} onClick={() => setPage(current-1)}><StudyIcon name="back" /></button>
         <span>{current+1} / {count}</span>
-        <button aria-label={'下一頁' + selected} disabled={current===count-1} onClick={() => setPage(current+1)}>›</button>
+        <button aria-label={'下一頁' + selected} disabled={current===count-1} onClick={() => setPage(current+1)}><StudyIcon name="next" /></button>
       </div>}
       {rows.slice(current*size, (current+1)*size).map(row => <div className="study-entry" key={row.id}>
         {row.label && <small>{row.label}</small>}
         {row.wordId ? <button onClick={() => openWord(row.wordId!)}>{row.title} ↗</button>
           : <strong>{hidden ? row.title.replace(/[\p{Script=Han}／]+/gu, '…') || '…' : row.title}</strong>}
-        {!hidden && <span>{row.text}</span>}
+        {!hidden && row.text && <span>{row.pos && <em>{row.pos}</em>}{row.text}</span>}
       </div>)}
     </section>}
   </div>;
@@ -115,7 +122,7 @@ export default function StudyCard({cardId, title, wordId, senseId, pronunciation
   const favorite = useLiveQuery(async () => (await progressDb.settings.get(saveKey))?.value === true, [saveKey]);
   const details = useLiveQuery(() => wordId ? loadDetails(wordId) : null, [wordId]);
   const record = details?.wordId === wordId ? details : null;
-  const summary = meaning || (record?.summary ? [record.pos, record.summary].filter(Boolean).join(' ') : '');
+  const summary = meaning || record?.summary;
   async function toggleFavorite() {
     try {
       if (favorite) await progressDb.settings.delete(saveKey);
@@ -128,28 +135,36 @@ export default function StudyCard({cardId, title, wordId, senseId, pronunciation
   const sentence = illustration?.captionEn ?? example?.sentenceEn;
   const translation = illustration?.captionZh ?? example?.sentenceZh;
   return <div className={'study-card' + (image ? ' has-art' : '')}>
-    <div className="study-tools">
-      <button onClick={onToggleChinese} aria-pressed={hideChinese}>{hideChinese?'顯示中文':'隱藏中文'}</button>
-      <button aria-pressed={favorite === true} onClick={toggleFavorite}>{favorite === true?'★ 已收藏':'☆ 收藏'}</button>
-    </div>
     <div className="study-heading">
-      <h2 lang="en">{title}</h2>{pronunciation && <SpeakerButton text={pronunciation}/>}
-      {!hideChinese && summary && <p className="vocab-meaning">{summary}</p>}
+      <div className="study-title">
+        <h2 lang="en">{title}</h2>{pronunciation && <StudySpeaker text={pronunciation}/>}
+      </div>
+      <div className="study-tools">
+        <button onClick={onToggleChinese} aria-pressed={hideChinese} title={hideChinese?'顯示中文':'隱藏中文'}>
+          <StudyIcon name={hideChinese?'hidden':'eye'} /><span>{hideChinese?'顯示中文':'隱藏中文'}</span>
+        </button>
+        <button aria-pressed={favorite === true} onClick={toggleFavorite} title={favorite?'取消收藏':'收藏'}>
+          <StudyIcon name="star" /><span>{favorite === true?'已收藏':'收藏'}</span>
+        </button>
+      </div>
+      {!hideChinese && summary && <p className="vocab-meaning">
+        {!meaning && record?.pos && <em>{record.pos}</em>}{summary}
+      </p>}
     </div>
     {image && <button className="study-art" onClick={() => setDialog({})} aria-label="放大圖卡">
-      {image}<span aria-hidden="true">⤢</span>
+      {image}<span aria-hidden="true"><StudyIcon name="expand" /></span>
     </button>}
     <div className="study-copy">
-      {sentence && <>
+      {sentence && <div className="study-example">
         {image && !hideChinese && <DictionarySenseLabel wordId={wordId} senseId={senseId} />}
         {imageMeaning && imageMeaning !== meaning && !hideChinese && <small>{imageMeaning}</small>}
-        <div className="study-sentence"><Sentence sentence={sentence} word={pronunciation}/><SpeakerButton text={sentence}/></div>
+        <div className="study-sentence"><Sentence sentence={sentence} word={pronunciation}/><StudySpeaker text={sentence}/></div>
         {!hideChinese && <p lang="zh-Hant">{translation}</p>}
-      </>}
+      </div>}
       {record?.groups && <ExtensionPanel groups={record.groups} hidden={hideChinese} openWord={id=>setDialog({wordId:id})}/>}
       {!hideChinese && example && illustration && example.sentenceEn !== sentence && <details>
         <summary>情境例句</summary>
-        <p lang="en">{example.sentenceEn}</p><p>{example.sentenceZh}</p><SpeakerButton text={example.sentenceEn}/>
+        <p lang="en">{example.sentenceEn}</p><p>{example.sentenceZh}</p><StudySpeaker text={example.sentenceEn}/>
       </details>}
       {!hideChinese && wordId && <details>
         <summary>更多詞義與搭配</summary>

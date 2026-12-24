@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import SpeakerButton from '../../components/SpeakerButton';
 import StudyCard from './StudyCard';
+import { StudyHeader, StudyPosition } from './StudyControls';
 import StudyActions from '../../components/StudyActions';
 import { useCardSwipe } from '../../hooks/useCardSwipe';
 import { reviewedChapterMeaning } from '../direct/lv3U21Meanings';
@@ -58,7 +59,7 @@ export default function VocabularyScreen(){
   }catch{setError('無法開始練習，請重試。');}finally{setBusy(false);}}
   async function createGroup(){if(busy||!current)return;setBusy(true);setError('');try{const {group:g}=await getOrCreateTemplateGroup(current.templateId);navigate(`/groups?group=${g.id}`);}catch{setError('群組未能保存，請重試。');}finally{setBusy(false);}}
   return <div className="direct-page vocab-page">
-    <nav><Link to={hold?`/textbook?level=${level}`:textbookPath(level,unit)}>← 課本單元</Link><Link to="/">首頁</Link></nav>
+    <StudyHeader back={hold?`/textbook?level=${level}`:textbookPath(level,unit)} />
     <details className="study-picker"><summary>切換教材等級</summary>
       <div className="level-tabs vocab-levels" aria-label="選擇等級">{LEVELS.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{setQuery('');choose({level:l});}}>{volumeName(l)}</button>)}</div>
     </details>
@@ -75,7 +76,7 @@ export default function VocabularyScreen(){
       </details>
       {item?<>
         <article className="vocab-card study-swipe-surface" aria-label="學習字卡" {...swipe}>
-          <p className="direct-kicker">{index+1} / {matches.length} · 教材第 {item.sourcePage} 頁</p>
+          <StudyPosition label={`教材第 ${item.sourcePage} 頁`} position={index+1} total={matches.length} />
           {kind==='vocabulary'?<StudyCard key={item.learningItemId} cardId={item.learningItemId}
             title={learningItemTitle(item) ?? item.displayWord ?? '教材單字'} wordId={item.officialWordId} senseId={item.officialSenseId}
             pronunciation={item.displayWord ?? ''} hideChinese={hideChinese} onToggleChinese={()=>setHideChinese(!hideChinese)}

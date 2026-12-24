@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import StudyCard from './StudyCard';
+import { StudyHeader, StudyPosition } from './StudyControls';
 import { useCardSwipe } from '../../hooks/useCardSwipe';
 import { useStudyBookmark } from '../modes/useStudyBookmark';
 import images from './lv1ReviewedImages.json';
@@ -22,9 +23,9 @@ export default function ReviewedCardsScreen() {
   const swipe = useCardSwipe(card?.id ?? '', index > 0 ? () => next(index-1) : undefined,
     index < cards.length-1 ? () => next(index+1) : undefined);
   return <div className="learning-page reviewed-cards-page">
-    <header className="learning-header"><Link to={cards.length ? path : '/textbook'}>← 課本單元</Link><Link to="/">首頁</Link></header>
+    <StudyHeader back={cards.length ? path : '/textbook'} />
     {!card ? <h1>找不到這個單元</h1> : <>
-      <p className="learning-muted">LV1 Unit {String(unit).padStart(2,'0')} · {index + 1}／{cards.length} 張</p>
+      <StudyPosition label={`LV1 · Unit ${String(unit).padStart(2,'0')}`} position={index+1} total={cards.length} />
       <article className="study-swipe-surface" aria-label="學習字卡" {...swipe}>
         <StudyCard key={card.id} cardId={card.id} title={card.displayWord} pronunciation={card.displayWord}
           wordId={card.officialWordId} illustration={card.illustration}
