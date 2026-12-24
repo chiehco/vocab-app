@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useUnitProgress } from './useUnitProgress';
 import {
@@ -55,9 +56,10 @@ interface TilesProps {
   selected?: string;
   /** 每格副標，預設顯示詞數 */
   detail?: (unit: TextbookUnit) => string;
+  cover?: (unit: TextbookUnit) => ReactNode;
 }
 
-export function UnitTiles({ units, to, onSelect, selected, detail }: TilesProps) {
+export function UnitTiles({ units, to, onSelect, selected, detail, cover }: TilesProps) {
   const progress = useUnitProgress(units);
   return <ul className="unit-tiles">
     {units.map(u => {
@@ -66,6 +68,7 @@ export function UnitTiles({ units, to, onSelect, selected, detail }: TilesProps)
       const total = u.wordIds.length;
       const pct = total ? Math.round(learned / total * 100) : 0;
       const body = <>
+        {cover?.(u)}
         <strong>{unitTitle(u)}</strong>
         <small>{detail ? detail(u) : `${u.count} ${u.partial ? '組圖句' : '個詞彙'}`}</small>
         {total > 0 && learned > 0 && <small className="unit-tile-status">{learned >= total ? '已學完' : `已學 ${learned}／${total}`}</small>}

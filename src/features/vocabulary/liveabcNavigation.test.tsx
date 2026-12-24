@@ -10,7 +10,7 @@ import type { WordRecord } from '../../db/types';
 import pack from '../../../public/data/v1/sa-pack.json';
 import TextbookScreen from './TextbookScreen';
 import VocabularyScreen from './VocabularyScreen';
-import { getStudyResume } from '../modes/studyResume';
+import { getStudyResume, rememberStudy } from '../modes/studyResume';
 
 const snapshot=vi.hoisted(()=>({words:[] as WordRecord[]}));
 // Exercise the real query result shapes now that textbook cards also load
@@ -33,6 +33,19 @@ beforeEach(async()=>{
 afterEach(async()=>{await view?.unmount(); await progressDb.delete(); await contentDb.delete();});
 const button=(text:string)=>[...view.container.querySelectorAll('button')].find(e=>e.textContent?.includes(text));
 const link=(text:string)=>[...view.container.querySelectorAll('a')].find(e=>e.textContent?.includes(text));
+
+it('resumes the exact card only in its own volume and shows the unit’s own cover', async () => {
+  const href = '/textbook/LV1/23/cards?item=LV1-U23-60';
+  await rememberStudy({href, title:'LV1 Unit 23', position:60, total:109});
+  await render('/textbook?level=LV1');
+  await view.waitFor(()=>expect(link('繼續學習')?.getAttribute('href')).toBe(href));
+  expect(link('Unit 01')?.querySelector('img')?.getAttribute('src')).toContain('LV1-U01-');
+  await view.click(button('LiveABC'));
+  expect(link('繼續學習')).toBeUndefined();
+  expect(view.container.querySelector('.unit-tile img')).toBeNull();
+  await view.click(button('常春藤'));
+  await view.waitFor(()=>expect(link('繼續學習')?.getAttribute('href')).toBe(href));
+});
 
 it('selects the LiveABC publisher, shows only seven units, and returns to the same book',async()=>{
   await render('/textbook?level=LV3');

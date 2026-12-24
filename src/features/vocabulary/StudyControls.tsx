@@ -28,11 +28,12 @@ export function StudySpeaker({ text }: { text: string }) {
   return <SpeakerButton className="study-audio" text={text}><StudyIcon name="audio" /></SpeakerButton>;
 }
 
-export function StudyHeader({ back }: { back: string }) {
+export function StudyHeader({ back, choosing = false }: { back: string; choosing?: boolean }) {
   return <nav className="study-header" aria-label="課本導覽">
-    <Link to={back}><StudyIcon name="back" />課本單元</Link>
+    <Link to={back}><StudyIcon name="back" />{choosing ? '首頁' : '課本單元'}</Link>
     <span><StudyIcon name="brand" />萬詞譜</span>
-    <Link to="/"><StudyIcon name="home" />首頁</Link>
+    {choosing ? <Link to="/modes/words"><StudyIcon name="文法" />全部單字</Link>
+      : <Link to="/"><StudyIcon name="home" />首頁</Link>}
   </nav>;
 }
 
