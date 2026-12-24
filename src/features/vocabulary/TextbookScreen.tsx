@@ -33,7 +33,7 @@ export default function TextbookScreen() {
   const textOnly = chosen && findUnit(chosen.unit, chosen.level)?.deliveryMode === 'text_only';
   const listPath = scope ? `/textbook?${scopeQuery(scope)}` : '/textbook';
   const needsWords = !!chosen;
-  const words = useLiveQuery(() => needsWords ? contentDb.words.toArray() : undefined, [needsWords]);
+  const words = useLiveQuery(async () => needsWords ? contentDb.words.toArray() : [], [needsWords]);
   const practicePending = !!chosen && (chosen.partial || textOnly) &&
     (!words || chosen.wordIds.some(id => !words.some(word => word.wordId === id)));
   const lock = useRef(false);
