@@ -11,7 +11,7 @@
   gap: 6px 12px;
 }
 .book-heading { margin: 18px 0; }
-.book-picker h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.1rem); letter-spacing: .04em; }
+.book-picker h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.1rem); font-weight: 750; letter-spacing: .04em; }
 .book-picker .book-resume {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -53,7 +53,7 @@
 .book-picker .scope-chips button:hover { background: var(--ui-surface); }
 .book-picker .scope-chips button[aria-pressed=true] { color: var(--ui-on-accent); background: var(--ui-accent); }
 .book-summary { margin: 24px 0 14px; }
-.book-summary h2 { margin: 0; font-size: 1.12rem; }
+.book-summary h2 { margin: 0; font-size: 1.12rem; font-weight: 650; }
 .book-summary span, .book-summary p {
   font-size: var(--ui-fs-secondary);
   color: var(--ui-muted);
@@ -135,10 +135,11 @@
 @media (min-width: 940px) {
   .book-picker .scope-picker { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px 40px; }
   .book-picker .scope-segment, .book-picker .scope-layer:only-child { grid-column: 1 / -1; }
-  .book-picker .unit-tiles { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+  .book-picker .unit-tiles { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 18px; }
+  .book-picker .unit-tile { padding-block: 10px; min-height: 122px; }
   .book-summary h2 { font-size: 1.35rem; }
 }
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .book-picker .scope-layer { grid-template-columns: 1fr; gap: 2px; }
   .book-picker .unit-tile strong { font-size: 1.1rem; }
 }

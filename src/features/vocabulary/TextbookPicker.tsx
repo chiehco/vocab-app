@@ -31,8 +31,11 @@ function coverPath(u: TextbookUnit) {
   }
 }
 
+// Catalog entries are immutable. Progress updates need not rescan a whole book.
+const covers = new WeakMap<TextbookUnit, string | undefined>();
 function cover(u: TextbookUnit) {
-  const path = coverPath(u);
+  if (!covers.has(u)) covers.set(u, coverPath(u));
+  const path = covers.get(u);
   return <span className="book-cover" aria-hidden="true">
     {path ? <img src={import.meta.env.BASE_URL + path} width="108" height="108" loading="lazy" alt="" />
       : <StudyIcon name="文法" />}
