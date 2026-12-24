@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { contentDb } from '../../db/contentDb';
@@ -86,10 +86,17 @@ function StudyDialog({ wordId, image, onDismiss }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [target, setTarget] = useState(wordId);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      // Close before React detaches the portal so native focus restoration can run.
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected && document.activeElement !== opener) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, []);
   return createPortal(<dialog ref={ref} className="study-dialog" aria-label={target ? '完整單字卡' : '放大圖卡'}
     // A portal still bubbles React events to the underlying card's swipe handler.
