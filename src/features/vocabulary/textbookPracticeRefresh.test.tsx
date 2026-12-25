@@ -13,6 +13,8 @@ import TextbookScreen from './TextbookScreen';
 
 const snapshot = vi.hoisted(() => ({ words: [] as WordRecord[] }));
 vi.mock('dexie-react-hooks', () => ({ useLiveQuery: () => snapshot.words }));
+// The unit page also reads learned counts; with useLiveQuery mocked to the word list, stub that hook too.
+vi.mock('../../components/useUnitProgress', () => ({ useUnitProgress: () => new Map() }));
 const oldIds = new Set(baseline.mainWordIds);
 const oldWords = pack.words.filter(word=>oldIds.has(word.wordId)) as unknown as WordRecord[];
 const unit = textbookUnits.find(row=>row.level==='LV6' && row.unit===1)!;

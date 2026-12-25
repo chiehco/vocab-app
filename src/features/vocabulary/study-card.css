@@ -1,4 +1,4 @@
-.app-frame:has(.reviewed-cards-page, .vocab-page, .book-picker) {
+.app-frame:has(.reviewed-cards-page, .vocab-page, .book-picker, .unit-detail) {
   --ui-frame: 1104px;
 }
 .learning-page.reviewed-cards-page, .direct-page.vocab-page,
@@ -8,7 +8,7 @@
 }
 .learning-page.reviewed-cards-page, .direct-page.vocab-page { padding-top: 4px; }
 .study-icon { width: 1.2em; height: 1.2em; flex-shrink: 0; }
-:is(.reviewed-cards-page,.vocab-page,.book-picker) .study-header {
+:is(.reviewed-cards-page,.vocab-page,.book-picker,.unit-detail) .study-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -233,7 +233,7 @@ body:has(.study-dialog[open]) { overflow: hidden; }
   .vocab-page .vocab-card { margin-top: 0; }
 }
 @media (min-width: 760px) {
-  :is(.reviewed-cards-page, .vocab-page, .book-picker) .study-header { padding-block: 12px; }
+  :is(.reviewed-cards-page, .vocab-page, .book-picker, .unit-detail) .study-header { padding-block: 12px; }
   .study-header span { font-size: 1.35rem; }
   .study-position { gap: 24px; padding-block: clamp(16px, 3.3svh, 34px); font-size: 1rem; }
   .study-card {
