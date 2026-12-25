@@ -712,6 +712,7 @@ describe("LV4 related choices", () => {
     ["recuperation", "復元", "recovery", "恢復；復原；痊癒；重獲", "重獲"],
     ["repute", "名譽（不可數）", "reputation", "名譽；名聲；聲望；公認證據", "公認證據"],
     ["troublesome", "麻煩的；令人討厭的", "annoying", "討厭的；煩人的", "煩人的"],
+    ["annoying", "討厭的；煩人的", "poisonous", "有毒的；惡毒的；討厭的", "有毒的"],
     ["dependable", "可靠的；穩定的", "authentic", "可靠的；可信的；真正的；被認證的", "真正的"],
     ["dependable", "可靠的；穩定的", "faithful", "忠實的；詳確的；可靠的；信徒", "忠實的"],
     ["dependable", "可靠的；穩定的", "secure", "無慮的；安心的；安全的；可靠的；（動詞）獲得", "安全的"],
@@ -1495,6 +1496,17 @@ describe("LV4 related choices", () => {
     expect(right.meaningZh).toBe(second);
     const other = { ...right, meaningZh: otherLabel };
     expect(pickDistractors(left, [other])).toEqual([other]);
+  });
+
+  it("links annoying to poisonous without joining the toxic or troublesome groups", () => {
+    const annoying = { ...word("A", "annoying"), meaningZh: "討厭的；煩人的" };
+    const toxic = { ...word("T", "toxic"), meaningZh: "有毒的；中毒的；毒物的" };
+    const noxious = { ...word("N", "noxious"), meaningZh: "有害的；有毒的" };
+    const disgusting = { ...word("D", "disgusting"), meaningZh: "令人厭惡的（修飾事物）" };
+    for (const peer of [toxic, noxious, disgusting]) {
+      expect(pickDistractors(annoying, [peer])).toEqual([peer]);
+      expect(pickDistractors(peer, [annoying])).toEqual([annoying]);
+    }
   });
 
   it("links merely only to the full scarcely label, not to barely or hardly", () => {

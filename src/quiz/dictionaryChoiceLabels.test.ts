@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { WordRecord } from "../db/types";
-import { conflictingLabels, optionKey, pickDistractors } from "./distractors";
+import { conflictingLabels, optionKey, pickDistractors, secondaryConflictingLabels } from "./distractors";
 
 const hasCyclone = existsSync("docs/issue60/w1/lv4-u23-cyclone-stocking.json");
 const hasU12 = existsSync("docs/issue60/w1/lv4-u12-related-cards.json");
@@ -102,7 +102,10 @@ for (const file of ["words", "sa-pack"]) {
     // a removed or renamed dictionary label must fail this integration check.
     it.runIf(hasU12 || byId.has("W006390"))("resolves every full conflict label against the dictionary", () => {
       const labels = new Set(rows.map(row => optionKey(row.meaningZh ?? "")));
-      const required = new Set([...conflictingLabels.keys(), ...conflictingLabels.values()]);
+      const required = new Set([
+        ...conflictingLabels.keys(), ...conflictingLabels.values(),
+        ...secondaryConflictingLabels.keys(), ...secondaryConflictingLabels.values(),
+      ]);
       const missing = [...required].filter(label => !labels.has(label));
 
       // The starter omits these full-dictionary cards. If any of their IDs is

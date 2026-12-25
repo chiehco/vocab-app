@@ -442,12 +442,23 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("旋風；龍捲風；大雷雨"), optionKey("旋風；氣旋")],
 ]);
 
-// Keep the label itself and its direct group. Do not follow a second link:
+// A few labels need a second direct group, because their first group is already
+// used by another set. These are still direct links: meaningKeys never follows them further.
+export const secondaryConflictingLabels: ReadonlyMap<string, string> = new Map([
+  // annoying and poisonous both read 討厭的. annoying keeps its troublesome group above,
+  // and poisonous keeps its 有毒 group, so link annoying to the whole poisonous label.
+  [optionKey("討厭的；煩人的"), optionKey("有毒的；惡毒的；討厭的")],
+]);
+
+// Keep the label itself and its direct groups. Do not follow a second link:
 // two different senses of the same word need not overlap with each other.
 function meaningKeys(word: WordRecord): string[] {
   const label = optionKey(word.meaningZh ?? "");
-  const group = conflictingLabels.get(label);
-  return group ? [label, group] : [label];
+  const keys = [label];
+  for (const group of [conflictingLabels.get(label), secondaryConflictingLabels.get(label)]) {
+    if (group) keys.push(group);
+  }
+  return keys;
 }
 
 function optionForms(word: WordRecord): string[] {
