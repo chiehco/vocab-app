@@ -393,6 +393,9 @@ export const conflictingLabels: ReadonlyMap<string, string> = new Map([
   [optionKey("調查；審查；調查研究"), optionKey("調查；審查")],
   [optionKey("剛剛；幾乎不；勉強是"), optionKey("幾乎不")],
   [optionKey("幾乎不；簡直不；一定不；僅僅"), optionKey("幾乎不")],
+  // LV4 merely (僅僅) is the last reading of the full scarcely label. Link it to that
+  // label, not to 幾乎不, so merely can still appear beside barely and hardly.
+  [optionKey("僅僅"), optionKey("幾乎不；簡直不；一定不；僅僅")],
   [optionKey("消失；不見；成為零"), optionKey("消失；不見")],
   [optionKey("生動的；鮮明的；鮮豔的；活潑的"), optionKey("活潑的；鮮明的；生動的")],
   [optionKey("漫遊；閒逛；徜徉；漫步"), optionKey("閒逛；漫步")],

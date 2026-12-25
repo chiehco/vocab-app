@@ -662,6 +662,7 @@ describe("LV4 related choices", () => {
     ["barely", "幾乎不", "hardly", "剛剛；幾乎不；勉強是", "剛剛"],
     ["barely", "幾乎不", "scarcely", "幾乎不；簡直不；一定不；僅僅", "僅僅"],
     ["hardly", "剛剛；幾乎不；勉強是", "scarcely", "幾乎不；簡直不；一定不；僅僅", "僅僅"],
+    ["merely", "僅僅", "scarcely", "幾乎不；簡直不；一定不；僅僅", "簡直不"],
     ["disappear", "消失；不見", "vanish", "消失；不見；成為零", "成為零"],
     ["lively", "活潑的；鮮明的；生動的", "vivid", "生動的；鮮明的；鮮豔的；活潑的", "鮮豔的"],
     ["stroll", "閒逛；漫步", "roam", "漫遊；閒逛；徜徉；漫步", "徜徉"],
@@ -1494,6 +1495,16 @@ describe("LV4 related choices", () => {
     expect(right.meaningZh).toBe(second);
     const other = { ...right, meaningZh: otherLabel };
     expect(pickDistractors(left, [other])).toEqual([other]);
+  });
+
+  it("links merely only to the full scarcely label, not to barely or hardly", () => {
+    const merely = { ...word("M", "merely"), meaningZh: "僅僅" };
+    const barely = { ...word("B", "barely"), meaningZh: "幾乎不" };
+    const hardly = { ...word("H", "hardly"), meaningZh: "剛剛；幾乎不；勉強是" };
+    expect(pickDistractors(merely, [barely])).toEqual([barely]);
+    expect(pickDistractors(merely, [hardly])).toEqual([hardly]);
+    expect(pickDistractors(barely, [merely])).toEqual([merely]);
+    expect(pickDistractors(hardly, [merely])).toEqual([merely]);
   });
 });
 
