@@ -7,9 +7,10 @@ const artExhibition = Object.freeze({
   sourceBlob: 'c89a41d34ebd97cd8c67ef43832b933dc681c60d',
 });
 
-// SHA-256 of JSON.stringify(curriculumLV4Unit19) at sourceBlob. This checks the
-// imported curriculum independently of the blob ID stated inside the fixture.
-const curriculumSha256 = 'df040c2a8a2e50c2b8ddb620ee03ee6012cecf4c3dd9094fb1c522be3be15657';
+// Pin the exact current curriculum after #216. The candidate and its recorded
+// sourceBlob stay unchanged. The regression test restores the original source
+// by undoing only the six unrelated supplemental links.
+const curriculumSha256 = 'd20e1fd42a29d74efb52921828b63728fbf3fd81ae14a1772e6341f7e596d2e2';
 
 async function sha256(text: string) {
   const bytes = new TextEncoder().encode(text);

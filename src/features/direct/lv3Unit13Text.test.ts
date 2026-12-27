@@ -84,12 +84,12 @@ it('adopts no pictures, running examples, senses or textbook questions',()=>{
   expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
 });
 
-it('fresh lightweight installation resolves all 89 mapped identities with no fallback',async()=>{
+it('fresh lightweight installation resolves all 91 mapped identities with no fallback',async()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(pack))));await ensureContentAvailable();
   const group=templateGroup(unit.templateId);const ids=groupWordIds(group);
-  expect(validGroup(group)).toBe(true);expect(group.itemIds).toHaveLength(185);expect(ids).toHaveLength(89);
+  expect(validGroup(group)).toBe(true);expect(group.itemIds).toHaveLength(185);expect(ids).toHaveLength(91);
   expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
-  expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(89);
+  expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(91);
   expect(fetch).toHaveBeenCalledTimes(1);expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
 });
 

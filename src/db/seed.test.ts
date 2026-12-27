@@ -7,7 +7,7 @@ import { correctExample } from './exampleCorrections';
 import { gradeFlashcard } from "../checkin/recordActivity";
 import { getCardState, getKnownWords } from "./progressIdentity";
 import { exportProgress } from "../backup/backup";
-import type { WordRecord } from "./types";
+import type { MediaRecord, WordRecord } from "./types";
 import type { ExampleRecord } from './types';
 
 function bundle(hash: string, caption: string): Record<string, unknown> {
@@ -137,6 +137,25 @@ it("空的啟動包改用完整詞典，兩者都空時不寫入版本", async (
   expect(await contentDb.words.count()).toBe(1);
 });
 
+it("重複 wordId 的啟動包改用完整詞典，兩者都重複時不寫入版本", async () => {
+  const invalid = renamedBundle("invalid", "enjoy");
+  const words = invalid["words.json"] as WordRecord[];
+  words.push({ ...words[0], word: "another" });
+  (invalid["meta.json"] as { counts: Record<string, number> }).counts.words = words.length;
+  const starter = bootstrapPack(invalid);
+  const install = vi.spyOn(contentDb, "transaction");
+  serve({ ...invalid, "sa-pack.json": starter });
+  await expect(ensureContentAvailable()).rejects.toThrow("資料筆數不符：words");
+  expect(install).not.toHaveBeenCalled();
+  expect(await contentDb.meta.count()).toBe(0);
+  expect(await contentDb.words.count()).toBe(0);
+
+  serve({ ...renamedBundle("full", "enjoy"), "sa-pack.json": starter });
+  await ensureContentAvailable();
+  expect((await contentDb.meta.get("current"))?.contentHash).toBe("full");
+  expect(await contentDb.words.count()).toBe(1);
+});
+
 it("空庫優先用單檔 S+A 啟動包，不等待八份完整資料", async () => {
   const data = renamedBundle("sa:bundle", "enjoy");
   data["sa-pack.json"] = bootstrapPack(data);
@@ -231,15 +250,15 @@ it('rolls back every delta and metadata when any content table rejects a row',as
   expect(await Promise.all(contentDb.tables.map(t=>t.toCollection().raw().toArray()))).toEqual(before);
 });
 
-it.each(['changed then original','original then changed'] as const)('retains last-write-wins for repeated incoming keys: %s',async(order)=>{
+it.each(['changed then original','original then changed'] as const)('retains last-write-wins for repeated media keys: %s',async(order)=>{
   const oldData=renamedBundle('duplicate-old','enjoy');serve(oldData);await seedContentIfNeeded();
-  const original=(oldData['words.json'] as WordRecord[])[0],changed={...original,meaningZh:'A changed value'};
+  const original=(oldData['media.json'] as MediaRecord[])[0],changed={...original,captionZh:'A changed value'};
   const next=structuredClone(oldData);(next['meta.json'] as {contentHash:string}).contentHash='duplicate-new';
-  next['words.json']=order==='changed then original'?[changed,original]:[original,changed];
-  (next['meta.json'] as {counts:Record<string,number>}).counts.words=2;
-  const put=vi.spyOn(contentDb.words,'bulkPut');serve(next);await seedContentIfNeeded();
+  next['media.json']=order==='changed then original'?[changed,original]:[original,changed];
+  (next['meta.json'] as {counts:Record<string,number>}).counts.media=2;
+  const put=vi.spyOn(contentDb.media,'bulkPut');serve(next);await seedContentIfNeeded();
   const expected=order==='changed then original'?original:changed;
-  expect(await contentDb.words.get(original.wordId)).toEqual(expected);
+  expect(await contentDb.media.get(original.assetId)).toEqual(expected);
   if(order==='changed then original')expect(put).not.toHaveBeenCalled();else expect(put).toHaveBeenCalledWith([changed]);
   expect((await contentDb.meta.get('current'))?.contentHash).toBe('duplicate-new');
 });

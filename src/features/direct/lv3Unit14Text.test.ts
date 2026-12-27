@@ -57,11 +57,11 @@ it('does not adopt illustrations, running examples, senses or textbook questions
  expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&i.practiceMode==='read_only')).toBe(true);
  expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
 });
-it('fresh lightweight installation resolves all 68 mapped identities in the complete group',async()=>{
+it('fresh lightweight installation resolves all 69 mapped identities in the complete group',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(pack))));await ensureContentAvailable();
  const group=templateGroup(unit.templateId);const ids=groupWordIds(group);
- expect(validGroup(group)).toBe(true);expect(group.itemIds).toHaveLength(145);expect(ids).toHaveLength(68);
- expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(68);
+ expect(validGroup(group)).toBe(true);expect(group.itemIds).toHaveLength(145);expect(ids).toHaveLength(69);
+ expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(69);
  expect(fetch).toHaveBeenCalledTimes(1);expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
 });
 it('excludes pending siege clues and keeps both checked unmapped independent heads',()=>{

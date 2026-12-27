@@ -34,6 +34,40 @@ class U03HistoricalExtensionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing'):
             extension.historical_domain(self.root, {extension.PACK})
 
+    def test_u03_links_restore_the_exact_recovered_lesson(self):
+        path = self.root / extension.UNIT
+        import lv4_published_fixture as fixture
+        prior = fixture.project_layer(ROOT, extension.UNIT, path.read_bytes().replace(b'\r\n', b'\n'), *fixture.LV3_U03_CARDS)
+        self.assertEqual(extension.digest(prior), 'e06717118fc0e3ebec0c7515554ab96968bdc11f2c9945411408190bcadd22ad')
+        lesson = json.loads(prior)
+        for word, word_id in [('notwithstanding', 'W006096'), ('eventually', 'W006099')]:
+            row, = [r for r in lesson['learningItems'] if r['learningItemId'] == 'LI-LV3U03-' + word]
+            self.assertEqual((row['lexemeRef'], row['officialWordId']), (word_id, word_id))
+            row.update(lexemeRef=word, officialWordId=None)
+        prior = (json.dumps(lesson, ensure_ascii=False, indent=2) + '\n').encode()
+        self.assertEqual(extension.digest(prior), 'c7bbf7549fe0ee8377a87a6a6def39c8b0c6f64f96c46110de8865d8f906b3dc')
+        path.write_bytes(prior)
+        with self.assertRaisesRegex(ValueError, 'source drift'):
+            extension.authenticate(self.root)
+
+    def test_existing_card_links_restore_the_sealed_lv3_lessons(self):
+        import lv4_published_fixture as fixture
+        name, pin = fixture.LV3_EXISTING_CARDS
+        proof = json.loads((ROOT / name).read_bytes())
+        self.assertEqual(extension.digest(fixture.encoded(proof)), pin)
+        self.assertEqual(set(proof['files']), {
+            f"src/features/direct/curriculumLV3Unit{link['unit']}.json" for link in proof['links']
+        })
+        for path, spec in proof['files'].items():
+            with self.subTest(path=path):
+                current = (ROOT / path).read_bytes().replace(b'\r\n', b'\n')
+                self.assertEqual(extension.digest(current), spec['afterHash'])
+                prior = fixture.project(ROOT, path, current)
+                self.assertEqual(extension.digest(prior), spec['beforeHash'])
+                self.assertEqual(fixture.project(ROOT, path, prior), prior)
+                with self.assertRaisesRegex(ValueError, 'complete file drift'):
+                    fixture.project(ROOT, path, current + b' ')
+
     def test_rejects_changed_source_and_manifest(self):
         source = self.root / extension.SOURCE
         source.write_bytes(source.read_bytes() + b' ')

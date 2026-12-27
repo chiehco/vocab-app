@@ -1,4 +1,4 @@
-import {nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforeReuseU16PracticeIds,nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source15 from '../../../scripts/sources/LV4Unit15.json';
@@ -49,6 +49,39 @@ for (const [source, count, usage, mapped] of [[source15,114,42,81],[source16,125
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });
 }
+
+it('reuses U09 and U11 cards without replacing the shorter U16 readings',()=>{
+  const unit=findUnit(16,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  const prior=beforeReuseU16PracticeIds(ids);
+  expect(prior).toHaveLength(119);
+  const expected=[...prior];
+  for(const [id,word,pos,gloss,cardGloss,page,parent,key,origin,index] of [
+    ['W006312','categorize','vt.','分類','將……分類',173,'classify','LI-LV4U16-V052','LI-LV4U09-V119',51],
+    ['W006360','fictional','adj.','虛構的','虛構的',181,'imaginary','LI-LV4U16-V110','LI-LV4U11-V090',106],
+  ] as const){
+    expect(source16.related.filter(r=>r.word===word)).toMatchObject([{
+      sourcePage:page,parentWord:parent,sourcePos:pos,chapterMeaningsZh:gloss,officialWordId:null,
+    }]);
+    expect(unit.items.filter(i=>i.officialWordId===id)).toMatchObject([{
+      learningItemId:key,displayWord:word,sourcePage:page,sourceRole:'related',sensePos:pos,
+      chapterMeaningsZh:gloss,targetMeaningZh:gloss,lexemeRef:id,officialSenseId:null,
+      practiceMode:'read_only',review:'source_checked_text_only',
+    }]);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===word)).toMatchObject([{
+      wordId:id,word,pos,level:'LV4',wordVariants:[word],status:'draft',meaningZh:cardGloss,
+      sourceNote:expect.stringContaining(origin),
+    }]);
+    expect(prior).not.toContain(id);
+    expected.splice(index,0,id);
+    expect(()=>beforeReuseU16PracticeIds(ids.filter(v=>v!==id))).toThrow('unrecorded');
+  }
+  expect(ids).toEqual(expected);
+  expect(()=>beforeReuseU16PracticeIds([...ids,ids[51]])).toThrow('unrecorded');
+  expect(unit.items.find(i=>i.learningItemId==='LI-LV4U16-V124')).toMatchObject({
+    displayWord:'accomplished',targetMeaningZh:'很有成就的',officialWordId:null,lexemeRef:'accomplished',
+  });
+});
 
 it('keeps checked U15/U16 body coverage and printed numbering',()=>{
   expect(source15.headwords).toHaveLength(46);

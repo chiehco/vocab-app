@@ -5,9 +5,10 @@ import json
 import tempfile
 from pathlib import Path
 
-from apply_lv3_unit_audit import file_hash, node_hash, read_json
+from apply_lv3_unit_audit import node_hash, read_json
 from build_text_unit import build
-from prepare_recovered_unit_drafts import DRAFTS, NAMES, ROOT, encoded, prepare_source
+from lv4_published_fixture import project as before_lv4
+from prepare_recovered_unit_drafts import DRAFTS, NAMES, ROOT, encoded, prepare_source, recovered_dictionary
 
 
 def recovered_audit_guards():
@@ -31,12 +32,19 @@ def recovered_audit_guards():
     return guards
 
 
+def audited_file_hash(relative, raw):
+    # Compare the audited checkpoint, undoing only authenticated later links.
+    restored = before_lv4(ROOT, relative, raw.replace(b'\r\n', b'\n'))
+    return hashlib.sha256(restored).hexdigest()
+
+
 def verify_or_write(path, expected, guard, check):
     text = encoded(expected)
     if guard is not None:
         if hashlib.sha256(text.encode("utf-8")).hexdigest() != guard["beforeByteHash"]:
             raise ValueError(f"Stale recovered-unit source projection: {path}")
-        if file_hash(path) != guard["afterByteHash"]:
+        relative = path.relative_to(ROOT).as_posix()
+        if audited_file_hash(relative, path.read_bytes()) != guard["afterByteHash"]:
             raise ValueError(f"Audited recovered-unit file drift: {path}")
     elif check:
         if path.read_text(encoding="utf-8") != text:
@@ -47,7 +55,7 @@ def verify_or_write(path, expected, guard, check):
 
 def integrate(check=False):
     guards = recovered_audit_guards()
-    words = json.loads((ROOT / "public/data/v1/words.json").read_text(encoding="utf-8"))
+    words = recovered_dictionary()
     scratch = ROOT / "output/recovered-unit-integration-check"
     scratch.resolve().relative_to(ROOT)
     scratch.mkdir(parents=True, exist_ok=True)

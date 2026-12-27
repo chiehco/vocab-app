@@ -5,6 +5,7 @@ import cards from './decemberPrimaryD197Cards.json';
 import proof from '../../../docs/primary-releases-20261215/approved-D197.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
+import {expectedPracticeIds} from './primaryPractice.testSupport';
 import {unitsFor} from './textbookCatalog';
 import {beforePrimaryD198ResolverSource,beforePrimaryD197ResolverSource,beforeSharedU21Text} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
@@ -32,10 +33,14 @@ it('keeps shared artwork caption pairs and official word identities independent'
   expect(a.illustration.path).not.toBe(b.illustration.path);expect(a.illustration.captionEn).not.toBe(b.illustration.captionEn);
  }
 });
-it('preserves practice membership and excludes these captions from picture-answer quizzes',()=>{
+it('checks D197 and current practice order and excludes these captions from picture-answer quizzes',()=>{
  expect(proof.newImageQuizQuestions).toBe(0);expect(proof.practiceBaseline).toHaveLength(14);
  for(const c of cards){expect(c.imageQuizAllowed).toBe(false);expect(canUsePicturePrompt(c.officialWordId,c.displayWord)).toBe(false);}
- for(const u of proof.practiceBaseline)expect(unitsFor({track:'7000',publisher:'ivy',volume:u.level}).find(x=>x.unit===u.unit)!.wordIds).toEqual(u.wordIds);
+ for(const u of proof.practiceBaseline){
+  const expected=expectedPracticeIds(u.level,u.unit,u.wordIds);
+  const current=unitsFor({track:'7000',publisher:'ivy',volume:u.level}).find(x=>x.unit===u.unit)!;
+  expect(current.wordIds,u.level+' U'+u.unit).toEqual(expected);
+ }
 });
 it('retains the source textbooks, dictionary, previous registrations and captions',()=>{
  expect(proof.newAppIds).toBe(0);expect(proof.masterIntake.status).toBe('no_new_headwords');

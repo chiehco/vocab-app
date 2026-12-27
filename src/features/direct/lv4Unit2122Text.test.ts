@@ -1,4 +1,4 @@
-import {nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforeReuseU22PracticeIds,beforeReuseU21PracticeIds,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -55,6 +55,70 @@ for (const [source, count, usage, mapped] of [[source21,106,47,76],[source22,119
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
   });
 }
+
+it('links U21 noun forms without changing their printed number or global variants',()=>{
+  const unit=findUnit(21,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  const prior=beforeReuseU21PracticeIds(ids);
+  expect(prior).toHaveLength(98);
+  const expected=[...prior];
+  for(const [id,word,gloss,page,parent,key,index,card,variants,level,status,meaningZh] of [
+    ['W002061','bacterium','細菌（複數為 bacteria）',227,'germ','LI-LV4U21-V066',63,
+      'bacteria',['bacteria'],'LV3','reviewed','pl. 細菌；細菌；桿菌'],
+    ['W001191','congratulations','恭賀（恆用複數）',230,'congratulate','LI-LV4U21-V078',75,
+      'congratulation(s)',['congratulation','congratulations'],'LV2','draft','祝賀；恭喜；祝賀詞；祝賀語'],
+  ] as const){
+    expect(source21.related.filter(r=>r.word===word)).toMatchObject([{
+      sourcePage:page,parentWord:parent,sourcePos:'n.',chapterMeaningsZh:gloss,officialWordId:null,
+    }]);
+    expect(unit.items.filter(i=>i.officialWordId===id)).toMatchObject([{
+      learningItemId:key,displayWord:word,sourcePage:page,sourceRole:'related',sensePos:'n.',
+      chapterMeaningsZh:gloss,targetMeaningZh:gloss,lexemeRef:id,officialSenseId:null,
+      practiceMode:'read_only',review:'source_checked_text_only',
+    }]);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===word)).toMatchObject([{
+      wordId:id,word:card,pos:'n.',level,wordVariants:variants,status,meaningZh,
+    }]);
+    expect(prior).not.toContain(id);
+    expected.splice(index,0,id);
+    expect(()=>beforeReuseU21PracticeIds(ids.filter(v=>v!==id))).toThrow('unrecorded');
+  }
+  expect(ids).toEqual(expected);
+  expect(()=>beforeReuseU21PracticeIds([...ids,ids[63]])).toThrow('unrecorded');
+});
+
+it('keeps both U22 spellings on page 245 but assigns just one existing card',()=>{
+  const unit=findUnit(22,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  const prior=beforeReuseU22PracticeIds(ids);
+  expect(prior).toHaveLength(113);
+  expect(prior).not.toContain('W001172');
+  expect(ids).toEqual([...prior,'W001172']);
+  expect(()=>beforeReuseU22PracticeIds(prior)).toThrow('unrecorded');
+  expect(()=>beforeReuseU22PracticeIds([...ids,'W001172'])).toThrow('unrecorded');
+  const forms=[
+    ['roach','n.','蟑螂（是 cockroach 的縮寫）','LI-LV4U22-V118'],
+    ['cockroach','','蟑螂','LI-LV4U22-V119'],
+  ];
+  expect(source22.related.filter(r=>r.sourcePage===245&&r.parentWord==='creep')).toMatchObject(
+    [
+      {word:'crawl',sourcePos:'vi.',chapterMeaningsZh:'爬',officialWordId:'W002203'},
+      ...forms.map(([word,sourcePos,chapterMeaningsZh])=>({word,sourcePos,chapterMeaningsZh,officialWordId:null})),
+    ],
+  );
+  expect(unit.items.filter(i=>i.displayWord==='crawl')).toMatchObject([{officialWordId:'W002203'}]);
+  expect(unit.items.filter(i=>i.officialWordId==='W001172')).toMatchObject(
+    forms.map(([displayWord,sensePos,gloss,learningItemId])=>({
+      learningItemId,displayWord,sensePos,sourcePage:245,sourceRole:'related',
+      chapterMeaningsZh:gloss,targetMeaningZh:gloss,lexemeRef:'W001172',officialSenseId:null,
+      practiceMode:'read_only',review:'source_checked_text_only',
+    })),
+  );
+  expect(pack.words.filter(w=>w.wordId==='W001172'||w.word==='roach'||w.word==='cockroach')).toMatchObject([{
+    wordId:'W001172',word:'cockroach/roach',pos:'n.',level:'LV2',status:'draft',
+    wordVariants:['cockroach','roach'],meaningZh:'蟑螂；斜齒鯿；使成凹狀',
+  }]);
+});
 
 it('keeps checked U21/U22 body coverage and printed numbering',()=>{
   expect(source21.headwords).toHaveLength(46);

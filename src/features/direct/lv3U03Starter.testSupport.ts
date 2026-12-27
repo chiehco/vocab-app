@@ -40,7 +40,7 @@ export function beforeU03Starter<T>(pack:T):T {
 export function beforeU03DirectNames(names:string[]):string[] {
   assert.equal(names.filter(name=>name==='curriculumLV3Unit3.json').length,1,'U03 direct file identity drift');
   for(const [path,expected] of Object.entries({
-    'src/features/direct/curriculumLV3Unit3.json':'c7bbf7549fe0ee8377a87a6a6def39c8b0c6f64f96c46110de8865d8f906b3dc',
+    'src/features/direct/curriculumLV3Unit3.json':'5df95ecdceaab8ed1c5e05bbea9fa949e7ec62f01934dd6b8d4e407334721f75',
     'scripts/sources/LV3Unit3.json':'0aa5aa15a0a9984dcb538a4436afb2e999c175fea41aefe5eb919e7beb172e3e',
   }))assert.equal(digest(readFileSync(path,'utf8').replace(/\r\n/g,'\n')),expected,'U03 source drift');
   return names.filter(name=>name!=='curriculumLV3Unit3.json');

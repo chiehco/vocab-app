@@ -5,6 +5,7 @@ import cards from './decemberPrimaryApproved31Cards.json';
 import proof from '../../../docs/primary-releases-20261214/approved31.json';
 import {approvedCurriculumItem,approvedCurriculumCards,approvedWordIllustration,approvedCurriculumIllustration} from './approvedCurriculum';
 import {canUsePicturePrompt} from '../wordbeast/picturePrompt';
+import {expectedPracticeIds} from './primaryPractice.testSupport';
 import {unitsFor} from './textbookCatalog';
 import {beforePrimaryD194ResolverSource,beforePrimaryDecember31ResolverSource,beforeSharedU21Text} from '../direct/lv4Published.testSupport';
 const text=(p:string)=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
@@ -30,10 +31,10 @@ it('resolves the existing a.m./p.m. variants without crossing their word IDs',()
  expect(approvedCurriculumCards('am','W000659')).toEqual([]);
  expect(approvedCurriculumCards('pm','W000030')).toEqual([]);
 });
-it('does not expand picture quizzes or change the exact practice membership',()=>{
+it('keeps picture quizzes unchanged and checks the original and current practice order',()=>{
  expect(proof.newImageQuizQuestions).toBe(0);
  for(const c of cards){expect(c.imageQuizAllowed).toBe(false);expect(canUsePicturePrompt(c.officialWordId,c.displayWord)).toBe(false);}
- for(const u of proof.practiceBaseline)expect(unitsFor({track:'7000',publisher:'ivy',volume:u.level}).find(x=>x.unit===u.unit)!.wordIds).toEqual(u.wordIds);
+ for(const u of proof.practiceBaseline)expect(unitsFor({track:'7000',publisher:'ivy',volume:u.level}).find(x=>x.unit===u.unit)!.wordIds).toEqual(expectedPracticeIds(u.level,u.unit,u.wordIds));
 });
 it('retains source rows, dictionary data and original captions outside the new registrations',()=>{
  expect(proof.newAppIds).toBe(0);

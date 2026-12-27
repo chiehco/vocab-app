@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import fixture from '../../docs/issue60/w2/lv4u19-art-cloze.fixture.json';
 import curriculum from '../features/direct/curriculumLV4Unit19.json';
@@ -66,4 +67,28 @@ describe('LV4 U19 cloze revision verification', () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+it('preserves all 20 cloze sources and restores the exact reviewed U19 snapshot', async () => {
+  const prior = structuredClone(curriculum);
+  const options = fixture.questions.flatMap(q => q.options.map(o => o.source));
+  expect(options).toHaveLength(20);
+  const supplements = ['shameless', 'amusing', 'telegram', 'misleading', 'sledge', 'sleigh'];
+  for (const [i, word] of supplements.entries()) {
+    const id = 'LI-LV4U19-' + word;
+    const row = prior.learningItems.find(item => item.learningItemId === id);
+    if (!row) throw new Error('Missing U19 supplement ' + word);
+    expect(options.some(option => option.learningItemId === id)).toBe(false);
+    const wordId = 'W00' + (6515 + i);
+    expect(row).toMatchObject({ lexemeRef: wordId, officialWordId: wordId });
+    Object.assign(row, { lexemeRef: 'SUPP-LV4U19-' + word, officialWordId: null });
+  }
+  for (const option of options) {
+    const matches = prior.learningItems.filter(row => row.learningItemId === option.learningItemId);
+    expect(matches.map(row => row.officialWordId)).toEqual([option.officialWordId]);
+  }
+  const original = JSON.stringify(prior);
+  expect(createHash('sha256').update(original).digest('hex'))
+    .toBe('df040c2a8a2e50c2b8ddb620ee03ee6012cecf4c3dd9094fb1c522be3be15657');
+  expect(await verifyUnitClozeRevision(candidate, original)).toBeNull();
 });

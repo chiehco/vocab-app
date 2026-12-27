@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import proof from '../../../docs/issue60/w1/lv4-u21-shared-word.json';
-import { beforeSharedU21PracticeIds, beforeSharedU21Text, beforeWitchMeaningText } from './lv4Published.testSupport';
+import { beforeWitchMeaningText, beforeAvengeU23Text, beforePage228PracticeIds, beforeRelatedCardsPracticeIds, beforeSharedU21PracticeIds, beforeSharedU21Text } from './lv4Published.testSupport';
 import { groupWordIds } from './groupScope';
 import { templateGroup, unitItems } from './model';
 import { practiceIds } from '../vocabulary/model';
 import { unitsFor } from '../vocabulary/textbookCatalog';
 import type { WordRecord } from '../../db/types';
 
-const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const text = (path: string) => beforeAvengeU23Text(path, readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const path = 'public/data/v1/sa-pack.json';
 const { beforeWordIds, afterWordIds } = proof.practiceProjection;
@@ -32,8 +32,9 @@ it('inserts one card in both ordered unit lists and rejects unregistered changes
   const group = groupWordIds(templateGroup(21, 'LV4'));
   const unit = unitsFor({ track: '7000', publisher: 'ivy', volume: 'LV4' }).find(u => u.unit === 21)!;
   expect(beforeWordIds).toHaveLength(76);
-  expect(group).toEqual([...beforeWordIds.slice(0, 3), 'W004001', ...beforeWordIds.slice(3)]);
-  expect(group).toEqual(afterWordIds);
+  const sharedGroup = beforePage228PracticeIds(beforeRelatedCardsPracticeIds(21, group));
+  expect(sharedGroup).toEqual([...beforeWordIds.slice(0, 3), 'W004001', ...beforeWordIds.slice(3)]);
+  expect(sharedGroup).toEqual(afterWordIds);
   expect(unit.wordIds).toEqual(group);
   expect(beforeSharedU21PracticeIds(21, group)).toEqual(beforeWordIds);
   expect(beforeSharedU21PracticeIds(21, beforeWordIds)).toEqual(beforeWordIds);

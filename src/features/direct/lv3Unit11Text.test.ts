@@ -75,16 +75,16 @@ it('adopts no pictures, examples, senses or textbook questions', () => {
   expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
 });
 
-it('fresh lightweight installation resolves all 112 unique mapped identities', async () => {
+it('fresh lightweight installation resolves all 113 unique mapped identities', async () => {
   vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(pack))));
   await ensureContentAvailable();
   const group=templateGroup(unit.templateId);
   const ids=groupWordIds(group);
   expect(validGroup(group)).toBe(true);
   expect(group.itemIds).toHaveLength(212);
-  expect(ids).toHaveLength(112);
+  expect(ids).toHaveLength(113);
   expect(await contentDb.words.bulkGet(ids)).not.toContain(undefined);
-  expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(112);
+  expect(resolveGroupWords(group,await contentDb.words.toArray())).toHaveLength(113);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('sa-pack.json');
 });
@@ -24442,7 +24442,11 @@ it.each(u11Fixture.documents)('binds complete U11 document: $dataset',(d)=>{
     expect(auditHash(atU11), d.path).toBe(d.afterHash);
     expect(auditHash(lv3AfterUnitFile('LV3-U10', d.path, current))).toBe(d.beforeHash);
     expect(current).toEqual(snapshot);
-    if (d.dataset === 'curriculum') expect(auditHash(current)).toBe(d.afterHash);
+    if (d.dataset === 'curriculum') {
+      const original = {...curriculum11, learningItems: beforeSatisfactorilyLink()};
+      expect(auditHash(original)).toBe(d.afterHash);
+      expect(atU11).toEqual(original);
+    }
     if (d.dataset === 'senses' || d.dataset === 'media') expect(d.afterHash).toBe(d.beforeHash);
   for (const row of u11Fixture.rows.filter(row=>row.dataset===d.dataset)) {
     const p = manifest.patches.find(p => p.dataset === row.dataset && p.id === row.id)!;
@@ -24458,15 +24462,26 @@ it.each(u11Fixture.documents)('binds complete U11 document: $dataset',(d)=>{
     expect(collection.filter(r => r[row.key] === row.id)).toEqual([row.expectedAfterRow]);
   }
 });
+function beforeSatisfactorilyLink() {
+  const copy = structuredClone(unit.items);
+  const linked = copy.filter(i => i.learningItemId === 'LI-LV3U11-V025');
+  expect(linked).toMatchObject([{
+    displayWord: 'satisfactorily', sourcePage: 113, lexemeRef: 'W006303',
+    officialWordId: 'W006303', officialSenseId: null, practiceMode: 'read_only',
+  }]);
+  Object.assign(linked[0], { lexemeRef: 'satisfactorily', officialWordId: null });
+  return copy;
+}
+
 it('preserves the historical 116 clues and independently derived current 136 clues and all 212 current cards', () => {
   withOriginalU11Items(() => {
     expect(siegeUnitWords('LV3',11,[])).toEqual(u11Fixture.siegeBefore);
     expect(siegeUnitWords('LV3',11,[])).toHaveLength(116);
   });
-  expect(unit.items).toEqual(u11Fixture.currentCardRows);
+  expect(beforeSatisfactorilyLink()).toEqual(u11Fixture.currentCardRows);
   expect(siegeUnitWords('LV3',11,[])).toEqual(u11Fixture.siegeAfter);
   expect(siegeUnitWords('LV3',11,[])).toHaveLength(136);
-  expect(vocabulary.filter(i => i.officialWordId === null)).toHaveLength(24);
+  expect(vocabulary.filter(i => i.officialWordId === null)).toHaveLength(23);
   expect(unit.items.every(i => i.practiceMode === 'read_only')).toBe(true);
 });
 it('binds all 28 direct verb forms, original status and actual starter intersection', () => {

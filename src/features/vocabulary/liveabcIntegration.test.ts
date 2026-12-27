@@ -16,7 +16,7 @@ import { saveWordList, readWordList } from '../modes/wordLists';
 import type { WordRecord } from '../../db/types';
 import pack from '../../../public/data/v1/sa-pack.json';
 import recoveredBaseline from '../../../scripts/fixtures/recovered-unit-integration-baseline.json';
-import {beforeUnitAudit} from '../../db/unitAudit.testSupport';
+import {beforeUnitAudit, beforeUnitAuditDatasets} from '../../db/unitAudit.testSupport';
 
 const live = curriculumUnits.filter(u => u.publisher === 'liveabc');
 const rows = live.flatMap(u => u.items);
@@ -37,11 +37,15 @@ it('preserves the former Ivy identities, adds three accepted units and retains a
   expect(ivy).toHaveLength(140);
   expect(new Set(ivy.map(unitKey)).size).toBe(140);
   for (const u of ivy) expect(unitKey(u)).toBe(`7000.ivy.${u.level}.${u.unit}`);
-  for (const file of readdirSync('public/data/v1')) {
-    if (!file.endsWith('.json') || file === 'sa-pack.json') continue;
-    const checked = recoveredBaseline.fullPublicFiles.find(row => row.name === file);
-    expect(checked, file).toBeDefined();
-    expect(createHash('sha256').update(JSON.stringify(stable(beforeUnitAudit(file,JSON.parse(readFileSync(`public/data/v1/${file}`, 'utf8')))))).digest('hex'), file).toBe(checked!.payloadHash);
+  const files = readdirSync('public/data/v1').filter(file => file.endsWith('.json') && file !== 'sa-pack.json');
+  expect(files.sort()).toEqual(recoveredBaseline.fullPublicFiles.map(row => row.name).sort());
+  const read = (file: string) => JSON.parse(readFileSync(`public/data/v1/${file}`, 'utf8'));
+  const datasets = beforeUnitAuditDatasets(Object.fromEntries(
+    files.filter(file => file !== 'meta.json').map(file => [file.slice(0, -5), read(file)]),
+  ));
+  for (const { name, payloadHash } of recoveredBaseline.fullPublicFiles) {
+    const restored = name === 'meta.json' ? beforeUnitAudit(name, read(name)) : datasets[name.slice(0, -5)];
+    expect(createHash('sha256').update(JSON.stringify(stable(restored))).digest('hex'), name).toBe(payloadHash);
   }
   // The starter's exact retained payloads and 51 allowed additions are checked in
   // recoveredUnitUpdate.test.ts; compare fixed evidence, never the moving HEAD.

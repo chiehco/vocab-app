@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import proof from '../../../docs/issue60/w1/witch-meaning-20261217.json';
-import { beforeWitchMeaningText } from './lv4Published.testSupport';
+import { beforeAvengeU23Text, beforeWitchMeaningText } from './lv4Published.testSupport';
 import type { WordRecord } from '../../db/types';
 
 const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -20,7 +20,7 @@ it('keeps only noun senses on the shared witch/wizard card in both dictionaries'
 
 it('changes nothing else in the published files', () => {
   for (const [file, spec] of Object.entries(proof.files)) {
-    const current = text(file);
+    const current = beforeAvengeU23Text(file, text(file));
     expect(hash(current), file).toBe(spec.afterHash);
     expect(hash(beforeWitchMeaningText(file, current)), file).toBe(spec.beforeHash);
     expect(() => beforeWitchMeaningText(file, current + ' ')).toThrow('drift');

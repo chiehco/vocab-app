@@ -7,7 +7,7 @@ import {findUnit} from './model';
 import historical from '../../../scripts/drafts/recovered-units/LV3Unit18.curriculum.json';
 
 const path='src/features/direct/curriculumLV3Unit18.json';
-const readCurrent=()=>readFileSync(new URL('./curriculumLV3Unit18.json',import.meta.url),'utf8');
+const readCurrent=()=>readFileSync(new URL('./curriculumLV3Unit18.json',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 it('restores the authenticated complete U18 historical draft without changing installed items',()=>{
  const items=findUnit(18,'LV3')!.items;
  const snapshot=structuredClone(items);
@@ -17,6 +17,10 @@ it('restores the authenticated complete U18 historical draft without changing in
  expect(items).toEqual(snapshot);
  expect(createHash('sha256').update(lv3AfterUnitPublishedText('LV3-U17',path,text)).digest('hex'))
   .toBe('b2f53a9db6ea2e6521a89f0f07fcbd0cf9f6530b52ed4e430962c54585296833');
+});
+it('requires normalized U18 input even after authenticating the same file with LF',()=>{
+ const crlf=readCurrent().replace(/\n/g,'\r\n');
+ expect(()=>lv3AfterUnitPublishedText('LV3-U17',path,crlf)).toThrow(/normalize CRLF/);
 });
 it('rejects changed, missing, reordered and extra caller rows before any historical projection',()=>{
  const items=findUnit(18,'LV3')!.items;

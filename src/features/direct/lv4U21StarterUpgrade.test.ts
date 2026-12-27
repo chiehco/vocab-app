@@ -7,6 +7,7 @@ import { contentDb } from '../../db/contentDb';
 import { progressDb } from '../../db/progressDb';
 import { ensureContentAvailable, updateDictionaryContent } from '../../db/seed';
 import type { WordRecord } from '../../db/types';
+import { beforeRelatedCardsPracticeIds } from './lv4Published.testSupport';
 import { practiceIds } from '../vocabulary/model';
 import { groupWordIds, resolveGroupWords } from './groupScope';
 import { learningItems, templateGroup, type CustomGroup } from './model';
@@ -74,15 +75,15 @@ it('installs one shared dictionary card in unit order while both items stay read
   for (const id of targets) expect(groupWordIds({ itemIds: [id] })).toEqual([sharedId]);
   // Keep the original 76 IDs and their order pinned. Page 228 adds one word
   // on each side of broke, independently of the shared witch/wizard card.
-  const original = priorIds.filter(id => id !== 'W006521' && id !== 'W006522');
+  // Authenticate the current order, then undo later U21 links for this checkpoint only.
+  const page228Ids = beforeRelatedCardsPracticeIds(21, nextIds).filter(id => id !== sharedId);
+  const original = page228Ids.filter(id => id !== 'W006521' && id !== 'W006522');
   expect(original).toHaveLength(76);
   expect(createHash('sha256').update(JSON.stringify(original)).digest('hex'))
     .toBe('01aba71b9f99c55fa2dc685d40c13976b7bb66a426a7eea0c14448c64bafe835');
-  if (original.length !== priorIds.length) {
-    expect(priorIds).toEqual([
-      ...original.slice(0, 14), 'W006521', 'W003113', 'W006522', ...original.slice(15),
-    ]);
-  }
+  expect(page228Ids).toEqual([
+    ...original.slice(0, 14), 'W006521', 'W003113', 'W006522', ...original.slice(15),
+  ]);
   expect(nextIds).toHaveLength(priorIds.length + 1);
   expect(groupWordIds(group)).toEqual(nextIds);
   const fetch = serve(next);

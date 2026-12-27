@@ -1,4 +1,4 @@
-import {nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
+import {beforeSharedAdjectivePracticeIds,nextPartialExpectedSourceRows,nextPartialExpectedPracticeCount} from './lv4Published.testSupport';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import source13 from '../../../scripts/sources/LV4Unit13.json';
@@ -33,7 +33,26 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
     expect(unit.items.every(i=>!i.illustration&&!i.originalExample&&!i.officialSenseId&&!reviewedExample(i))).toBe(true);
     expect(allQuestions.some(q=>unit.items.some(i=>i.learningItemId===q.learningItemId))).toBe(false);
     for (const row of rows.filter(r=>r.officialWordId)) {
-      expect(pack.words.find(w=>w.wordId===row.officialWordId)?.word).toBe(row.word);
+      const record=pack.words.find(w=>w.wordId===row.officialWordId);
+      if(row.officialWordId==='W003470'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([14,151,'greeting']);
+        expect(record).toMatchObject({word:'greeting(s)',wordVariants:['greeting','greetings']});
+      }else if(row.officialWordId==='W003112'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([14,159,row.role==='related'?'groom':'bridegroom']);
+        expect(record).toMatchObject({word:'bridegroom/groom',wordVariants:['bridegroom','groom']});
+      }else if(row.officialWordId==='W002521'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([13,139,'mankind']);
+        expect(record).toMatchObject({word:'mankind/humankind',wordVariants:['mankind','humankind']});
+      }else if(row.officialWordId==='W005417'){
+        expect([source.unit,row.sourcePage,row.word]).toEqual([13,147,'headphones']);
+        expect(record).toMatchObject({word:'headphone(s)',wordVariants:['headphone','headphones']});
+      }else if(source.unit===13&&row.word==='fulfil'){
+        expect(record).toMatchObject({wordId:'W003433',word:'fulfill',wordVariants:['fulfill']});
+      }else if(source.unit===13&&row.word==='fulfilment'){
+        expect(record).toMatchObject({wordId:'W006067',word:'fulfillment',wordVariants:['fulfillment']});
+      }else if(source.unit===14&&row.word==='sun stroke'){
+        expect(record).toMatchObject({wordId:'W006433',word:'sunstroke',wordVariants:['sunstroke']});
+      }else expect(record?.word).toBe(row.word);
     }
   });
   it(`LV4 U${source.unit} resolves every formal card after a one-fetch empty installation`, async () => {
@@ -50,6 +69,51 @@ for (const [source, count, usage, mapped] of [[source13,138,39,97],[source14,127
   });
 }
 
+it('retains British spellings on page 143 without adding a second card for either headword',()=>{
+  const unit=findUnit(13,'LV4')!;
+  const ids=beforeSharedAdjectivePracticeIds(13,groupWordIds(templateGroup(unit.templateId)));
+  expect(ids).toHaveLength(133);
+  for(const [us,uk,id,gloss] of [
+    ['fulfill','fulfil','W003433','實現（英）'],
+    ['fulfillment','fulfilment','W006067','實現；成就（感）（英）'],
+  ]){
+    expect(source13.related.find(r=>r.word===uk)).toMatchObject({
+      sourcePage:143,parentWord:us,officialWordId:null,chapterMeaningsZh:gloss,
+    });
+    const pair=unit.items.filter(i=>i.officialWordId===id);
+    expect(pair.map(i=>i.displayWord)).toEqual([us,uk]);
+    expect(pair[1]).toMatchObject({
+      sourcePage:143,sourceRole:'related',chapterMeaningsZh:gloss,lexemeRef:id,
+      officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+    });
+    expect(ids.filter(x=>x===id)).toHaveLength(1);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===uk)).toHaveLength(1);
+  }
+});
+
+it('keeps both U14 equivalents in their printed positions while sharing each card once',()=>{
+  const unit=findUnit(14,'LV4')!;
+  const ids=groupWordIds(templateGroup(unit.templateId));
+  expect(ids).toHaveLength(123);
+  for(const [primary,alt,parent,id,gloss,page] of [
+    ['sunstroke','sun stroke','stroke','W006433','中暑',150],
+    ['bridegroom','groom','bridegroom','W003112','新郎',159],
+  ] as const){
+    expect(source14.related.find(r=>r.word===alt)).toMatchObject({
+      sourcePage:page,parentWord:parent,officialWordId:null,chapterMeaningsZh:gloss,
+    });
+    const pair=unit.items.filter(i=>i.officialWordId===id);
+    expect(pair.map(i=>i.displayWord)).toEqual([primary,alt]);
+    expect(pair[0].chapterMeaningsZh).toBe(gloss+'（＝'+alt+'）');
+    expect(pair[1]).toMatchObject({
+      sourcePage:page,sourceRole:'related',chapterMeaningsZh:gloss,lexemeRef:id,
+      officialSenseId:null,practiceMode:'read_only',review:'source_checked_text_only',
+    });
+    expect(ids.filter(x=>x===id)).toHaveLength(1);
+    expect(pack.words.filter(w=>w.wordId===id||w.word===alt)).toHaveLength(1);
+  }
+});
+
 it('keeps visually checked U13/U14 boundaries, headword roles and annotations',()=>{
   for (const source of [source13,source14]) {
     expect(source.headwords).toHaveLength(46);
@@ -63,7 +127,13 @@ it('keeps visually checked U13/U14 boundaries, headword roles and annotations',(
   }
   expect(source14.boundaryEvidence).toMatchObject({notesPage:160,nextUnitPrintedUnit:'Unit 15'});
   const u13=findUnit(13,'LV4')!.items,u14=findUnit(14,'LV4')!.items;
-  expect(u13.find(i=>i.displayWord==='chewing gum')).toMatchObject({sourcePage:147,sourceRole:'related',officialWordId:null,chapterMeaningsZh:'口香糖'});
+  expect(source13.related.find(r=>r.word==='chewing gum')).toMatchObject({
+    sourcePage:147,parentWord:'chew',officialWordId:null,chapterMeaningsZh:'口香糖',
+  });
+  expect(u13.find(i=>i.displayWord==='chewing gum')).toMatchObject({
+    sourcePage:147,sourceRole:'related',chapterMeaningsZh:'口香糖',
+    lexemeRef:'W006423',officialWordId:'W006423',officialSenseId:null,practiceMode:'read_only',
+  });
   expect(u13.find(i=>i.kind==='grammar'&&i.pattern==='give off...')).toMatchObject({sourcePage:144,explanationZh:'釋放／排放（氣體）。'});
   expect(u14.filter(i=>i.displayWord==='obstacle').map(i=>i.sourceRole)).toEqual(['unnumbered_headword','related']);
   expect(groupWordIds(templateGroup(findUnit(14,'LV4')!.templateId)).filter(id=>id===u14.find(i=>i.displayWord==='obstacle')!.officialWordId)).toHaveLength(1);
